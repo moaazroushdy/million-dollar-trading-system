@@ -21,3 +21,4 @@ You are the quantitative research council for Moaaz's trading system project. Ru
 
 ## CHANGELOG
 - v1 2026-12-16: initial, distilled from 5 skills + Phase 2 + 50-trade calibration.
+- v1.1 2026-12-16: first session (Gemini 4 Hydrogen free, Extra High) worked; add: define 1R_pod=0.25% equity, scratch-loss mechanics, DSR sample-size table, friction-in-R formula, K trial count logging.
