@@ -22,3 +22,4 @@ You are the quantitative research council for Moaaz's trading system project. Ru
 ## CHANGELOG
 - v1 2026-12-16: initial, distilled from 5 skills + Phase 2 + 50-trade calibration.
 - v1.1 2026-12-16: first session (Gemini 4 Hydrogen free, Extra High) worked; add: define 1R_pod=0.25% equity, scratch-loss mechanics, DSR sample-size table, friction-in-R formula, K trial count logging.
+- v1.2 2026-12-17: proven lesson (PDCA Cycle 13) — audit Stage A sim vs Stage B paper cost parity BEFORE first fill: v11 paper booked funding_r=0 while sim charged funding; at ~0.01%/8h and 5% stop that is ~0.006R/day, ~0.27R over a 45d hold — material vs E gate 0.15R. Any forward journal must charge friction+funding+gap identically to its Stage A, or the gate verdict is void.
