@@ -1,0 +1,1923 @@
+{
+ "funnel": {
+  "ADA": {
+   "bars_4h": 4477,
+   "signals": 37,
+   "candidates": 37,
+   "funding_rows": 0
+  },
+  "APT": {
+   "bars_4h": 4477,
+   "signals": 35,
+   "candidates": 35,
+   "funding_rows": 0
+  },
+  "ARB": {
+   "bars_4h": 4477,
+   "signals": 36,
+   "candidates": 36,
+   "funding_rows": 0
+  },
+  "ATOM": {
+   "bars_4h": 4477,
+   "signals": 38,
+   "candidates": 38,
+   "funding_rows": 0
+  },
+  "AVAX": {
+   "bars_4h": 4477,
+   "signals": 29,
+   "candidates": 29,
+   "funding_rows": 0
+  },
+  "BCH": {
+   "bars_4h": 4477,
+   "signals": 35,
+   "candidates": 35,
+   "funding_rows": 0
+  },
+  "BTC": {
+   "bars_4h": 4477,
+   "signals": 40,
+   "candidates": 40,
+   "funding_rows": 293
+  },
+  "DOGE": {
+   "bars_4h": 4477,
+   "signals": 39,
+   "candidates": 39,
+   "funding_rows": 0
+  },
+  "DOT": {
+   "bars_4h": 4477,
+   "signals": 40,
+   "candidates": 40,
+   "funding_rows": 0
+  },
+  "ETC": {
+   "bars_4h": 4477,
+   "signals": 39,
+   "candidates": 39,
+   "funding_rows": 0
+  },
+  "ETH": {
+   "bars_4h": 4477,
+   "signals": 35,
+   "candidates": 35,
+   "funding_rows": 0
+  },
+  "FIL": {
+   "bars_4h": 4477,
+   "signals": 37,
+   "candidates": 37,
+   "funding_rows": 0
+  },
+  "INJ": {
+   "bars_4h": 4477,
+   "signals": 40,
+   "candidates": 40,
+   "funding_rows": 0
+  },
+  "LINK": {
+   "bars_4h": 4477,
+   "signals": 42,
+   "candidates": 42,
+   "funding_rows": 0
+  },
+  "LTC": {
+   "bars_4h": 4477,
+   "signals": 41,
+   "candidates": 41,
+   "funding_rows": 0
+  },
+  "NEAR": {
+   "bars_4h": 4477,
+   "signals": 42,
+   "candidates": 42,
+   "funding_rows": 0
+  },
+  "OP": {
+   "bars_4h": 4477,
+   "signals": 41,
+   "candidates": 41,
+   "funding_rows": 0
+  },
+  "SEI": {
+   "bars_4h": 4477,
+   "signals": 36,
+   "candidates": 36,
+   "funding_rows": 0
+  },
+  "SOL": {
+   "bars_4h": 4477,
+   "signals": 36,
+   "candidates": 36,
+   "funding_rows": 0
+  },
+  "SUI": {
+   "bars_4h": 4477,
+   "signals": 37,
+   "candidates": 37,
+   "funding_rows": 0
+  },
+  "TIA": {
+   "bars_4h": 4477,
+   "signals": 35,
+   "candidates": 35,
+   "funding_rows": 0
+  },
+  "TRX": {
+   "bars_4h": 4477,
+   "signals": 28,
+   "candidates": 28,
+   "funding_rows": 0
+  },
+  "UNI": {
+   "bars_4h": 4477,
+   "signals": 39,
+   "candidates": 39,
+   "funding_rows": 0
+  },
+  "XRP": {
+   "bars_4h": 4477,
+   "signals": 41,
+   "candidates": 41,
+   "funding_rows": 0
+  }
+ },
+ "total_candidates": 898,
+ "variants": {
+  "1.0": {
+   "trades": 93,
+   "win_pct": 22.6,
+   "total_r": 16.14,
+   "e_r": 0.1735,
+   "pf": 1.23,
+   "payoff": 4.216,
+   "avg_win": 4.113,
+   "avg_loss": -0.975,
+   "max_dd_r": 14.237,
+   "dsr_k26": 0.046,
+   "top3_removal_e": -0.2838,
+   "max_single_loss_equity_pct": 0.287,
+   "exits": {
+    "STOP": 66,
+    "CHANNEL": 22,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 51,
+   "short_trades": 42,
+   "long_r": -11.016,
+   "short_r": 27.155,
+   "skipped_correlation": 805,
+   "skipped_pod_disabled": 0,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "per_symbol": {
+    "ADA": {
+     "trades": 3,
+     "total_r": -3.059
+    },
+    "APT": {
+     "trades": 6,
+     "total_r": -5.106
+    },
+    "ARB": {
+     "trades": 2,
+     "total_r": 0.636
+    },
+    "ATOM": {
+     "trades": 10,
+     "total_r": -2.004
+    },
+    "AVAX": {
+     "trades": 4,
+     "total_r": 15.447
+    },
+    "BCH": {
+     "trades": 9,
+     "total_r": 21.067
+    },
+    "BTC": {
+     "trades": 2,
+     "total_r": 5.079
+    },
+    "DOGE": {
+     "trades": 2,
+     "total_r": -2.059
+    },
+    "DOT": {
+     "trades": 5,
+     "total_r": -2.67
+    },
+    "ETC": {
+     "trades": 2,
+     "total_r": -0.989
+    },
+    "ETH": {
+     "trades": 2,
+     "total_r": -0.453
+    },
+    "FIL": {
+     "trades": 2,
+     "total_r": -2.029
+    },
+    "INJ": {
+     "trades": 5,
+     "total_r": -2.772
+    },
+    "LTC": {
+     "trades": 5,
+     "total_r": 2.079
+    },
+    "NEAR": {
+     "trades": 4,
+     "total_r": -2.122
+    },
+    "OP": {
+     "trades": 3,
+     "total_r": -3.057
+    },
+    "SEI": {
+     "trades": 3,
+     "total_r": -3.066
+    },
+    "SOL": {
+     "trades": 5,
+     "total_r": 4.443
+    },
+    "SUI": {
+     "trades": 1,
+     "total_r": -1.019
+    },
+    "TIA": {
+     "trades": 1,
+     "total_r": -1.012
+    },
+    "TRX": {
+     "trades": 9,
+     "total_r": 4.887
+    },
+    "UNI": {
+     "trades": 6,
+     "total_r": -6.126
+    },
+    "XRP": {
+     "trades": 2,
+     "total_r": 0.046
+    }
+   },
+   "weeks_with_trades": 60,
+   "max_trades_one_week": 4,
+   "effective_sample_week": 48.32
+  },
+  "1.5": {
+   "trades": 93,
+   "win_pct": 22.6,
+   "total_r": 14.761,
+   "e_r": 0.1587,
+   "pf": 1.207,
+   "payoff": 4.139,
+   "avg_win": 4.096,
+   "avg_loss": -0.99,
+   "max_dd_r": 14.538,
+   "dsr_k26": 0.0431,
+   "top3_removal_e": -0.2982,
+   "max_single_loss_equity_pct": 0.305,
+   "exits": {
+    "STOP": 66,
+    "CHANNEL": 22,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 51,
+   "short_trades": 42,
+   "long_r": -11.829,
+   "short_r": 26.589,
+   "skipped_correlation": 805,
+   "skipped_pod_disabled": 0,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "per_symbol": {
+    "ADA": {
+     "trades": 3,
+     "total_r": -3.089
+    },
+    "APT": {
+     "trades": 6,
+     "total_r": -5.167
+    },
+    "ARB": {
+     "trades": 2,
+     "total_r": 0.621
+    },
+    "ATOM": {
+     "trades": 10,
+     "total_r": -2.13
+    },
+    "AVAX": {
+     "trades": 4,
+     "total_r": 15.399
+    },
+    "BCH": {
+     "trades": 9,
+     "total_r": 20.961
+    },
+    "BTC": {
+     "trades": 2,
+     "total_r": 5.023
+    },
+    "DOGE": {
+     "trades": 2,
+     "total_r": -2.089
+    },
+    "DOT": {
+     "trades": 5,
+     "total_r": -2.726
+    },
+    "ETC": {
+     "trades": 2,
+     "total_r": -1.019
+    },
+    "ETH": {
+     "trades": 2,
+     "total_r": -0.48
+    },
+    "FIL": {
+     "trades": 2,
+     "total_r": -2.044
+    },
+    "INJ": {
+     "trades": 5,
+     "total_r": -2.811
+    },
+    "LTC": {
+     "trades": 5,
+     "total_r": 2.013
+    },
+    "NEAR": {
+     "trades": 4,
+     "total_r": -2.163
+    },
+    "OP": {
+     "trades": 3,
+     "total_r": -3.086
+    },
+    "SEI": {
+     "trades": 3,
+     "total_r": -3.1
+    },
+    "SOL": {
+     "trades": 5,
+     "total_r": 4.381
+    },
+    "SUI": {
+     "trades": 1,
+     "total_r": -1.029
+    },
+    "TIA": {
+     "trades": 1,
+     "total_r": -1.018
+    },
+    "TRX": {
+     "trades": 9,
+     "total_r": 4.476
+    },
+    "UNI": {
+     "trades": 6,
+     "total_r": -6.19
+    },
+    "XRP": {
+     "trades": 2,
+     "total_r": 0.026
+    }
+   },
+   "weeks_with_trades": 60,
+   "max_trades_one_week": 4,
+   "effective_sample_week": 48.32
+  },
+  "2.0": {
+   "trades": 93,
+   "win_pct": 20.4,
+   "total_r": 13.381,
+   "e_r": 0.1439,
+   "pf": 1.185,
+   "payoff": 4.616,
+   "avg_win": 4.51,
+   "avg_loss": -0.977,
+   "max_dd_r": 14.84,
+   "dsr_k26": 0.0404,
+   "top3_removal_e": -0.3125,
+   "max_single_loss_equity_pct": 0.324,
+   "exits": {
+    "STOP": 66,
+    "CHANNEL": 22,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 51,
+   "short_trades": 42,
+   "long_r": -12.642,
+   "short_r": 26.023,
+   "skipped_correlation": 805,
+   "skipped_pod_disabled": 0,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "per_symbol": {
+    "ADA": {
+     "trades": 3,
+     "total_r": -3.119
+    },
+    "APT": {
+     "trades": 6,
+     "total_r": -5.227
+    },
+    "ARB": {
+     "trades": 2,
+     "total_r": 0.607
+    },
+    "ATOM": {
+     "trades": 10,
+     "total_r": -2.255
+    },
+    "AVAX": {
+     "trades": 4,
+     "total_r": 15.352
+    },
+    "BCH": {
+     "trades": 9,
+     "total_r": 20.855
+    },
+    "BTC": {
+     "trades": 2,
+     "total_r": 4.967
+    },
+    "DOGE": {
+     "trades": 2,
+     "total_r": -2.118
+    },
+    "DOT": {
+     "trades": 5,
+     "total_r": -2.783
+    },
+    "ETC": {
+     "trades": 2,
+     "total_r": -1.049
+    },
+    "ETH": {
+     "trades": 2,
+     "total_r": -0.507
+    },
+    "FIL": {
+     "trades": 2,
+     "total_r": -2.058
+    },
+    "INJ": {
+     "trades": 5,
+     "total_r": -2.85
+    },
+    "LTC": {
+     "trades": 5,
+     "total_r": 1.946
+    },
+    "NEAR": {
+     "trades": 4,
+     "total_r": -2.205
+    },
+    "OP": {
+     "trades": 3,
+     "total_r": -3.114
+    },
+    "SEI": {
+     "trades": 3,
+     "total_r": -3.133
+    },
+    "SOL": {
+     "trades": 5,
+     "total_r": 4.319
+    },
+    "SUI": {
+     "trades": 1,
+     "total_r": -1.039
+    },
+    "TIA": {
+     "trades": 1,
+     "total_r": -1.024
+    },
+    "TRX": {
+     "trades": 9,
+     "total_r": 4.064
+    },
+    "UNI": {
+     "trades": 6,
+     "total_r": -6.253
+    },
+    "XRP": {
+     "trades": 2,
+     "total_r": 0.005
+    }
+   },
+   "weeks_with_trades": 60,
+   "max_trades_one_week": 4,
+   "effective_sample_week": 48.32
+  }
+ },
+ "trades_1_5x": [
+  {
+   "symbol": "ADA",
+   "direction": -1,
+   "entry_time": 1734638400000,
+   "exit_time": 1734753600000,
+   "entry": 0.877,
+   "stop": 0.9625373127539775,
+   "exit": 0.9625373127539775,
+   "reason": "STOP",
+   "net_r": -1.0169171786371407,
+   "gross_r": -1.0000000000000002,
+   "friction_r": 0.016917178637140585,
+   "funding_r": 0.0,
+   "bars_held": 8
+  },
+  {
+   "symbol": "APT",
+   "direction": -1,
+   "entry_time": 1734796800000,
+   "exit_time": 1735963200000,
+   "entry": 9.91,
+   "stop": 11.227618332369675,
+   "exit": 9.89,
+   "reason": "CHANNEL",
+   "net_r": 0.0027690112609756404,
+   "gross_r": 0.015178902348778429,
+   "friction_r": 0.012409891087802789,
+   "funding_r": 0.0,
+   "bars_held": 81
+  },
+  {
+   "symbol": "SUI",
+   "direction": 1,
+   "entry_time": 1735948800000,
+   "exit_time": 1736294400000,
+   "entry": 4.9842,
+   "stop": 4.700863003475319,
+   "exit": 4.700863003475319,
+   "reason": "STOP",
+   "net_r": -1.0290252600291256,
+   "gross_r": -1.000000000000001,
+   "friction_r": 0.029025260029124426,
+   "funding_r": 0.0,
+   "bars_held": 24
+  },
+  {
+   "symbol": "ETH",
+   "direction": -1,
+   "entry_time": 1736452800000,
+   "exit_time": 1736726400000,
+   "entry": 3195.63,
+   "stop": 3337.6409220636147,
+   "exit": 3337.6409220636147,
+   "reason": "STOP",
+   "net_r": -1.037129464574829,
+   "gross_r": -0.9999999999999986,
+   "friction_r": 0.03712946457483051,
+   "funding_r": 0.0,
+   "bars_held": 19
+  },
+  {
+   "symbol": "XRP",
+   "direction": 1,
+   "entry_time": 1736625600000,
+   "exit_time": 1736755200000,
+   "entry": 2.5301,
+   "stop": 2.3997127279717714,
+   "exit": 2.3997127279717714,
+   "reason": "STOP",
+   "net_r": -1.032017427276922,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.03201742727692158,
+   "funding_r": 0.0,
+   "bars_held": 9
+  },
+  {
+   "symbol": "NEAR",
+   "direction": -1,
+   "entry_time": 1736740800000,
+   "exit_time": 1736942400000,
+   "entry": 4.817,
+   "stop": 5.095161565449662,
+   "exit": 5.095161565449662,
+   "reason": "STOP",
+   "net_r": -1.028573501832115,
+   "gross_r": -0.9999999999999996,
+   "friction_r": 0.028573501832115364,
+   "funding_r": 0.0,
+   "bars_held": 14
+  },
+  {
+   "symbol": "XRP",
+   "direction": 1,
+   "entry_time": 1736884800000,
+   "exit_time": 1737950400000,
+   "entry": 2.6637,
+   "stop": 2.5127981262377603,
+   "exit": 2.8277,
+   "reason": "CHANNEL",
+   "net_r": 1.057673380858564,
+   "gross_r": 1.0867989635330702,
+   "friction_r": 0.029125582674506156,
+   "funding_r": 0.0,
+   "bars_held": 74
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1737331200000,
+   "exit_time": 1737345600000,
+   "entry": 5.894,
+   "stop": 6.39192681858713,
+   "exit": 6.39192681858713,
+   "reason": "STOP",
+   "net_r": -1.019531183372679,
+   "gross_r": -0.9999999999999998,
+   "friction_r": 0.019531183372679176,
+   "funding_r": 0.0,
+   "bars_held": 1
+  },
+  {
+   "symbol": "APT",
+   "direction": -1,
+   "entry_time": 1737936000000,
+   "exit_time": 1738324800000,
+   "entry": 7.83,
+   "stop": 8.338286912148936,
+   "exit": 8.338286912148936,
+   "reason": "STOP",
+   "net_r": -1.0254177309924815,
+   "gross_r": -1.0000000000000013,
+   "friction_r": 0.025417730992480094,
+   "funding_r": 0.0,
+   "bars_held": 27
+  },
+  {
+   "symbol": "ARB",
+   "direction": -1,
+   "entry_time": 1738454400000,
+   "exit_time": 1739548800000,
+   "entry": 0.578,
+   "stop": 0.6192143487920109,
+   "exit": 0.5094,
+   "reason": "CHANNEL",
+   "net_r": 1.6413288571263984,
+   "gross_r": 1.6644688563730896,
+   "friction_r": 0.02313999924669119,
+   "funding_r": 0.0,
+   "bars_held": 76
+  },
+  {
+   "symbol": "SOL",
+   "direction": -1,
+   "entry_time": 1739865600000,
+   "exit_time": 1740052800000,
+   "entry": 165.73,
+   "stop": 175.70923389637684,
+   "exit": 175.70923389637684,
+   "reason": "STOP",
+   "net_r": -1.0274023540122952,
+   "gross_r": -1.0000000000000013,
+   "friction_r": 0.027402354012293774,
+   "funding_r": 0.0,
+   "bars_held": 13
+  },
+  {
+   "symbol": "DOGE",
+   "direction": -1,
+   "entry_time": 1740369600000,
+   "exit_time": 1740945600000,
+   "entry": 0.23026,
+   "stop": 0.24163504006653672,
+   "exit": 0.24163504006653672,
+   "reason": "STOP",
+   "net_r": -1.0334002340016077,
+   "gross_r": -0.9999999999999991,
+   "friction_r": 0.03340023400160857,
+   "funding_r": 0.0,
+   "bars_held": 40
+  },
+  {
+   "symbol": "TIA",
+   "direction": 1,
+   "entry_time": 1740801600000,
+   "exit_time": 1740988800000,
+   "entry": 4.178,
+   "stop": 3.7990510956456824,
+   "exit": 3.7990510956456824,
+   "reason": "STOP",
+   "net_r": -1.0181916345997781,
+   "gross_r": -1.0,
+   "friction_r": 0.01819163459977809,
+   "funding_r": 0.0,
+   "bars_held": 13
+  },
+  {
+   "symbol": "INJ",
+   "direction": -1,
+   "entry_time": 1741046400000,
+   "exit_time": 1742788800000,
+   "entry": 11.97,
+   "stop": 13.171687445858808,
+   "exit": 10.4,
+   "reason": "CHANNEL",
+   "net_r": 1.2900604939682012,
+   "gross_r": 1.3064961320936248,
+   "friction_r": 0.016435638125423653,
+   "funding_r": 0.0,
+   "bars_held": 121
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1741176000000,
+   "exit_time": 1741622400000,
+   "entry": 378.0,
+   "stop": 346.27191050368583,
+   "exit": 346.27191050368583,
+   "reason": "STOP",
+   "net_r": -1.0196576601333798,
+   "gross_r": -1.0,
+   "friction_r": 0.019657660133379756,
+   "funding_r": 0.0,
+   "bars_held": 31
+  },
+  {
+   "symbol": "ATOM",
+   "direction": 1,
+   "entry_time": 1742673600000,
+   "exit_time": 1742731200000,
+   "entry": 5.011,
+   "stop": 4.768607601944581,
+   "exit": 4.768607601944581,
+   "reason": "STOP",
+   "net_r": -1.0341105994508506,
+   "gross_r": -0.9999999999999981,
+   "friction_r": 0.03411059945085239,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "DOT",
+   "direction": 1,
+   "entry_time": 1742803200000,
+   "exit_time": 1743076800000,
+   "entry": 4.711,
+   "stop": 4.52191214298455,
+   "exit": 4.52191214298455,
+   "reason": "STOP",
+   "net_r": -1.0411086683338129,
+   "gross_r": -0.9999999999999979,
+   "friction_r": 0.041108668333815004,
+   "funding_r": 0.0,
+   "bars_held": 19
+  },
+  {
+   "symbol": "BCH",
+   "direction": -1,
+   "entry_time": 1743148800000,
+   "exit_time": 1744430400000,
+   "entry": 313.3,
+   "stop": 326.576609283999,
+   "exit": 317.3,
+   "reason": "CHANNEL",
+   "net_r": -0.34021826683141354,
+   "gross_r": -0.30128174403842733,
+   "friction_r": 0.03893652279298621,
+   "funding_r": 0.0,
+   "bars_held": 89
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1744444800000,
+   "exit_time": 1744992000000,
+   "entry": 0.2488,
+   "stop": 0.24190381979205847,
+   "exit": 0.24190381979205847,
+   "reason": "STOP",
+   "net_r": -1.059528606797029,
+   "gross_r": -1.0000000000000007,
+   "friction_r": 0.05952860679702834,
+   "funding_r": 0.0,
+   "bars_held": 38
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1744761600000,
+   "exit_time": 1744920000000,
+   "entry": 3.98,
+   "stop": 4.206278012279752,
+   "exit": 4.206278012279752,
+   "reason": "STOP",
+   "net_r": -1.0290218211386832,
+   "gross_r": -0.9999999999999988,
+   "friction_r": 0.029021821138684435,
+   "funding_r": 0.0,
+   "bars_held": 11
+  },
+  {
+   "symbol": "SOL",
+   "direction": 1,
+   "entry_time": 1745035200000,
+   "exit_time": 1747627200000,
+   "entry": 138.82,
+   "stop": 131.75932387462404,
+   "exit": 161.07,
+   "reason": "CHANNEL",
+   "net_r": 3.118815621758531,
+   "gross_r": 3.151256282671554,
+   "friction_r": 0.03244066091302326,
+   "funding_r": 0.0,
+   "bars_held": 180
+  },
+  {
+   "symbol": "UNI",
+   "direction": -1,
+   "entry_time": 1746403200000,
+   "exit_time": 1746676800000,
+   "entry": 4.985,
+   "stop": 5.208459166818811,
+   "exit": 5.208459166818811,
+   "reason": "STOP",
+   "net_r": -1.0368087383350408,
+   "gross_r": -0.9999999999999992,
+   "friction_r": 0.036808738335041565,
+   "funding_r": 0.0,
+   "bars_held": 19
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1747915200000,
+   "exit_time": 1748160000000,
+   "entry": 434.0,
+   "stop": 413.74898888524774,
+   "exit": 413.74898888524774,
+   "reason": "STOP",
+   "net_r": -1.035361197322061,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.03536119732206076,
+   "funding_r": 0.0,
+   "bars_held": 17
+  },
+  {
+   "symbol": "INJ",
+   "direction": 1,
+   "entry_time": 1748361600000,
+   "exit_time": 1748548800000,
+   "entry": 14.99,
+   "stop": 13.882987357857006,
+   "exit": 13.882987357857006,
+   "reason": "STOP",
+   "net_r": -1.0223425632720147,
+   "gross_r": -1.0,
+   "friction_r": 0.022342563272014688,
+   "funding_r": 0.0,
+   "bars_held": 13
+  },
+  {
+   "symbol": "DOT",
+   "direction": -1,
+   "entry_time": 1748563200000,
+   "exit_time": 1749542400000,
+   "entry": 4.333,
+   "stop": 4.558455216862665,
+   "exit": 4.223,
+   "reason": "CHANNEL",
+   "net_r": 0.45619059710049337,
+   "gross_r": 0.4879017728252718,
+   "friction_r": 0.031711175724778454,
+   "funding_r": 0.0,
+   "bars_held": 68
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1749340800000,
+   "exit_time": 1749657600000,
+   "entry": 0.2869,
+   "stop": 0.28059181275609246,
+   "exit": 0.28059181275609246,
+   "reason": "STOP",
+   "net_r": -1.0750429531807522,
+   "gross_r": -0.9999999999999956,
+   "friction_r": 0.0750429531807565,
+   "funding_r": 0.0,
+   "bars_held": 22
+  },
+  {
+   "symbol": "SEI",
+   "direction": -1,
+   "entry_time": 1749787200000,
+   "exit_time": 1750320000000,
+   "entry": 0.1758,
+   "stop": 0.18630947950551277,
+   "exit": 0.18630947950551277,
+   "reason": "STOP",
+   "net_r": -1.0276007960097209,
+   "gross_r": -1.0,
+   "friction_r": 0.02760079600972089,
+   "funding_r": 0.0,
+   "bars_held": 37
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1749859200000,
+   "exit_time": 1749916800000,
+   "entry": 448.8,
+   "stop": 427.25137561724625,
+   "exit": 427.25137561724625,
+   "reason": "STOP",
+   "net_r": -1.034365070681387,
+   "gross_r": -0.9999999999999997,
+   "friction_r": 0.03436507068138735,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1750003200000,
+   "exit_time": 1753891200000,
+   "entry": 458.6,
+   "stop": 436.6208960583372,
+   "exit": 565.1,
+   "reason": "TIME45D",
+   "net_r": 4.811083758494668,
+   "gross_r": 4.845511458641517,
+   "friction_r": 0.03442770014684929,
+   "funding_r": 0.0,
+   "bars_held": 270
+  },
+  {
+   "symbol": "DOT",
+   "direction": -1,
+   "entry_time": 1750320000000,
+   "exit_time": 1751227200000,
+   "entry": 3.57,
+   "stop": 3.7264722047442396,
+   "exit": 3.577,
+   "reason": "CHANNEL",
+   "net_r": -0.0823820436420012,
+   "gross_r": -0.04473637993049245,
+   "friction_r": 0.03764566371150876,
+   "funding_r": 0.0,
+   "bars_held": 63
+  },
+  {
+   "symbol": "APT",
+   "direction": -1,
+   "entry_time": 1753876800000,
+   "exit_time": 1754625600000,
+   "entry": 4.424,
+   "stop": 4.674287774709907,
+   "exit": 4.674287774709907,
+   "reason": "STOP",
+   "net_r": -1.0291648283998707,
+   "gross_r": -0.9999999999999998,
+   "friction_r": 0.02916482839987095,
+   "funding_r": 0.0,
+   "bars_held": 52
+  },
+  {
+   "symbol": "LTC",
+   "direction": 1,
+   "entry_time": 1754395200000,
+   "exit_time": 1754395200000,
+   "entry": 127.62,
+   "stop": 121.02549247288486,
+   "exit": 121.02549247288486,
+   "reason": "STOP",
+   "net_r": -1.0319315732272916,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.03193157322729119,
+   "funding_r": 0.0,
+   "bars_held": 0
+  },
+  {
+   "symbol": "ETH",
+   "direction": 1,
+   "entry_time": 1754683200000,
+   "exit_time": 1755619200000,
+   "entry": 4060.98,
+   "stop": 3907.602193163541,
+   "exit": 4153.07,
+   "reason": "CHANNEL",
+   "net_r": 0.5567258051293381,
+   "gross_r": 0.60041281003706,
+   "friction_r": 0.043687004907721885,
+   "funding_r": 0.0,
+   "bars_held": 65
+  },
+  {
+   "symbol": "ETC",
+   "direction": 1,
+   "entry_time": 1755892800000,
+   "exit_time": 1755993600000,
+   "entry": 24.8,
+   "stop": 23.50561419159262,
+   "exit": 23.50561419159262,
+   "reason": "STOP",
+   "net_r": -1.031613449200549,
+   "gross_r": -0.9999999999999988,
+   "friction_r": 0.0316134492005503,
+   "funding_r": 0.0,
+   "bars_held": 7
+  },
+  {
+   "symbol": "LTC",
+   "direction": -1,
+   "entry_time": 1756123200000,
+   "exit_time": 1757246400000,
+   "entry": 111.48,
+   "stop": 116.85868351049378,
+   "exit": 115.12,
+   "reason": "CHANNEL",
+   "net_r": -0.7109438569009533,
+   "gross_r": -0.6767455257217474,
+   "friction_r": 0.03419833117920595,
+   "funding_r": 0.0,
+   "bars_held": 78
+  },
+  {
+   "symbol": "SOL",
+   "direction": 1,
+   "entry_time": 1757404800000,
+   "exit_time": 1758513600000,
+   "entry": 219.23,
+   "stop": 211.64635298473564,
+   "exit": 230.15,
+   "reason": "CHANNEL",
+   "net_r": 1.3922418169975932,
+   "gross_r": 1.4399404373674378,
+   "friction_r": 0.04769862036984467,
+   "funding_r": 0.0,
+   "bars_held": 77
+  },
+  {
+   "symbol": "ETC",
+   "direction": -1,
+   "entry_time": 1758456000000,
+   "exit_time": 1759377600000,
+   "entry": 19.88,
+   "stop": 20.44461962108423,
+   "exit": 19.84,
+   "reason": "CHANNEL",
+   "net_r": 0.012748405707504386,
+   "gross_r": 0.070844155084777,
+   "friction_r": 0.05809574937727261,
+   "funding_r": 0.0,
+   "bars_held": 64
+  },
+  {
+   "symbol": "APT",
+   "direction": 1,
+   "entry_time": 1759363200000,
+   "exit_time": 1760126400000,
+   "entry": 4.875,
+   "stop": 4.6873116643936035,
+   "exit": 4.6873116643936035,
+   "reason": "STOP",
+   "net_r": -1.0428569520530486,
+   "gross_r": -0.9999999999999991,
+   "friction_r": 0.042856952053049464,
+   "funding_r": 0.0,
+   "bars_held": 53
+  },
+  {
+   "symbol": "AVAX",
+   "direction": -1,
+   "entry_time": 1760112000000,
+   "exit_time": 1764000000000,
+   "entry": 26.99,
+   "stop": 28.314376866977565,
+   "exit": 13.92,
+   "reason": "TIME45D",
+   "net_r": 9.835166125882383,
+   "gross_r": 9.868792128503248,
+   "friction_r": 0.033626002620864535,
+   "funding_r": 0.0,
+   "bars_held": 270
+  },
+  {
+   "symbol": "FIL",
+   "direction": 1,
+   "entry_time": 1762488000000,
+   "exit_time": 1763308800000,
+   "entry": 2.136,
+   "stop": 1.9014697951827613,
+   "exit": 1.9014697951827613,
+   "reason": "STOP",
+   "net_r": -1.0150274886884885,
+   "gross_r": -0.9999999999999998,
+   "friction_r": 0.015027488688488718,
+   "funding_r": 0.0,
+   "bars_held": 57
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1763812800000,
+   "exit_time": 1764057600000,
+   "entry": 560.2,
+   "stop": 519.9397902734886,
+   "exit": 519.9397902734886,
+   "reason": "STOP",
+   "net_r": -1.0229588967936087,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.022958896793608276,
+   "funding_r": 0.0,
+   "bars_held": 17
+  },
+  {
+   "symbol": "DOT",
+   "direction": -1,
+   "entry_time": 1764086400000,
+   "exit_time": 1764187200000,
+   "entry": 2.223,
+   "stop": 2.370110428809988,
+   "exit": 2.370110428809988,
+   "reason": "STOP",
+   "net_r": -1.0249333105047072,
+   "gross_r": -1.0000000000000002,
+   "friction_r": 0.024933310504706825,
+   "funding_r": 0.0,
+   "bars_held": 7
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1764547200000,
+   "exit_time": 1766865600000,
+   "entry": 2.376,
+   "stop": 2.4670154021996464,
+   "exit": 2.06,
+   "reason": "CHANNEL",
+   "net_r": 3.42886580136666,
+   "gross_r": 3.471939829555872,
+   "friction_r": 0.043074028189211536,
+   "funding_r": 0.0,
+   "bars_held": 161
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1764748800000,
+   "exit_time": 1765411200000,
+   "entry": 583.8,
+   "stop": 554.2648965096544,
+   "exit": 554.2648965096544,
+   "reason": "STOP",
+   "net_r": -1.032614410859094,
+   "gross_r": -0.9999999999999997,
+   "friction_r": 0.032614410859094244,
+   "funding_r": 0.0,
+   "bars_held": 46
+  },
+  {
+   "symbol": "BCH",
+   "direction": 1,
+   "entry_time": 1766174400000,
+   "exit_time": 1766217600000,
+   "entry": 624.4,
+   "stop": 591.6596056433566,
+   "exit": 591.6596056433566,
+   "reason": "STOP",
+   "net_r": -1.0314675501088146,
+   "gross_r": -1.0000000000000009,
+   "friction_r": 0.03146755010881382,
+   "funding_r": 0.0,
+   "bars_held": 3
+  },
+  {
+   "symbol": "UNI",
+   "direction": 1,
+   "entry_time": 1766260800000,
+   "exit_time": 1766476800000,
+   "entry": 6.242,
+   "stop": 5.858425608996873,
+   "exit": 5.858425608996873,
+   "reason": "STOP",
+   "net_r": -1.0268508540756986,
+   "gross_r": -0.9999999999999999,
+   "friction_r": 0.0268508540756988,
+   "funding_r": 0.0,
+   "bars_held": 15
+  },
+  {
+   "symbol": "ADA",
+   "direction": -1,
+   "entry_time": 1767211200000,
+   "exit_time": 1767268800000,
+   "entry": 0.3322,
+   "stop": 0.34690727258881077,
+   "exit": 0.34690727258881077,
+   "reason": "STOP",
+   "net_r": -1.0372693167064182,
+   "gross_r": -1.0000000000000007,
+   "friction_r": 0.03726931670641742,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "APT",
+   "direction": 1,
+   "entry_time": 1767297600000,
+   "exit_time": 1768161600000,
+   "entry": 1.85,
+   "stop": 1.7650273934639769,
+   "exit": 1.7650273934639769,
+   "reason": "STOP",
+   "net_r": -1.0359233419385092,
+   "gross_r": -0.9999999999999997,
+   "friction_r": 0.03592334193850961,
+   "funding_r": 0.0,
+   "bars_held": 60
+  },
+  {
+   "symbol": "OP",
+   "direction": 1,
+   "entry_time": 1768320000000,
+   "exit_time": 1768564800000,
+   "entry": 0.344,
+   "stop": 0.32635254815081194,
+   "exit": 0.32635254815081194,
+   "reason": "STOP",
+   "net_r": -1.032163283676907,
+   "gross_r": -0.9999999999999996,
+   "friction_r": 0.03216328367690745,
+   "funding_r": 0.0,
+   "bars_held": 17
+  },
+  {
+   "symbol": "LTC",
+   "direction": -1,
+   "entry_time": 1768449600000,
+   "exit_time": 1772020800000,
+   "entry": 73.95,
+   "stop": 77.34716189180747,
+   "exit": 56.01,
+   "reason": "CHANNEL",
+   "net_r": 5.244961255149341,
+   "gross_r": 5.2808787368255174,
+   "friction_r": 0.03591748167617656,
+   "funding_r": 0.0,
+   "bars_held": 248
+  },
+  {
+   "symbol": "ATOM",
+   "direction": 1,
+   "entry_time": 1771430400000,
+   "exit_time": 1771444800000,
+   "entry": 2.435,
+   "stop": 2.314659242530652,
+   "exit": 2.314659242530652,
+   "reason": "STOP",
+   "net_r": -1.0333864443309952,
+   "gross_r": -1.0000000000000016,
+   "friction_r": 0.03338644433099367,
+   "funding_r": 0.0,
+   "bars_held": 1
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1771704000000,
+   "exit_time": 1771848000000,
+   "entry": 0.2889,
+   "stop": 0.2855899382327036,
+   "exit": 0.2855899382327036,
+   "reason": "STOP",
+   "net_r": -1.144010907805303,
+   "gross_r": -0.9999999999999934,
+   "friction_r": 0.1440109078053094,
+   "funding_r": 0.0,
+   "bars_held": 10
+  },
+  {
+   "symbol": "ADA",
+   "direction": 1,
+   "entry_time": 1772049600000,
+   "exit_time": 1772121600000,
+   "entry": 0.3029,
+   "stop": 0.2885982277193186,
+   "exit": 0.2885982277193186,
+   "reason": "STOP",
+   "net_r": -1.0349456689836336,
+   "gross_r": -1.0,
+   "friction_r": 0.03494566898363365,
+   "funding_r": 0.0,
+   "bars_held": 5
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1772136000000,
+   "exit_time": 1773633600000,
+   "entry": 1.846,
+   "stop": 1.9607920920158575,
+   "exit": 1.898,
+   "reason": "CHANNEL",
+   "net_r": -0.4795269345940295,
+   "gross_r": -0.45299287683350675,
+   "friction_r": 0.02653405776052275,
+   "funding_r": 0.0,
+   "bars_held": 104
+  },
+  {
+   "symbol": "NEAR",
+   "direction": 1,
+   "entry_time": 1772467200000,
+   "exit_time": 1772856000000,
+   "entry": 1.307,
+   "stop": 1.2150068346788323,
+   "exit": 1.2150068346788323,
+   "reason": "STOP",
+   "net_r": -1.023442502412771,
+   "gross_r": -0.9999999999999989,
+   "friction_r": 0.02344250241277191,
+   "funding_r": 0.0,
+   "bars_held": 27
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1773446400000,
+   "exit_time": 1777046400000,
+   "entry": 0.2933,
+   "stop": 0.29024171985700375,
+   "exit": 0.3216,
+   "reason": "CHANNEL",
+   "net_r": 9.09532603273823,
+   "gross_r": 9.253566931992761,
+   "friction_r": 0.1582408992545314,
+   "funding_r": 0.0,
+   "bars_held": 250
+  },
+  {
+   "symbol": "UNI",
+   "direction": -1,
+   "entry_time": 1773936000000,
+   "exit_time": 1774425600000,
+   "entry": 3.528,
+   "stop": 3.7019925816532773,
+   "exit": 3.7019925816532773,
+   "reason": "STOP",
+   "net_r": -1.0334565988083333,
+   "gross_r": -0.9999999999999992,
+   "friction_r": 0.03345659880833402,
+   "funding_r": 0.0,
+   "bars_held": 34
+  },
+  {
+   "symbol": "OP",
+   "direction": -1,
+   "entry_time": 1774526400000,
+   "exit_time": 1775462400000,
+   "entry": 0.1084,
+   "stop": 0.1140250515795591,
+   "exit": 0.1140250515795591,
+   "reason": "STOP",
+   "net_r": -1.0317970417640197,
+   "gross_r": -1.0000000000000009,
+   "friction_r": 0.03179704176401871,
+   "funding_r": 0.0,
+   "bars_held": 65
+  },
+  {
+   "symbol": "DOT",
+   "direction": -1,
+   "entry_time": 1776067200000,
+   "exit_time": 1776312000000,
+   "entry": 1.187,
+   "stop": 1.2442858442833893,
+   "exit": 1.2442858442833893,
+   "reason": "STOP",
+   "net_r": -1.03418907453491,
+   "gross_r": -1.0000000000000007,
+   "friction_r": 0.03418907453490928,
+   "funding_r": 0.0,
+   "bars_held": 17
+  },
+  {
+   "symbol": "DOGE",
+   "direction": 1,
+   "entry_time": 1777449600000,
+   "exit_time": 1777478400000,
+   "entry": 0.10497,
+   "stop": 0.10183502908858133,
+   "exit": 0.10183502908858133,
+   "reason": "STOP",
+   "net_r": -1.0552478810470454,
+   "gross_r": -1.0000000000000018,
+   "friction_r": 0.05524788104704364,
+   "funding_r": 0.0,
+   "bars_held": 2
+  },
+  {
+   "symbol": "NEAR",
+   "direction": -1,
+   "entry_time": 1777478400000,
+   "exit_time": 1778054400000,
+   "entry": 1.32,
+   "stop": 1.3622731131134935,
+   "exit": 1.3622731131134935,
+   "reason": "STOP",
+   "net_r": -1.051522110381427,
+   "gross_r": -0.999999999999999,
+   "friction_r": 0.051522110381427906,
+   "funding_r": 0.0,
+   "bars_held": 40
+  },
+  {
+   "symbol": "APT",
+   "direction": 1,
+   "entry_time": 1777521600000,
+   "exit_time": 1777550400000,
+   "entry": 1.037,
+   "stop": 0.9896934411331548,
+   "exit": 0.9896934411331548,
+   "reason": "STOP",
+   "net_r": -1.0361694031649218,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.03616940316492125,
+   "funding_r": 0.0,
+   "bars_held": 2
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1777795200000,
+   "exit_time": 1779955200000,
+   "entry": 0.3377,
+   "stop": 0.33304159341901524,
+   "exit": 0.3538,
+   "reason": "CHANNEL",
+   "net_r": 3.3365046029782914,
+   "gross_r": 3.4561173912382226,
+   "friction_r": 0.11961278825993127,
+   "funding_r": 0.0,
+   "bars_held": 150
+  },
+  {
+   "symbol": "BCH",
+   "direction": -1,
+   "entry_time": 1778688000000,
+   "exit_time": 1782576000000,
+   "entry": 430.6,
+   "stop": 440.88779790702876,
+   "exit": 196.7,
+   "reason": "TIME45D",
+   "net_r": 22.666610688443107,
+   "gross_r": 22.735672115040007,
+   "friction_r": 0.06906142659689943,
+   "funding_r": 0.0,
+   "bars_held": 270
+  },
+  {
+   "symbol": "INJ",
+   "direction": 1,
+   "entry_time": 1780344000000,
+   "exit_time": 1780416000000,
+   "entry": 7.332,
+   "stop": 6.691429657994428,
+   "exit": 6.691429657994428,
+   "reason": "STOP",
+   "net_r": -1.0188859820798495,
+   "gross_r": -1.0000000000000004,
+   "friction_r": 0.018885982079849047,
+   "funding_r": 0.0,
+   "bars_held": 5
+  },
+  {
+   "symbol": "UNI",
+   "direction": 1,
+   "entry_time": 1781654400000,
+   "exit_time": 1781755200000,
+   "entry": 3.293,
+   "stop": 3.104980245131385,
+   "exit": 3.104980245131385,
+   "reason": "STOP",
+   "net_r": -1.028898293180931,
+   "gross_r": -1.0,
+   "friction_r": 0.02889829318093087,
+   "funding_r": 0.0,
+   "bars_held": 7
+  },
+  {
+   "symbol": "SEI",
+   "direction": 1,
+   "entry_time": 1782374400000,
+   "exit_time": 1782432000000,
+   "entry": 0.05749,
+   "stop": 0.05464728809396663,
+   "exit": 0.05464728809396663,
+   "reason": "STOP",
+   "net_r": -1.0333690163251064,
+   "gross_r": -1.0000000000000007,
+   "friction_r": 0.03336901632510576,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1782748800000,
+   "exit_time": 1783065600000,
+   "entry": 1.54,
+   "stop": 1.6025073537337728,
+   "exit": 1.6025073537337728,
+   "reason": "STOP",
+   "net_r": -1.0406512169883622,
+   "gross_r": -0.9999999999999987,
+   "friction_r": 0.040651216988363575,
+   "funding_r": 0.0,
+   "bars_held": 22
+  },
+  {
+   "symbol": "SOL",
+   "direction": 1,
+   "entry_time": 1782921600000,
+   "exit_time": 1783814400000,
+   "entry": 77.43,
+   "stop": 73.65540424249761,
+   "exit": 76.29,
+   "reason": "CHANNEL",
+   "net_r": -0.3358662970677584,
+   "gross_r": -0.30201909641161795,
+   "friction_r": 0.03384720065614043,
+   "funding_r": 0.0,
+   "bars_held": 62
+  },
+  {
+   "symbol": "BTC",
+   "direction": 1,
+   "entry_time": 1784044800000,
+   "exit_time": 1784260800000,
+   "entry": 64744.0,
+   "stop": 63353.77359713281,
+   "exit": 63353.77359713281,
+   "reason": "STOP",
+   "net_r": -1.076841872503411,
+   "gross_r": -0.9999999999999977,
+   "friction_r": 0.07684187250341333,
+   "funding_r": 0.0,
+   "bars_held": 15
+  },
+  {
+   "symbol": "LTC",
+   "direction": 1,
+   "entry_time": 1784390400000,
+   "exit_time": 1785283200000,
+   "entry": 46.25,
+   "stop": 44.971284290687684,
+   "exit": 45.75,
+   "reason": "CHANNEL",
+   "net_r": -0.45069634775186884,
+   "gross_r": -0.3910173280571468,
+   "friction_r": 0.05967901969472203,
+   "funding_r": 0.0,
+   "bars_held": 62
+  },
+  {
+   "symbol": "ATOM",
+   "direction": -1,
+   "entry_time": 1784491200000,
+   "exit_time": 1786032000000,
+   "entry": 1.48,
+   "stop": 1.518163051912833,
+   "exit": 1.395,
+   "reason": "CHANNEL",
+   "net_r": 2.163296588243724,
+   "gross_r": 2.227285181335746,
+   "friction_r": 0.06398859309202229,
+   "funding_r": 0.0,
+   "bars_held": 107
+  },
+  {
+   "symbol": "UNI",
+   "direction": 1,
+   "entry_time": 1785326400000,
+   "exit_time": 1785801600000,
+   "entry": 4.05,
+   "stop": 3.854879959292141,
+   "exit": 3.854879959292141,
+   "reason": "STOP",
+   "net_r": -1.034248147836363,
+   "gross_r": -0.9999999999999996,
+   "friction_r": 0.034248147836363374,
+   "funding_r": 0.0,
+   "bars_held": 33
+  },
+  {
+   "symbol": "AVAX",
+   "direction": 1,
+   "entry_time": 1785816000000,
+   "exit_time": 1785888000000,
+   "entry": 6.866,
+   "stop": 6.604179410041802,
+   "exit": 6.604179410041802,
+   "reason": "STOP",
+   "net_r": -1.0432697061824245,
+   "gross_r": -1.000000000000001,
+   "friction_r": 0.04326970618242351,
+   "funding_r": 0.0,
+   "bars_held": 5
+  },
+  {
+   "symbol": "INJ",
+   "direction": -1,
+   "entry_time": 1786190400000,
+   "exit_time": 1786478400000,
+   "entry": 4.395,
+   "stop": 4.578057885229643,
+   "exit": 4.578057885229643,
+   "reason": "STOP",
+   "net_r": -1.0396145186037913,
+   "gross_r": -1.000000000000002,
+   "friction_r": 0.039614518603789235,
+   "funding_r": 0.0,
+   "bars_held": 20
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1786449600000,
+   "exit_time": 1786492800000,
+   "entry": 0.3366,
+   "stop": 0.33408569486355727,
+   "exit": 0.33408569486355727,
+   "reason": "STOP",
+   "net_r": -1.220892043670479,
+   "gross_r": -1.0000000000000064,
+   "friction_r": 0.2208920436704727,
+   "funding_r": 0.0,
+   "bars_held": 3
+  },
+  {
+   "symbol": "UNI",
+   "direction": -1,
+   "entry_time": 1786521600000,
+   "exit_time": 1787169600000,
+   "entry": 3.501,
+   "stop": 3.6980416944046213,
+   "exit": 3.6980416944046213,
+   "reason": "STOP",
+   "net_r": -1.0293168916226318,
+   "gross_r": -1.0000000000000002,
+   "friction_r": 0.029316891622631708,
+   "funding_r": 0.0,
+   "bars_held": 45
+  },
+  {
+   "symbol": "ATOM",
+   "direction": 1,
+   "entry_time": 1786622400000,
+   "exit_time": 1786968000000,
+   "entry": 1.456,
+   "stop": 1.4136483291599342,
+   "exit": 1.4136483291599342,
+   "reason": "STOP",
+   "net_r": -1.0567250347470867,
+   "gross_r": -0.999999999999998,
+   "friction_r": 0.05672503474708875,
+   "funding_r": 0.0,
+   "bars_held": 24
+  },
+  {
+   "symbol": "BTC",
+   "direction": 1,
+   "entry_time": 1787155200000,
+   "exit_time": 1789128000000,
+   "entry": 68554.0,
+   "stop": 67315.32941082492,
+   "exit": 76264.0,
+   "reason": "CHANNEL",
+   "net_r": 6.099937665502358,
+   "gross_r": 6.224415165241494,
+   "friction_r": 0.09131895193808597,
+   "funding_r": -0.03315854780105001,
+   "bars_held": 137
+  },
+  {
+   "symbol": "TRX",
+   "direction": -1,
+   "entry_time": 1788278400000,
+   "exit_time": 1788436800000,
+   "entry": 0.3247,
+   "stop": 0.3286178930378412,
+   "exit": 0.3286178930378412,
+   "reason": "STOP",
+   "net_r": -1.1367456933676803,
+   "gross_r": -1.0000000000000016,
+   "friction_r": 0.1367456933676787,
+   "funding_r": 0.0,
+   "bars_held": 11
+  },
+  {
+   "symbol": "FIL",
+   "direction": 1,
+   "entry_time": 1789315200000,
+   "exit_time": 1789430400000,
+   "entry": 0.9473,
+   "stop": 0.8928064412534401,
+   "exit": 0.8928064412534401,
+   "reason": "STOP",
+   "net_r": -1.0286831147745268,
+   "gross_r": -1.0,
+   "friction_r": 0.028683114774526855,
+   "funding_r": 0.0,
+   "bars_held": 8
+  },
+  {
+   "symbol": "SEI",
+   "direction": -1,
+   "entry_time": 1789488000000,
+   "exit_time": 1789689600000,
+   "entry": 0.04323,
+   "stop": 0.04508058255841924,
+   "exit": 0.04508058255841924,
+   "reason": "STOP",
+   "net_r": -1.0385443490080912,
+   "gross_r": -0.9999999999999988,
+   "friction_r": 0.0385443490080924,
+   "funding_r": 0.0,
+   "bars_held": 14
+  },
+  {
+   "symbol": "SOL",
+   "direction": 1,
+   "entry_time": 1789747200000,
+   "exit_time": 1791374400000,
+   "entry": 111.15,
+   "stop": 107.10673678790634,
+   "exit": 116.32,
+   "reason": "CHANNEL",
+   "net_r": 1.2333113721324744,
+   "gross_r": 1.2786701554665514,
+   "friction_r": 0.04535878333407687,
+   "funding_r": 0.0,
+   "bars_held": 113
+  },
+  {
+   "symbol": "ARB",
+   "direction": -1,
+   "entry_time": 1791475200000,
+   "exit_time": 1791518400000,
+   "entry": 0.1661,
+   "stop": 0.17969549888166803,
+   "exit": 0.17969549888166803,
+   "reason": "STOP",
+   "net_r": -1.0201585099881516,
+   "gross_r": -1.0000000000000007,
+   "friction_r": 0.020158509988150965,
+   "funding_r": 0.0,
+   "bars_held": 3
+  },
+  {
+   "symbol": "ATOM",
+   "direction": 1,
+   "entry_time": 1791532800000,
+   "exit_time": 1791777600000,
+   "entry": 1.97,
+   "stop": 1.8568368670572997,
+   "exit": 1.8568368670572997,
+   "reason": "STOP",
+   "net_r": -1.028724019170146,
+   "gross_r": -0.9999999999999992,
+   "friction_r": 0.028724019170146827,
+   "funding_r": 0.0,
+   "bars_held": 17
+  },
+  {
+   "symbol": "TRX",
+   "direction": -1,
+   "entry_time": 1791604800000,
+   "exit_time": 1791964800000,
+   "entry": 0.3309,
+   "stop": 0.33338359824528624,
+   "exit": 0.33338359824528624,
+   "reason": "STOP",
+   "net_r": -1.2198362802986513,
+   "gross_r": -0.9999999999999929,
+   "friction_r": 0.21983628029865854,
+   "funding_r": 0.0,
+   "bars_held": 25
+  },
+  {
+   "symbol": "OP",
+   "direction": 1,
+   "entry_time": 1791921600000,
+   "exit_time": 1791979200000,
+   "entry": 0.153,
+   "stop": 0.1413480095121225,
+   "exit": 0.1413480095121225,
+   "reason": "STOP",
+   "net_r": -1.021665826131822,
+   "gross_r": -1.0,
+   "friction_r": 0.021665826131822215,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "LTC",
+   "direction": -1,
+   "entry_time": 1791993600000,
+   "exit_time": 1792108800000,
+   "entry": 59.02,
+   "stop": 61.52802568325394,
+   "exit": 61.52802568325394,
+   "reason": "STOP",
+   "net_r": -1.0388285497434213,
+   "gross_r": -1.0000000000000013,
+   "friction_r": 0.038828549743419934,
+   "funding_r": 0.0,
+   "bars_held": 8
+  },
+  {
+   "symbol": "INJ",
+   "direction": 1,
+   "entry_time": 1792123200000,
+   "exit_time": 1792180800000,
+   "entry": 9.248,
+   "stop": 8.48227632789725,
+   "exit": 8.48227632789725,
+   "reason": "STOP",
+   "net_r": -1.0199278154194922,
+   "gross_r": -0.9999999999999991,
+   "friction_r": 0.019927815419493008,
+   "funding_r": 0.0,
+   "bars_held": 4
+  },
+  {
+   "symbol": "AVAX",
+   "direction": -1,
+   "entry_time": 1792353600000,
+   "exit_time": 1792368000000,
+   "entry": 9.321,
+   "stop": 9.804752319462109,
+   "exit": 9.804752319462109,
+   "reason": "STOP",
+   "net_r": -1.0317924057027812,
+   "gross_r": -1.0000000000000016,
+   "friction_r": 0.03179240570277961,
+   "funding_r": 0.0,
+   "bars_held": 1
+  },
+  {
+   "symbol": "AVAX",
+   "direction": -1,
+   "entry_time": 1792670400000,
+   "exit_time": 1796558400000,
+   "entry": 9.24,
+   "stop": 9.700087654576265,
+   "exit": 5.71,
+   "reason": "TIME45D",
+   "net_r": 7.639313867782539,
+   "gross_r": 7.672451031643285,
+   "friction_r": 0.03313716386074604,
+   "funding_r": 0.0,
+   "bars_held": 270
+  },
+  {
+   "symbol": "TRX",
+   "direction": 1,
+   "entry_time": 1793318400000,
+   "exit_time": 1793318400000,
+   "entry": 0.3524,
+   "stop": 0.34659033027544234,
+   "exit": 0.34659033027544234,
+   "reason": "STOP",
+   "net_r": -1.1000848632654885,
+   "gross_r": -1.0000000000000002,
+   "friction_r": 0.10008486326548836,
+   "funding_r": 0.0,
+   "bars_held": 0
+  },
+  {
+   "symbol": "NEAR",
+   "direction": -1,
+   "entry_time": 1797120000000,
+   "exit_time": 1797307200000,
+   "entry": 2.475,
+   "stop": 2.669498269327195,
+   "exit": 2.288,
+   "reason": "END_DATA",
+   "net_r": 0.9404518129273894,
+   "gross_r": 0.961448143712884,
+   "friction_r": 0.02099633078549457,
+   "funding_r": 0.0,
+   "bars_held": 13
+  }
+ ]
+}
