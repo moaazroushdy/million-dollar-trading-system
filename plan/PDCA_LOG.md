@@ -79,3 +79,33 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   NOT passed, paper only, no live money/selling. Lesson logged in
   GEMINI_STUDIO_INSTRUCTIONS v1.2. Next K=31 candidates unchanged:
   (B) 60/30 agreement filter on A, (C) universe expansion w/ DQ gate.
+
+## Cycle 14 — 2026-12-18 00:54 EET (sim↔runner parity audit, K=30 unchanged)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 35 verdicts all STAND ASIDE, 0 GO; Stage B v11
+  0 open / 0 closed / 0.0 pod-R, gate distance 0/200. Something
+  better? YES — parity audit before K=31 (Cycle 13 fixed funding;
+  signal-consumption semantics still unaudited).
+- PLAN (frozen first, `PDCA_CYCLE14_PREFLIGHT.md`): offline POC on
+  Stage A cache — sim candidate semantics vs runner every-bar
+  re-signal semantics, identical costs/cap/sizing. Decision rule:
+  runner-only >10% of fills or |E diff| >0.05 => fix runner pre-fill.
+- DO evidence (`pdca_cycle14_parity_poc.py`, results JSON): sim
+  69 fills E+0.431 total+29.72; runner-style 72 fills E+0.567
+  total+40.85; overlap 60, runner-only 12 (16.7%, +5.50 pod-R,
+  incl. one +8.49 NEAR tail), sim-only 9 (-5.63), E diff +0.137.
+  MATERIAL by both frozen thresholds. Runner variant is an untested
+  hypothesis (its higher E is mined-window luck, top tail again);
+  Stage A evidence belongs to sim semantics only.
+- ACT: runner fixed pre-first-fill (K unchanged): cap-skipped/
+  pod-disabled breakouts tracked as shadow positions, symbol blocked
+  until hypothetical exit bar (signal bar > exit bar); TIME45D bar
+  270 close-exit ordering aligned; missed signal bars journalled,
+  never backfilled. Verification: shadow-semantics replay reproduces
+  sim EXACTLY (69/69 fills, 457 signals, 388 cap skips, E diff 0.0);
+  unit tests stop/channel/time45d pass; live rerun idempotent
+  (0 alerts, 0/0, shadow 0, no fetch errors).
+- Verdict: ADOPTED. Gate unchanged NOT passed, paper only.
+  Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.3. Next K=31 candidates
+  unchanged: (B) 60/30 agreement filter on A, (C) universe expansion
+  w/ DQ gate.

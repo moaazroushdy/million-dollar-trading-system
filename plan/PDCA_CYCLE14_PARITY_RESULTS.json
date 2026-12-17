@@ -1,0 +1,27 @@
+{
+ "sim": {
+  "fills": 69,
+  "e_r": 0.4307,
+  "total_r": 29.716,
+  "pf": 1.828,
+  "max_dd": 6.695,
+  "candidates": 457,
+  "skipped_cap": 388
+ },
+ "runner_style": {
+  "fills": 69,
+  "e_r": 0.4307,
+  "total_r": 29.716,
+  "pf": 1.828,
+  "max_dd": 6.695,
+  "signals": 457,
+  "skipped_cap": 388
+ },
+ "overlap": 69,
+ "runner_only_fills": 0,
+ "runner_only_pod_r": 0,
+ "sim_only_fills": 0,
+ "sim_only_pod_r": 0,
+ "e_diff": 0.0,
+ "runner_only_detail": []
+}

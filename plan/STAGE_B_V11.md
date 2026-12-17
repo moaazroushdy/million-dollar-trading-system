@@ -31,6 +31,13 @@
   entry_time..exit_bar (Cycle 13 parity fix 2026-12-17, executed at
   0 open / 0 closed, K unchanged at 30; fetch failure journals
   `funding_missing=true`, never silent).
+- Cycle 14 parity fix (2026-12-18, 0 open/0 closed, K unchanged):
+  cap-skipped breakouts shadow-tracked and consumed until hypothetical
+  exit (sim candidate semantics; POC showed runner re-signalling gave
+  12/72 extra fills, E +0.567 vs sim +0.431 on mined window — untested
+  variant, rejected). Shadow replay reproduces sim exactly (69/69).
+  TIME45D bar-270 ordering aligned; missed signal bars journalled,
+  never backfilled.
 - No rule changes mid-Stage-B. Any change = new system, new journal,
   Stage B restarts, K incremented.
 

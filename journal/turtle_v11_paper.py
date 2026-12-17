@@ -14,6 +14,16 @@ OKX {SYM}-USDT-SWAP funding events with entry_time <= ft <= exit bar
 (Cycle 13 parity fix, 2026-12-17, before first fill; K unchanged).
 Funding fetch failure books funding_r=0 with funding_missing=true
 journalled — never silent.
+Cycle 14 parity fix (2026-12-18, before first fill, K unchanged):
+sim candidates() consumes a breakout until its hypothetical exit even
+when cap-skipped; runner previously re-signalled every bar while beyond
+the channel (POC: 12/72 runner-only fills, E diff +0.137 pod-R on
+Stage A cache — material). Runner now tracks cap-skipped breakouts as
+shadow positions and blocks new signals for that symbol until the
+shadow/real exit bar (signal bar must be > exit bar, as sim scan
+resumes at exit_i+1). TIME45D ordering also aligned: bar 270 exits at
+close without stop/channel check (sim checks stop/channel to bar 269).
+Missed signal bars (cron downtime >4h) are journalled, never backfilled.
 
 Idempotent: state records processed signal bars + per-position
 last_checked_bar; rerunning on same candle creates no duplicates.
@@ -113,11 +123,43 @@ def iso(ms):
 
 def load_state():
     if STATE_F.exists():
-        return json.loads(STATE_F.read_text())
+        st = json.loads(STATE_F.read_text())
+        st.setdefault("shadow_positions", [])   # Cycle 14 parity
+        st.setdefault("consumed_until", {})     # sym -> exit bar ms
+        return st
     return dict(started_utc=datetime.now(timezone.utc).isoformat(),
-                open_positions=[], closed_trades=0, cum_pod_r=0.0,
+                open_positions=[], shadow_positions=[], consumed_until={},
+                closed_trades=0, cum_pod_r=0.0,
                 hwm_pod_r=0.0, halved=False, disabled=False,
                 processed_signal_bars={}, last_run_utc=None)
+
+
+def check_exit(p, closed):
+    """Advance position/shadow p over closed bars after last_checked_bar.
+    Adverse-first, sim-identical ordering incl. TIME45D at bar 270 close
+    with no stop/channel check on that bar. Returns (bar, px, reason)
+    or None; mutates p['last_checked_bar']."""
+    hi = [b["h"] for b in closed]; lo = [b["l"] for b in closed]
+    for j, b in enumerate(closed):
+        if b["t"] <= p["last_checked_bar"]:
+            continue
+        d, stop = p["direction"], p["stop"]
+        bars_held = (b["t"] - p["entry_time"]) // BAR_MS
+        px = reason = None
+        if bars_held >= 270:
+            px = b["c"]; reason = "TIME45D"
+        elif d == 1 and b["l"] <= stop:
+            px = min(stop, b["o"]); reason = "STOP_GAP" if b["o"] < stop else "STOP"
+        elif d == -1 and b["h"] >= stop:
+            px = max(stop, b["o"]); reason = "STOP_GAP" if b["o"] > stop else "STOP"
+        elif j >= 60 and d == 1 and b["l"] <= min(lo[j - 60:j]):
+            px = min(lo[j - 60:j]); reason = "CHANNEL"
+        elif j >= 60 and d == -1 and b["h"] >= max(hi[j - 60:j]):
+            px = max(hi[j - 60:j]); reason = "CHANNEL"
+        p["last_checked_bar"] = b["t"]
+        if reason:
+            return b, px, reason
+    return None
 
 
 def journal(rec):
@@ -144,51 +186,37 @@ def main():
         if sym not in data:
             still_open.append(p); continue
         closed, _ = data[sym]
-        hi = [b["h"] for b in closed]; lo = [b["l"] for b in closed]
+        hit = check_exit(p, closed)
         exit_rec = None
-        for j, b in enumerate(closed):
-            if b["t"] <= p["last_checked_bar"]:
-                continue
+        if hit:
+            b, px, reason = hit
             d, stop = p["direction"], p["stop"]
             bars_held = (b["t"] - p["entry_time"]) // BAR_MS
-            px = reason = None
-            if d == 1 and b["l"] <= stop:
-                px = min(stop, b["o"]); reason = "STOP_GAP" if b["o"] < stop else "STOP"
-            elif d == -1 and b["h"] >= stop:
-                px = max(stop, b["o"]); reason = "STOP_GAP" if b["o"] > stop else "STOP"
-            elif j >= 60 and d == 1 and b["l"] <= min(lo[j - 60:j]):
-                px = min(lo[j - 60:j]); reason = "CHANNEL"
-            elif j >= 60 and d == -1 and b["h"] >= max(hi[j - 60:j]):
-                px = max(hi[j - 60:j]); reason = "CHANNEL"
-            elif bars_held >= 270:
-                px = b["c"]; reason = "TIME45D"
-            p["last_checked_bar"] = b["t"]
-            if reason:
-                gross_r = d * (px - p["entry"]) / p["R"]
-                fric_r = FRIC / p["stop_pct"]
-                fund_r, fund_n, fund_err = funding_r(
-                    sym, d, p["stop_pct"], p["entry_time"], b["t"])
-                net_trade_r = gross_r + fund_r - fric_r  # Stage A parity
-                pod_r = p["weight"] * net_trade_r
-                exit_rec = dict(type="exit", ts_utc=now, symbol=sym,
-                                direction=d, entry_time=p["entry_time"],
-                                entry_time_iso=iso(p["entry_time"]),
-                                exit_time=b["t"], exit_time_iso=iso(b["t"]),
-                                entry=p["entry"], stop=stop, exit=px,
-                                reason=reason, weight=p["weight"],
-                                gross_r=round(gross_r, 4),
-                                friction_r=round(fric_r, 4),
-                                funding_r=round(fund_r, 4),
-                                funding_events=fund_n,
-                                funding_missing=fund_err is not None,
-                                funding_error=fund_err,
-                                net_trade_r=round(net_trade_r, 4),
-                                pod_r=round(pod_r, 4),
-                                equity_pct=round(pod_r * 0.25, 4),
-                                bars_held=int(bars_held), paper=True)
-                break
+            gross_r = d * (px - p["entry"]) / p["R"]
+            fric_r = FRIC / p["stop_pct"]
+            fund_r, fund_n, fund_err = funding_r(
+                sym, d, p["stop_pct"], p["entry_time"], b["t"])
+            net_trade_r = gross_r + fund_r - fric_r  # Stage A parity
+            pod_r = p["weight"] * net_trade_r
+            exit_rec = dict(type="exit", ts_utc=now, symbol=sym,
+                            direction=d, entry_time=p["entry_time"],
+                            entry_time_iso=iso(p["entry_time"]),
+                            exit_time=b["t"], exit_time_iso=iso(b["t"]),
+                            entry=p["entry"], stop=stop, exit=px,
+                            reason=reason, weight=p["weight"],
+                            gross_r=round(gross_r, 4),
+                            friction_r=round(fric_r, 4),
+                            funding_r=round(fund_r, 4),
+                            funding_events=fund_n,
+                            funding_missing=fund_err is not None,
+                            funding_error=fund_err,
+                            net_trade_r=round(net_trade_r, 4),
+                            pod_r=round(pod_r, 4),
+                            equity_pct=round(pod_r * 0.25, 4),
+                            bars_held=int(bars_held), paper=True)
         if exit_rec:
             journal(exit_rec)
+            st["consumed_until"][sym] = exit_rec["exit_time"]
             st["closed_trades"] += 1
             st["cum_pod_r"] = round(st["cum_pod_r"] + exit_rec["pod_r"], 4)
             st["hwm_pod_r"] = max(st["hwm_pod_r"], st["cum_pod_r"])
@@ -206,6 +234,25 @@ def main():
             still_open.append(p)
     st["open_positions"] = still_open
 
+    # ---- SHADOWS: cap-skipped candidates consumed until hypothetical
+    # exit (Cycle 14 sim parity; no P&L, only signal blocking) ----
+    still_shadow = []
+    for p in st["shadow_positions"]:
+        sym = p["symbol"]
+        if sym not in data:
+            still_shadow.append(p); continue
+        hit = check_exit(p, data[sym][0])
+        if hit:
+            b, px, reason = hit
+            st["consumed_until"][sym] = b["t"]
+            journal(dict(type="shadow_exit", ts_utc=now, symbol=sym,
+                         direction=p["direction"], signal_bar=p["signal_bar"],
+                         exit_time=b["t"], exit_time_iso=iso(b["t"]),
+                         exit=px, reason=reason, paper=True))
+        else:
+            still_shadow.append(p)
+    st["shadow_positions"] = still_shadow
+
     # ---- ENTRIES: breakout on last closed bar, fill = forming bar open ----
     signals = []
     for sym in SYMS:
@@ -216,9 +263,20 @@ def main():
             continue
         i = len(closed) - 1
         sig_bar = closed[i]["t"]
-        if st["processed_signal_bars"].get(sym, 0) >= sig_bar:
+        prev = st["processed_signal_bars"].get(sym, 0)
+        if prev >= sig_bar:
             continue  # idempotent: this candle already evaluated
+        if prev and sig_bar - prev > BAR_MS:
+            journal(dict(type="missed_signal_bars", ts_utc=now, symbol=sym,
+                         prev_processed=prev, sig_bar=sig_bar,
+                         missed=int((sig_bar - prev) // BAR_MS) - 1,
+                         note="cron downtime; not backfilled (forward honesty)",
+                         paper=True))
         st["processed_signal_bars"][sym] = sig_bar
+        if sig_bar <= st["consumed_until"].get(sym, 0):
+            continue  # sim scan resumes at exit_i+1 (Cycle 14)
+        if any(p["symbol"] == sym for p in st["shadow_positions"]):
+            continue  # cap-skipped candidate still consumed (Cycle 14)
         atr = atr_wilder(closed)
         if not atr[i]:
             continue
@@ -237,12 +295,19 @@ def main():
         base = dict(type="signal", ts_utc=now, symbol=sym, direction=d,
                     signal_bar=sig_bar, signal_bar_iso=iso(sig_bar),
                     entry_candidate=entry, stop_candidate=stop, N=N, paper=True)
+        def shadow(action):
+            st["shadow_positions"].append(dict(
+                symbol=sym, direction=d, entry_time=forming["t"],
+                entry=entry, stop=stop, signal_bar=sig_bar,
+                last_checked_bar=sig_bar))
+            journal({**base, "action": action, "shadow": True,
+                     "note": "candidate consumed until hypothetical exit (sim parity)"})
         if st["disabled"]:
-            journal({**base, "action": "SKIP_POD_DISABLED"}); continue
+            shadow("SKIP_POD_DISABLED"); continue
         if len(st["open_positions"]) >= 2:
-            journal({**base, "action": "SKIP_CAP_MAX2"}); continue
+            shadow("SKIP_CAP_MAX2"); continue
         if any(p["direction"] == d for p in st["open_positions"]):
-            journal({**base, "action": "SKIP_CAP_DIRECTION"}); continue
+            shadow("SKIP_CAP_DIRECTION"); continue
         if any(p["symbol"] == sym for p in st["open_positions"]):
             journal({**base, "action": "SKIP_SYMBOL_OPEN"}); continue
         w = 0.5 if d == 1 else 1.0
@@ -285,6 +350,7 @@ def main():
         open_positions=mtm, closed_trades=st["closed_trades"],
         cum_pod_r=st["cum_pod_r"], hwm_pod_r=st["hwm_pod_r"],
         halved=st["halved"], disabled=st["disabled"],
+        shadow_positions=len(st["shadow_positions"]),
         fetch_errors=errors,
         last_closed_bar={s: iso(data[s][0][-1]["t"]) for s in data if data[s][0]},
     )))
