@@ -21,6 +21,8 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
 | v8 | 12-17 | universe 12->24 symbols | 26 | 93 | +0.159 | 1.207 | 4.14x | 0.043 | INCONCLUSIVE pos (cap binds: 805/898 skipped; quality diluted) |
 | v9 | 12-17 | regime-gated longs (BTC>SMA200) | 27 | 64 | +0.386 | 1.526 | 4.58x | 0.069 | INCONCLUSIVE pos (gate redundant w/ breakout; long R worse) |
 | v10 | 12-17 | slot ranking by breakout strength | 28 | 75 | +0.242 | 1.322 | 4.87x | 0.047 | INCONCLUSIVE pos (ranking = chasing longs; worse than v5) |
+| v11 | 12-17 | long half-risk sizing (w=0.5) | 29 | 69 | +0.431 | 1.828 | 5.59x | 0.083 | INCONCLUSIVE pos — best yet, 5/8 gates; Stage B paper started |
+| v12 | 12-17 | dual-channel A120/60+B60/30 | 30 | 196 | +0.058 | 1.185 | 3.56x | 0.046 | INCONCLUSIVE diluted, 1/8 gates (B negative, halving taxed A) |
 
 *K labels per each report; DSR always computed at stated K floor.
 
@@ -50,3 +52,30 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   paper, (B) half-risk long sizing permission, (C) new signal
   family POC on the side. Owner report warranted: v8+v9+v10
   landed today, all gate-fail, v5 still champion.
+- v12 (K=30) dual-channel A120/60+B60/30: 196 filled, E+0.058,
+  PF1.185, payoff3.56, maxDD17.15, DSR0.046, top3 -0.086 —
+  gate FAIL 1/8, worse than v11 (5/8). B negative (-1.84/127),
+  aggregate halving taxed A (+29.72->+13.27). Frequency bought
+  with dilution+correlation (eff. sample 64). v11 remains champion.
+
+## Cycle 13 — 2026-12-17 22:54 EET (funding parity fix, K=30 unchanged)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 20 verdicts all STAND ASIDE, 0 GO; Stage B v11
+  0 open / 0 closed / 0.0 pod-R, gate distance 0/200. Something
+  better? YES — fix disclosed cost-parity defect before first fill
+  instead of spending K=31 on a new mechanism.
+- PLAN (frozen first, `PDCA_CYCLE13_PREFLIGHT.md`): Stage B runner
+  booked funding_r=0; Stage A sim charges funding. Restore parity:
+  OKX SWAP funding-rate-history, sum(-direction*rate/stop_pct),
+  entry..exit window identical to sim. No mechanism/selection change.
+- DO/ACT evidence: funding reachable all 12 SWAP symbols; synthetic
+  long -0.006R / short +0.006R (3 events @0.01%, stop 5%) exact;
+  failure path journals funding_missing=true; live BTC 3d long
+  -0.0084R/9 events, ADA 40d pagination 120 events OK; runner rerun
+  idempotent (0 alerts, 0/0, no fetch errors). Magnitude ~0.006R/day
+  at typical rates, ~0.27R/45d hold — material vs E gate 0.15R.
+- Verdict: ADOPTED (spec parity restored pre-first-trade; had any
+  fill existed this would restart Stage B). Gate verdict unchanged:
+  NOT passed, paper only, no live money/selling. Lesson logged in
+  GEMINI_STUDIO_INSTRUCTIONS v1.2. Next K=31 candidates unchanged:
+  (B) 60/30 agreement filter on A, (C) universe expansion w/ DQ gate.
