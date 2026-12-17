@@ -1,0 +1,98 @@
+{
+ "TRX": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "APT": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "ARB": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "OP": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "INJ": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "SUI": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "SEI": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "TIA": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "FIL": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "ATOM": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "UNI": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ },
+ "ETC": {
+  "candles": 71616,
+  "expected": 71616,
+  "completeness": 1.0,
+  "gaps": 0,
+  "missing_files": 0,
+  "pass_gate": true
+ }
+}
