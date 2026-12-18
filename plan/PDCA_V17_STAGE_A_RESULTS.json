@@ -1,0 +1,189 @@
+{
+ "cycle": 21,
+ "k": 35,
+ "variant": "v17 asymmetric exit long30/short60",
+ "validity_exit60": {
+  "trades": 69,
+  "e_r": 0.4046,
+  "total_r": 27.918,
+  "timing": {
+   "bars_held_median": 26,
+   "bars_held_mean": 58.4,
+   "mae_r_median": -1.065,
+   "mfe_r_median": 1.324,
+   "stop_exit_pct": 63.8,
+   "giveback_median_r": 1.806
+  }
+ },
+ "v17": {
+  "1.0": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 34.657,
+   "e_r": 0.3984,
+   "pf": 1.821,
+   "payoff": 5.381,
+   "avg_win": 3.494,
+   "avg_loss": -0.649,
+   "max_dd_r": 5.853,
+   "dsr_k29": 0.1183,
+   "top3_removal_e": -0.0653,
+   "max_single_loss_equity_pct": 0.324,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.906,
+   "short_r": 29.751,
+   "dsr_k35": 0.0985,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "timing": {
+    "bars_held_median": 17,
+    "bars_held_mean": 44.0,
+    "mae_r_median": -1.055,
+    "mfe_r_median": 1.111,
+    "stop_exit_pct": 63.2,
+    "giveback_median_r": 1.722
+   },
+   "timing_long": {
+    "bars_held_median": 17,
+    "bars_held_mean": 28.7,
+    "mae_r_median": -1.084,
+    "mfe_r_median": 1.046,
+    "stop_exit_pct": 64.2,
+    "giveback_median_r": 1.718
+   },
+   "timing_short": {
+    "bars_held_median": 28.0,
+    "bars_held_mean": 67.9,
+    "mae_r_median": -1.022,
+    "mfe_r_median": 1.228,
+    "stop_exit_pct": 61.8,
+    "giveback_median_r": 1.726
+   },
+   "effective_sample_week": 48.83
+  },
+  "1.5": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 33.841,
+   "e_r": 0.389,
+   "pf": 1.79,
+   "payoff": 5.29,
+   "avg_win": 3.484,
+   "avg_loss": -0.659,
+   "max_dd_r": 6.036,
+   "dsr_k29": 0.1128,
+   "top3_removal_e": -0.0746,
+   "max_single_loss_equity_pct": 0.327,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.528,
+   "short_r": 29.313,
+   "dsr_k35": 0.0938,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "timing": {
+    "bars_held_median": 17,
+    "bars_held_mean": 44.0,
+    "mae_r_median": -1.055,
+    "mfe_r_median": 1.111,
+    "stop_exit_pct": 63.2,
+    "giveback_median_r": 1.722
+   },
+   "timing_long": {
+    "bars_held_median": 17,
+    "bars_held_mean": 28.7,
+    "mae_r_median": -1.084,
+    "mfe_r_median": 1.046,
+    "stop_exit_pct": 64.2,
+    "giveback_median_r": 1.718
+   },
+   "timing_short": {
+    "bars_held_median": 28.0,
+    "bars_held_mean": 67.9,
+    "mae_r_median": -1.022,
+    "mfe_r_median": 1.228,
+    "stop_exit_pct": 61.8,
+    "giveback_median_r": 1.726
+   },
+   "effective_sample_week": 48.83
+  },
+  "2.0": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 33.025,
+   "e_r": 0.3796,
+   "pf": 1.76,
+   "payoff": 5.201,
+   "avg_win": 3.475,
+   "avg_loss": -0.668,
+   "max_dd_r": 6.261,
+   "dsr_k29": 0.1075,
+   "top3_removal_e": -0.0838,
+   "max_single_loss_equity_pct": 0.33,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.15,
+   "short_r": 28.875,
+   "dsr_k35": 0.0894,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false,
+   "timing": {
+    "bars_held_median": 17,
+    "bars_held_mean": 44.0,
+    "mae_r_median": -1.055,
+    "mfe_r_median": 1.111,
+    "stop_exit_pct": 63.2,
+    "giveback_median_r": 1.722
+   },
+   "timing_long": {
+    "bars_held_median": 17,
+    "bars_held_mean": 28.7,
+    "mae_r_median": -1.084,
+    "mfe_r_median": 1.046,
+    "stop_exit_pct": 64.2,
+    "giveback_median_r": 1.718
+   },
+   "timing_short": {
+    "bars_held_median": 28.0,
+    "bars_held_mean": 67.9,
+    "mae_r_median": -1.022,
+    "mfe_r_median": 1.228,
+    "stop_exit_pct": 61.8,
+    "giveback_median_r": 1.726
+   },
+   "effective_sample_week": 48.83
+  }
+ },
+ "checks": {
+  "total_ge_27_918": true,
+  "e_ge_0_4046": false,
+  "pf_ge_1_5": true,
+  "payoff_ge_4": true,
+  "maxdd_le_6_709": true,
+  "top3_ge_m0_169": true,
+  "fills_ge_60": true
+ },
+ "adopted": false
+}
