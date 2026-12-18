@@ -23,6 +23,7 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
 | v10 | 12-17 | slot ranking by breakout strength | 28 | 75 | +0.242 | 1.322 | 4.87x | 0.047 | INCONCLUSIVE pos (ranking = chasing longs; worse than v5) |
 | v11 | 12-17 | long half-risk sizing (w=0.5) | 29 | 69 | +0.431 | 1.828 | 5.59x | 0.083 | INCONCLUSIVE pos — best yet, 5/8 gates; Stage B paper started |
 | v12 | 12-17 | dual-channel A120/60+B60/30 | 30 | 196 | +0.058 | 1.185 | 3.56x | 0.046 | INCONCLUSIVE diluted, 1/8 gates (B negative, halving taxed A) |
+| v13 | 12-18 | B-state 60/30 agreement filter on A | 31 | 69 | +0.431 | 1.828 | 5.59x | 0.077 | REJECTED redundant (dropped 2/457, fills identical to v11) |
 
 *K labels per each report; DSR always computed at stated K floor.
 
@@ -109,3 +110,28 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.3. Next K=31 candidates
   unchanged: (B) 60/30 agreement filter on A, (C) universe expansion
   w/ DQ gate.
+
+## Cycle 15 — 2026-12-18 02:54 EET (v13 B-agreement filter, K=31)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 49 verdicts (48 STAND ASIDE, 1 TACTICAL GO ETH
+  SHORT close 00:00Z — 15m cron's alert, not duplicated); Stage B
+  v11 0 open / 0 closed / 0.0 pod-R, gate distance 0/200. Something
+  better? YES — test pre-listed K=31 candidate (B) 60/30 agreement
+  filter now parity defects are closed.
+- PLAN (frozen first, `PDCA_CYCLE15_PREFLIGHT.md`): v11 identical +
+  B-state agreement (live same-symbol/direction 60/30 candidate at A
+  signal time; naive close-beyond-60 is implied by 120 break).
+  Decision rule: champion only if E/PF/payoff/top3/DD all >= v11
+  with top3 strictly better; Stage B untouched either way.
+- DO evidence (`pdca_v13_sim.py`, run once): baseline replay
+  reproduced v11 exactly (457 cand, 69 fills, E+0.4307). Filter
+  dropped 2/457 candidates (1L/1S), both cap-skipped anyway =>
+  fills identical 69, E+0.4307, PF1.828, payoff5.593, maxDD6.695,
+  top3 -0.158, DSR K=31 0.0768. 5/8 gates, unchanged.
+- ACT/verdict: REJECTED as redundant (99.6% pass rate; B re-signals
+  while price beyond 60, so agreement adds ~zero information —
+  v9 failure shape). Selection-filter family falsified 4 ways
+  (v8/v9/v10/v13). v11 remains champion, Stage B continues, gate
+  NOT passed, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.4.
+  Next K=32 candidates: (A) exit-side 120/30, (B) universe expansion
+  w/ DQ gate on v11 base, (C) non-K bootstrap/subperiod audit POC.
