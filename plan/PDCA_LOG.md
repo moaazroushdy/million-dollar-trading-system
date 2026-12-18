@@ -300,3 +300,27 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   v2.1. Next K=36 candidate: regime-conditional participation attacking
   first/mid-third flatness (pre-list, freeze before testing); owner
   decision needed before any v17 Stage B.
+
+## Cycle 23 — 2026-12-18 18:54 EET (v18 ADX regime filter, K=36)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: journal 164 verdicts (162 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed stops -$2.22, 0 open); Stage B v11
+  0/200, gate NOT passed. Something better? YES — cycle 22 queued
+  K=36 regime-conditional participation vs first/mid-third flatness.
+- PLAN (frozen first, `PDCA_CYCLE23_PREFLIGHT.md`): v18 = v11 exact +
+  Wilder ADX(14)>=25 at signal bar (literature threshold, no grid),
+  skip does not lock symbol. K 35->36 logged before testing. Gate:
+  co-primary E>=+0.4046 AND total>=+27.918, PF>=1.5, payoff>=4,
+  maxDD<=6.709, top3>=-0.169, fills>=40, first+mid thirds>+4.721.
+- DO evidence (`pdca_v18_sim.py`, validity filter-off exact
+  69/+27.918/+0.4046): 63 fills, total +21.236, E +0.3371, PF 1.627,
+  payoff 4.779, maxDD 9.462, top3 -0.2323, DSR K36 0.0373. Thirds
+  -5.870/+1.476/+25.630 (first+mid -4.394); last third 121% of total.
+  Timing worse: median hold 39b, give-back 2.15R, stop-exit 65.1%.
+- ACT/verdict: REJECTED 3/8, no retune. ADX at breakout = already
+  extended + freed slots take worse later signals; selection family
+  falsified 5th time (v1.4 warning confirmed). v11 champion, Stage B
+  untouched, gate NOT passed, paper only. Report
+  `PDCA_V18_STAGE_A_REPORT.md`. Lesson -> GEMINI_STUDIO_INSTRUCTIONS
+  v2.2. Next: sizing/exit/universe-economics or non-K audit/tooling;
+  owner v17 decision from cycle 22 still queued.
