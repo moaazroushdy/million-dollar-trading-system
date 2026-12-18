@@ -1,0 +1,26 @@
+{
+ "started_utc": "2026-12-18T22:59:42.051864+00:00",
+ "open_positions": [],
+ "shadow_positions": [],
+ "consumed_until": {},
+ "closed_trades": 0,
+ "cum_pod_r": 0.0,
+ "hwm_pod_r": 0.0,
+ "halved": false,
+ "disabled": false,
+ "processed_signal_bars": {
+  "ADA": 1797609600000,
+  "AVAX": 1797609600000,
+  "BCH": 1797609600000,
+  "BTC": 1797609600000,
+  "DOGE": 1797609600000,
+  "DOT": 1797609600000,
+  "ETH": 1797609600000,
+  "LINK": 1797609600000,
+  "LTC": 1797609600000,
+  "NEAR": 1797609600000,
+  "SOL": 1797609600000,
+  "XRP": 1797609600000
+ },
+ "last_run_utc": "2026-12-18T23:00:18.151143+00:00"
+}
