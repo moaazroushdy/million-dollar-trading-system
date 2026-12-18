@@ -207,3 +207,29 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.7. Next K=34 candidates:
   (A) exit-side 120/30, (B) non-K funding-complete re-score,
   (C) direction-asymmetry (long bleed every variant).
+
+## Cycle 19 — 2026-12-18 10:54 EET (non-K funding-complete re-score, K=33)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 110 verdicts (109 STAND ASIDE, 1 known TACTICAL GO);
+  Stage B v11 0 open / 0 closed / 0.0 pod-R, gate 0/200, no blocker.
+  Something better? YES — close known cost hole before burning K=34:
+  Stage A funding BTC-only tail vs Stage B charging all 12 (pre-listed B).
+- PLAN (frozen first, `PDCA_CYCLE19_PREFLIGHT.md` + addendum): audit
+  only, K=33; identical v11 sim, funding all 12; MATERIAL if |delta
+  total|>=2 pod-R or E crosses +0.15 or fills change. OKX history
+  measured ~94d only (282 rows/sym from 2026-09-15) — first-pass
+  tail delta -0.046 suspended as partial; addendum froze Binance
+  Vision monthly Nov2024-Nov2026 proxy + OKX override >=2026-09-15,
+  overlap proxy validation (sign agree 75-84%, means close).
+- DO evidence (`pdca_cycle19b_funding_hybrid.py`, validity exact
+  69/+0.4307/+29.716; 2333 funding events/sym, 0 missing months):
+  full funding => 69 fills, total +27.918, E+0.4046, PF1.769,
+  payoff5.412, maxDD6.709, top3-0.169, DSR K=33 0.069. Delta -1.798
+  pod-R (-6%), shorts -1.529 / longs -0.269, BCH-0.882/DOT-0.467/
+  AVAX-0.343, zero sign flips.
+- ACT/verdict: NOT MATERIAL per frozen rule (1.798<2.0, E>0.15, fills
+  same) but close; corrected champion E+0.405/+27.92 replaces +0.431
+  everywhere. Funding caveat retired; future Stage A must use hybrid
+  funding_cache. v11 champion + Stage B untouched, gate NOT passed,
+  paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.8. Next K=34
+  candidates: (A) exit-side 120/30, (C) direction asymmetry.
