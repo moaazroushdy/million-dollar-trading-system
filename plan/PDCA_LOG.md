@@ -370,3 +370,23 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   passed, paper only. Report `PDCA_CYCLE25_REPORT.md`. Lesson ->
   GEMINI_STUDIO_INSTRUCTIONS v2.4. Next: exit-economics POC (new K) or
   universe-economics; owner v17 decision still queued.
+
+## Cycle 26 — 2026-12-19 00:54 EET (v17 parallel shadow journal, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: journal 208 verdicts (206 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed stops -$2.22, 0 open); Stage B v11 0/200,
+  gate NOT passed. Something better? YES — v17 rejected only on noise E
+  diff (cycle 22: 0.03x SE, total/year +21%), owner switch decision
+  queued; start its forward clock in shadow instead of new-K tail mining.
+- PLAN (frozen first, `PDCA_CYCLE26_PREFLIGHT.md`): non-K, v17 rules
+  already frozen cycle 21 (K=35 counted). Shadow runner = v11 copy,
+  EXIT_N long30/short60 only, separate state/journal, alerts suppressed.
+- DO evidence: diff only intended lines, py_compile OK, synthetic long
+  CHANNEL@30-window where v11=None + short still 60; live run 22:59 UTC
+  OKX 12/12, 0 signals/open/closed, processed 16:00 UTC bar; idempotent
+  rerun no duplicates; v11 runner md5 unchanged. PDCA_LOOP.md: run
+  shadow every PDCA cycle.
+- ACT: shadow started, adopts nothing; v11 champion, Stage B untouched
+  0/200 gate NOT passed, paper only. Report `PDCA_CYCLE26_REPORT.md`.
+  Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.5. Next: shadow each cycle;
+  owner v17 decision still queued.
