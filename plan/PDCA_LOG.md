@@ -159,3 +159,28 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   binding constraint), exit-side 120/30 demoted, selection never.
   v11 champion + Stage B untouched, gate NOT passed, paper only.
   Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.5.
+
+## Cycle 17 — 2026-12-18 06:54 EET (v14 universe expansion, K=32)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 80 verdicts (79 STAND ASIDE, 1 known TACTICAL GO);
+  Stage B v11 0 open / 0 closed / 0.0 pod-R, gate 0/200, no blocker.
+  Something better? YES — execute Cycle 16's reprioritized K=32:
+  universe expansion w/ DQ gate (frequency/CI width binding).
+- PLAN (frozen first, `PDCA_CYCLE17_PREFLIGHT.md`): v11 identical,
+  universe 12->all cached bundles passing frozen DQ gate (>=4000 4h
+  bars, >=90% BTC coverage, gap<=7d, OHLC sane>=99.9%). Pre-results
+  addendum: funding criterion corrected to v11 "where present" after
+  DQ showed 11/12 original bundles have 0 funding rows (BTC 293 only);
+  no extra-symbol performance computed before correction.
+- DO evidence (`pdca_v14_sim.py`, v11 replay exact 69/+0.4307):
+  all 12 extra passed DQ (4477 bars each) => 24 symbols, 898 cand,
+  806 cap skips (90%), 92 fills (+33%, 45/yr, eff. sample 48.1 vs
+  41.4). E+0.233 (v11 +0.431), total+21.47, PF1.436, payoff4.856,
+  maxDD11.36, top3-0.210, DSR K=32 0.046, SE0.307, thirds
+  -0.284/+0.261/+0.706. Extra symbols 45 fills net -12.01 pod-R;
+  cap displacement = expansion is partly selection. Longs -5.11/50.
+- ACT/verdict: REJECTED (3/7 frozen checks). v11 champion, Stage B
+  untouched, gate NOT passed, paper only. Cap measured as binding
+  bottleneck. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.6. Next K=33
+  candidates: (A) cap-relaxation POC w/ pod-risk-constant sizing,
+  (B) exit-side 120/30, (C) non-K funding-complete re-score audit.
