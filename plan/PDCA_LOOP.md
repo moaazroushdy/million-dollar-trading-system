@@ -1,0 +1,52 @@
+# PDCA Continuous Loop — MaFin / Million-Dollar System (owner order 2026-12-17)
+
+Owner: "تفضل شغال على طول، تحدث النظام وتشغل البرنامج كل نهاية شمعة ربع ساعة،
+ولو فيه دخلة تبعتلي، وتطور النظام باستمرار لحد ما يبقى نظام ناجح جدًا على
+GitHub، مش عايز توقف خالص" + "استخدم PDCA".
+
+## The loop
+- **PLAN** (daily): one written hypothesis max, mechanism + frozen gate + K+1
+  logged BEFORE testing. No parameter grids, no mid-test tuning.
+- **DO** (every 15m candle close): run MaFin signal engine BTC/ETH on fresh
+  OKX candles (Binance geo-blocked from VM), journal every verdict to
+  `journal/signals.jsonl` (timestamp, regime, verdict, plan levels).
+  Entry candidate (GO/TACTICAL GO) = immediate alert to owner in chat,
+  labelled PAPER / UNPROVEN until Stage B gate passes.
+- **CHECK** (daily): score journal vs subsequent candles (forward paper
+  outcomes), update E[R]/PF/win% running stats, compare vs frozen gates
+  (>=200 trades, E>=+0.15R, DSR>=0.65 true K, PF>=1.3, payoff>=4x).
+  Publish numbers win or lose to GitHub repo.
+- **ACT** (daily, only on evidence): adopt/reject hypothesis, one mechanism
+  change per cycle, update skills + GEMINI_STUDIO_INSTRUCTIONS changelog,
+  push repo. Two frozen failures = kill/pivot to tools/education.
+
+## Paper $100 equity tracker (owner order 2026-12-18)
+- Start $100 paper, risk 1% of realized balance per GO trade, notional =
+  risk / stop-distance (cap 3x). Exit 50% TP1 -> stop to breakeven -> TP2.
+  Costs 0.07%/side estimate, funding not modeled. Entry fills at zone
+  midpoint on first 1m candle intersecting zone, valid 24h.
+- `journal/equity_tracker.py` runs at end of every 15m DO run; state in
+  `journal/equity_100.json`, Arabic report `journal/EQUITY_100_AR.md`.
+- Any `ALERT_EQUITY_CLOSED` line = report to owner immediately in Arabic:
+  trade result $, R, balance now, cumulative P/L from $100. PAPER/UNPROVEN.
+- GO alerts must include: balance before, risk $, notional $, leverage x.
+
+## Non-negotiables
+- Paper only. No live money, no signal selling, until Stage B forward
+  >=200 untouched trades passes gates.
+- Zero lookahead. Costs 1.5x friction + funding + gap in every score.
+- WhatsApp: external WhatsApp send unavailable from this chat (verified
+  2026-12-15); alerts deliver in this chat for owner to forward, until a
+  working WhatsApp route is verified — never claim sent otherwise.
+- Cadence honesty: 15m cron dispatched approx. quarter-hour, may run a few
+  minutes early/late; candle-close alignment approximate, journal records
+  actual candle timestamp used.
+
+## Owner override 2026-12-17 20:17 EET
+Bull Pod v1+v2 both failed frozen. Owner explicitly broke the two-failure
+kill/pivot rule: "أيوه أكسر قاعدة الفشلين وكمل PDCA بميكانيزم جديد كليًا".
+PDCA continues with a genuinely new mechanism (not Jayce-zone tweaks).
+Gates unchanged. Paper only until Stage B passes. No signal selling.
+
+## Timing-first review (owner order 2026-12-18)
+Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop, entry delay (bars), pivot clearance (ATR), stop distance (ATR buckets), stop-first-then-target rate — before E[R]/PF. Livermore pivot gate >=0.25 ATR applied to GO candidates (paper hypothesis, K declared). Journal must carry timing fields per skills/entry-timing-masters.
