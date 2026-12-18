@@ -1,0 +1,107 @@
+{
+ "cycle": 16,
+ "K": 31,
+ "audit_only": true,
+ "n": 69,
+ "total_pod_r": 29.7163,
+ "E": 0.4307,
+ "sd": 3.3809,
+ "se_iid": 0.407,
+ "iid_bootstrap": {
+  "ci90": [
+   -0.1577,
+   1.1674
+  ],
+  "ci95": [
+   -0.2378,
+   1.3408
+  ],
+  "p_E_le_0": 0.1352,
+  "p_E_lt_0.15": 0.2579,
+  "median_E": 0.3949
+ },
+ "week_block_bootstrap": {
+  "ci90": [
+   -0.1492,
+   1.1807
+  ],
+  "ci95": [
+   -0.2265,
+   1.3664
+  ],
+  "p_E_le_0": 0.1354,
+  "p_E_lt_0.15": 0.2622,
+  "median_E": 0.3894,
+  "weeks": 49
+ },
+ "chronological_halves": [
+  {
+   "n": 34,
+   "total": 4.651,
+   "E": 0.1368
+  },
+  {
+   "n": 35,
+   "total": 25.065,
+   "E": 0.7162
+  }
+ ],
+ "chronological_thirds": [
+  {
+   "n": 23,
+   "total": -0.25,
+   "E": -0.0109
+  },
+  {
+   "n": 23,
+   "total": 6.242,
+   "E": 0.2714
+  },
+  {
+   "n": 23,
+   "total": 23.724,
+   "E": 1.0315
+  }
+ ],
+ "topk_removal_E": {
+  "1": 0.1037,
+  "2": -0.0416,
+  "3": -0.158,
+  "4": -0.2518,
+  "5": -0.3376
+ },
+ "leave_one_symbol_out_E": {
+  "ADA": 0.5325,
+  "AVAX": 0.1232,
+  "BCH": 0.176,
+  "BTC": 0.5137,
+  "DOGE": 0.4747,
+  "DOT": 0.5552,
+  "ETH": 0.5421,
+  "LINK": 0.3917,
+  "LTC": 0.4213,
+  "NEAR": 0.5141,
+  "SOL": 0.4156,
+  "XRP": 0.4893
+ },
+ "loso_min": 0.1232,
+ "loso_max": 0.5552,
+ "direction": {
+  "long": {
+   "n": 36,
+   "total": -2.168,
+   "E": -0.0602
+  },
+  "short": {
+   "n": 33,
+   "total": 31.884,
+   "E": 0.9662
+  }
+ },
+ "n_for_95ci_lower_gt_0": 237,
+ "n_for_80pct_power": 381,
+ "trades_per_year_stageA": 33.8,
+ "years_for_200_at_stageA_rate": 5.9,
+ "years_for_n_ci_at_stageA_rate": 7.0,
+ "classification": "FRAGILE"
+}

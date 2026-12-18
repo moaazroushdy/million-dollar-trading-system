@@ -135,3 +135,27 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   NOT passed, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.4.
   Next K=32 candidates: (A) exit-side 120/30, (B) universe expansion
   w/ DQ gate on v11 base, (C) non-K bootstrap/subperiod audit POC.
+
+## Cycle 16 — 2026-12-18 04:54 EET (non-K bootstrap/subperiod audit, K=31)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 64 verdicts (63 STAND ASIDE, 1 known TACTICAL GO);
+  Stage B v11 0 open / 0 closed / 0.0 pod-R, gate 0/200, no blocker.
+  Something better? YES — quantify v11 uncertainty before burning
+  K=32 (pre-listed candidate C).
+- PLAN (frozen first, `PDCA_CYCLE16_PREFLIGHT.md`): audit only on
+  v11 trades_1_5x, K unchanged; iid + week-block bootstrap (20k,
+  seed 20261218), chronological halves/thirds, top-k, LOSO,
+  sample-size math. FRAGILE if block P(E<=0)>10% or any third E<0
+  or LOSO E<0. Champion/Stage B/gate unchanged either way.
+- DO evidence (`pdca_cycle16_bootstrap_audit.py`, validity exact
+  n=69/+29.72/E+0.4307): sd 3.381, SE 0.407 (~94% of E); block
+  95% CI [-0.227,+1.366], P(E<=0)=13.5%, P(E<0.15)=26.2%; thirds
+  E -0.011/+0.271/+1.032 (last third = 80% of total); top-2 removal
+  flips E to -0.042; LOSO min +0.123 (not one symbol); n needed
+  237 for 95% CI>0 / 381 for 80% power = 7.0/11.3y at 33.8/yr —
+  even the 200 gate is slightly underpowered at Stage A E/sd.
+- ACT/verdict: FRAGILE (both triggers). K=32 reprioritized:
+  universe expansion w/ DQ gate on v11 base FIRST (frequency is the
+  binding constraint), exit-side 120/30 demoted, selection never.
+  v11 champion + Stage B untouched, gate NOT passed, paper only.
+  Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.5.
