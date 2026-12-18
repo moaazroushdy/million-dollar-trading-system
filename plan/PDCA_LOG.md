@@ -324,3 +324,27 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   `PDCA_V18_STAGE_A_REPORT.md`. Lesson -> GEMINI_STUDIO_INSTRUCTIONS
   v2.2. Next: sizing/exit/universe-economics or non-K audit/tooling;
   owner v17 decision from cycle 22 still queued.
+
+## Cycle 24 — 2026-12-18 20:54 EET (v19 pod DD sizing halve@5R/disable@7.5R, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: journal 176 verdicts (174 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed stops -$2.22, 0 open); Stage B v11
+  0/200, gate NOT passed. Something better? YES — cycle 23 queued
+  sizing; audit found standing halve-5R/disable-7.5R rule never in
+  code (v11 used 15/25R, never bound, maxDD 6.709).
+- PLAN (frozen first, `PDCA_CYCLE24_PREFLIGHT.md`): v19 = v11 exact,
+  pod thresholds 5.0/7.5R only (standing-rule values, no grid), same
+  latch semantics. 8 checks, co-primary E+total. K 36->37 before test.
+- DO evidence (`pdca_v19_sim.py`, validity 15/25 exact
+  69/+27.918/E+0.4046): 69 fills, total +11.626, E+0.1685, PF1.561,
+  payoff4.774, maxDD5.688, top3-0.1198, DSR K37 0.0471, halved
+  entries 62/69, disable never triggered. Thirds -2.368/+2.394/
+  +11.599 (first+mid +0.026 vs bar >+4.721). Timing unchanged
+  (26b median, 63.8% stop-exit) — sizing only, as designed.
+- ACT/verdict: REJECTED 5/8, no retune. Latch never resets at new
+  HWM => permanent half-size after first 5R dip; tail collected at
+  half, first-third bleed worse. Future sizing must freeze reset
+  semantics (new K). v11 champion, Stage B untouched, gate NOT
+  passed, paper only. Report `PDCA_V19_STAGE_A_REPORT.md`. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v2.3. Next: non-K audit/tooling or
+  exit-economics; owner v17 decision still queued.
