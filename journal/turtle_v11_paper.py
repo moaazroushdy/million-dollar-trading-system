@@ -24,6 +24,14 @@ shadow/real exit bar (signal bar must be > exit bar, as sim scan
 resumes at exit_i+1). TIME45D ordering also aligned: bar 270 exits at
 close without stop/channel check (sim checks stop/channel to bar 269).
 Missed signal bars (cron downtime >4h) are journalled, never backfilled.
+Cycle 25 audit (2026-12-18, 0 open/0 closed, K unchanged, journal-only,
+no rule change): ATR 300-bar window vs full history max rel diff 1.9e-6
+(negligible); same-bar cap order identical (SYMS sorted = sim stable
+sort); pod latch order-invariant for <=2 simultaneous exits (cap=2,
+brute-forced); OKX-vs-cache OHLC median diff ~0.01%, wick extremes to
+1.8% on crash bars (venue truth, disclosed). Added journal records for
+forming-bar-None boundary skips and position data gaps (downtime beyond
+fetch window), plus entry_lag_min on signal records for timing audit.
 
 Idempotent: state records processed signal bars + per-position
 last_checked_bar; rerunning on same candle creates no duplicates.
@@ -186,6 +194,14 @@ def main():
         if sym not in data:
             still_open.append(p); continue
         closed, _ = data[sym]
+        if closed and p["last_checked_bar"] < closed[0]["t"] - BAR_MS:
+            journal(dict(type="position_data_gap", ts_utc=now, symbol=sym,
+                         last_checked_bar=p["last_checked_bar"],
+                         first_fetched_bar=closed[0]["t"],
+                         note="downtime beyond fetch window; intra-gap "
+                              "stop/channel touches unobservable, TIME45D "
+                              "still bounds exit (Cycle 25 audit)",
+                         paper=True))
         hit = check_exit(p, closed)
         exit_rec = None
         if hit:
@@ -259,7 +275,17 @@ def main():
         if sym not in data:
             continue
         closed, forming = data[sym]
-        if len(closed) < 121 or forming is None:
+        if len(closed) < 121:
+            continue
+        if forming is None:
+            # exact-boundary run: no forming bar to fill at; journal so the
+            # unevaluated signal bar is never silent (Cycle 25 audit)
+            if closed and st["processed_signal_bars"].get(sym, 0) < closed[-1]["t"]:
+                journal(dict(type="boundary_skip_no_forming_bar", ts_utc=now,
+                             symbol=sym, sig_bar=closed[-1]["t"],
+                             note="run at exact 4h boundary; breakout on this "
+                                  "bar unevaluated, not backfilled",
+                             paper=True))
             continue
         i = len(closed) - 1
         sig_bar = closed[i]["t"]
@@ -292,9 +318,12 @@ def main():
 
     for sym, d, sig_bar, N, forming in sorted(signals):
         entry = forming["o"]; R = 2 * N; stop = entry - d * R
+        lag_min = round((datetime.now(timezone.utc).timestamp()
+                         - forming["t"] / 1000) / 60, 1)
         base = dict(type="signal", ts_utc=now, symbol=sym, direction=d,
                     signal_bar=sig_bar, signal_bar_iso=iso(sig_bar),
-                    entry_candidate=entry, stop_candidate=stop, N=N, paper=True)
+                    entry_candidate=entry, stop_candidate=stop, N=N,
+                    entry_lag_min=lag_min, paper=True)
         def shadow(action):
             st["shadow_positions"].append(dict(
                 symbol=sym, direction=d, entry_time=forming["t"],
