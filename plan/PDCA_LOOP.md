@@ -50,3 +50,11 @@ Gates unchanged. Paper only until Stage B passes. No signal selling.
 
 ## Timing-first review (owner order 2026-12-18)
 Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop, entry delay (bars), pivot clearance (ATR), stop distance (ATR buckets), stop-first-then-target rate — before E[R]/PF. Livermore pivot gate >=0.25 ATR applied to GO candidates (paper hypothesis, K declared). Journal must carry timing fields per skills/entry-timing-masters.
+
+## v17 shadow forward journal (cycle 26, 2026-12-19)
+- `journal/turtle_v17_shadow.py` runs at EVERY PDCA cycle (before CHECK
+  scoring): v17 long30/short60 frozen rules, separate state/journal,
+  alerts suppressed (journal only). It does NOT replace v11 Stage B and
+  adopts nothing; owner v17 decision + frozen gates still required.
+  Report shadow closed/open count in CHECK; missed bars are journalled
+  by the runner, never backfilled.
