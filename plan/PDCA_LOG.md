@@ -255,3 +255,25 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   passed, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.9.
   Next K=35 candidate: (C) direction asymmetry (only pre-listed left;
   longs respond oppositely to exit speed — asymmetric exit/sizing).
+
+## Cycle 21 — 2026-12-18 14:54 EET (v17 asymmetric exit long30/short60, K=35)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 137 verdicts (135 STAND ASIDE, 2 TACTICAL GO); equity
+  $100 paper $98.89 (1 closed -$1.11, BTC short pending); Stage B v11
+  0 open / 0 closed, gate 0/200, no blocker. Something better? YES —
+  last pre-listed candidate (C) direction asymmetry.
+- PLAN (frozen first, `PDCA_CYCLE21_PREFLIGHT.md`): v11 identical +
+  hybrid funding, exit long30/short60 only (lengths from already-tested
+  symmetric variants, no grid). 7 adoption checks vs corrected champion.
+  K 34->35 before testing.
+- DO evidence (`pdca_v17_sim.py`, validity exit60 hybrid exact
+  69/+27.918/E+0.4046): 87 fills, total +33.841, E+0.389, PF1.79,
+  payoff5.29, maxDD6.036, top3-0.075, DSR K=35 0.094, eff.sample 48.8.
+  Longs +4.53/53, shorts +29.31/34. Timing: median hold 17 (long17/
+  short28) vs 26, give-back 1.72 vs 1.81R, stop-exit 63.2% vs 63.8%.
+- ACT/verdict: REJECTED 6/7 (only E>=0.4046 fails; total/DD/PF/payoff
+  all better). No goalpost move: v11 champion, Stage B untouched, gate
+  NOT passed, paper only. Report `PDCA_V17_STAGE_A_REPORT.md`. Lesson
+  -> GEMINI_STUDIO_INSTRUCTIONS v2.0. Next: non-K audit E/SE + thirds +
+  total/year v17 vs v11 before any K=36 spend; adoption-metric question
+  (per-trade E vs total/time) must be frozen before any re-test.
