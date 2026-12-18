@@ -1,0 +1,24 @@
+{
+ "cycle": 26,
+ "k": 37,
+ "k_new": 0,
+ "variant": "v17 parallel shadow forward journal (long30/short60, frozen cycle21 K=35)",
+ "check": {
+  "journal_verdicts": 208,
+  "stand_aside": 206,
+  "tactical_go": 2,
+  "equity_100_usd": 97.78,
+  "closed": 2,
+  "open": 0,
+  "stage_b_v11": "0/200 gate NOT passed"
+ },
+ "evidence": {
+  "diff_vs_v11": "docstring, state/journal filenames, EXIT_N={1:30,-1:60}, channel window, shadow labels, alerts->journal, SHADOW_STATUS only",
+  "py_compile": "OK",
+  "synthetic": "long exits CHANNEL@99 on 30-bar window where v11 60-bar=None; short no exit@50 (60-window incl 130), exits CHANNEL@120@80",
+  "live_run": "2026-12-18T22:59:42Z OKX 12/12 fetched, 0 signals, 0 open, 0 closed, processed bar 2026-12-18T16:00Z all syms",
+  "idempotent_rerun": "23:00:18Z same bar, 0 signals, no journal records created",
+  "v11_runner_md5": "01aece6b2ae24dcf5be20decbb5a6a94 unchanged"
+ },
+ "verdict": "SHADOW STARTED; v11 champion Stage B untouched 0/200, gate NOT passed, paper only, owner v17 decision still queued"
+}
