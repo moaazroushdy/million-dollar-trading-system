@@ -233,3 +233,25 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   funding_cache. v11 champion + Stage B untouched, gate NOT passed,
   paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.8. Next K=34
   candidates: (A) exit-side 120/30, (C) direction asymmetry.
+
+## Cycle 20 — 2026-12-18 12:54 EET (v16 exit 120/30, K=34)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 123 verdicts (121 STAND ASIDE, 2 TACTICAL GO); equity
+  $100 paper $98.89 (1 closed -$1.11, BTC short pending); Stage B v11
+  0 open / 0 closed, gate 0/200, no blocker. Something better? YES —
+  execute pre-listed (A) exit-side 120/30 now funding hole is closed.
+- PLAN (frozen first, `PDCA_CYCLE20_PREFLIGHT.md`): v11 identical +
+  hybrid funding, exit channel 60->30 only. 7 adoption checks vs
+  corrected champion (total>=27.918, E>=0.4046, PF>=1.5, payoff>=4,
+  maxDD<=6.709, top3>=-0.169, fills>=60). K 33->34 before testing.
+- DO evidence (`pdca_v16_sim.py`, validity exit60 hybrid exact
+  69/+27.918/E+0.4046): 101 fills, total +23.96, E+0.237, PF1.504,
+  payoff3.733, maxDD8.494, top3-0.103, DSR K=34 0.058, eff.sample
+  55.1. Timing: median hold 19 vs 26 bars, give-back 1.69 vs 1.81R,
+  stop-exit 58.4% vs 63.8%. Longs +5.28/52 (bleed flipped), shorts
+  +18.68/49.
+- ACT/verdict: REJECTED (3/7). Exit speed truncates runners; 60-bar
+  exit edge = tail capture. v11 champion, Stage B untouched, gate NOT
+  passed, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.9.
+  Next K=35 candidate: (C) direction asymmetry (only pre-listed left;
+  longs respond oppositely to exit speed — asymmetric exit/sizing).
