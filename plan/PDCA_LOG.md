@@ -277,3 +277,26 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   -> GEMINI_STUDIO_INSTRUCTIONS v2.0. Next: non-K audit E/SE + thirds +
   total/year v17 vs v11 before any K=36 spend; adoption-metric question
   (per-trade E vs total/time) must be frozen before any re-test.
+
+## Cycle 22 — 2026-12-18 16:54 EET (non-K audit v17 vs v11, K=35)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 150 verdicts (148 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed stops -$2.22, BTC short stopped 14:44 UTC
+  -$1.11/-1.121R, 0 open); Stage B v11 0/200, gate NOT passed. Something
+  better? YES — cycle 21 queued this audit before any K=36.
+- PLAN (frozen first, `PDCA_CYCLE22_PREFLIGHT.md`): no new hypothesis,
+  K stays 35. E/SE (week-cluster) + calendar thirds + total/year, both
+  variants; 3 frozen interpretation checks, no adoption either way.
+- DO evidence (`pdca_cycle22_audit.py`, validity exact 69/+27.918 and
+  87/+33.841): E +0.4046 vs +0.3890, diff -0.0156 = 0.03x SE_diff 0.513
+  (noise); E/SE 1.01 vs 1.21; both 95% CIs include 0; total/year 14.06
+  vs 17.04 pod-R (+21%), trades/year 34.8 vs 43.8. Thirds: last third
+  83% (v11) / 92% (v17) of total; v17 edge entirely last-third (+8.09)
+  minus first-third drag (-2.57); per-third E near-identical in 2-3.
+- ACT/verdict: 3/3 frozen checks pass => total-per-year earns CO-PRIMARY
+  status beside E in any future fresh test's frozen spec. No adoption:
+  v11 champion, Stage B untouched, gate NOT passed, paper only.
+  Report `PDCA_CYCLE22_REPORT.md`. Lesson -> GEMINI_STUDIO_INSTRUCTIONS
+  v2.1. Next K=36 candidate: regime-conditional participation attacking
+  first/mid-third flatness (pre-list, freeze before testing); owner
+  decision needed before any v17 Stage B.
