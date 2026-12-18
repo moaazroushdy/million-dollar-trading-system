@@ -184,3 +184,26 @@ Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
   bottleneck. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.6. Next K=33
   candidates: (A) cap-relaxation POC w/ pod-risk-constant sizing,
   (B) exit-side 120/30, (C) non-K funding-complete re-score audit.
+
+## Cycle 18 — 2026-12-18 08:54 EET (v15 cap relaxation, K=33)
+Skills: quant-strategy-audit + btc-trading-masters + thinking-project-pipeline.
+- CHECK: journal 96 verdicts (95 STAND ASIDE, 1 known TACTICAL GO);
+  Stage B v11 0 open / 0 closed / 0.0 pod-R, gate 0/200, no blocker.
+  Something better? YES — execute Cycle 17's pre-listed K=33 (A):
+  cap relaxation w/ pod-risk-constant sizing (cap = measured bottleneck).
+- PLAN (frozen first, `PDCA_CYCLE18_PREFLIGHT.md`): v11 identical,
+  cap max2/1-per-dir -> max3/2-per-dir, weights x2/3. 9 frozen checks
+  (fills>=90, total>=29.72, E/SE>=1.06, eff.sample>=50, PF>=1.5,
+  payoff>=4, maxDD<=8, top3>-0.10, cell>=-5). K 32->33 before testing.
+- DO evidence (`pdca_v15_sim.py`, v11 replay exact 69/+0.4307/+29.716):
+  457 cand -> 144 fills (2.1x, eff. sample 41.4->54.0) but total
+  +12.49 (v11 +29.72), E+0.087, E/SE 0.602 (1.066), PF1.231,
+  payoff4.679, maxDD11.01, top3-0.103, worst cell DOT-6.58,
+  DSR K=33 0.041, longs -5.69/74. Friction 1x/2x totals +13.44/+11.53.
+- ACT/verdict: REJECTED (3/9 checks). Cap is protective, not wasteful:
+  marginal cap-skipped fills have negative expectancy (correlated
+  mid-trend cluster). Frequency plays falsified both ways (v14 universe,
+  v15 cap). v11 champion, Stage B untouched, gate NOT passed, paper
+  only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v1.7. Next K=34 candidates:
+  (A) exit-side 120/30, (B) non-K funding-complete re-score,
+  (C) direction-asymmetry (long bleed every variant).
