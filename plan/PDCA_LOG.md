@@ -348,3 +348,25 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   passed, paper only. Report `PDCA_V19_STAGE_A_REPORT.md`. Lesson ->
   GEMINI_STUDIO_INSTRUCTIONS v2.3. Next: non-K audit/tooling or
   exit-economics; owner v17 decision still queued.
+
+## Cycle 25 — 2026-12-18 22:54 EET (Stage B runner parity audit, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: journal 192 verdicts (190 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed stops -$2.22, 0 open); Stage B v11
+  0/200, gate NOT passed. Something better? YES — audit forward runner
+  pre-first-fill (cycles 13/14 precedent); exit-economics K queues behind.
+- PLAN (frozen first, `PDCA_CYCLE25_PREFLIGHT.md`): quantify runner vs
+  sim divergences — ATR window, cap order, latch order, OKX-vs-cache
+  data, boundary/downtime edges. Material + pre-fill = journal-only fix.
+- DO evidence (`pdca_cycle25_audit.py`): ATR 300-bar max rel diff
+  1.9e-6 negligible; cap order identical; latch order-invariant at
+  cap=2 (brute force, n=3 counterexample unreachable); OKX/cache median
+  OHLC diff 0.005-0.03%, wick extremes 1.8% crash bars (venue truth);
+  formulas identical. Two silent edges found: forming-bar-None boundary
+  skip, position data gap beyond fetch window; entry lag unmeasured.
+- ACT: journal-only fixes in `journal/turtle_v11_paper.py` (boundary_skip
+  + position_data_gap records, entry_lag_min field), 0 open/0 closed,
+  K unchanged, py_compile OK. v11 champion, Stage B 0/200 gate NOT
+  passed, paper only. Report `PDCA_CYCLE25_REPORT.md`. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v2.4. Next: exit-economics POC (new K) or
+  universe-economics; owner v17 decision still queued.
