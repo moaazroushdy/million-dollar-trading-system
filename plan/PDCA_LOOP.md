@@ -113,3 +113,11 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   duplicates/negative-lag/consistency. Judge runner health by
   current_alerts; historical red stays visible, never deleted.
   Alignment live-verified cycle 34: post-13:00Z lag median ~1.9m.
+
+## v17 PRIMARY Stage B (cycle 35, owner decision 2026-12-19 18:21 EET)
+Owner decided v17. Primary runner journal/turtle_v17_paper.py (alerts
+ON) runs FIRST in every 15m DO run and every PDCA cycle CHECK.
+v11 archived comparison (preserved, do not run as primary, never
+rewrite). Shadow runner superseded, do not run. check_status reports
+stage_b_primary=v17. K=39 after K38/K39 rejections (cycle 35).
+Backtest-positive != edge-proven; forward 0/200 decides. Paper only.

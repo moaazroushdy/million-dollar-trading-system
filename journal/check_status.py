@@ -3,7 +3,7 @@
 
 Read-only over journals/state; writes only CHECK_STATUS.json/.md beside
 itself (or --out-dir). Frozen thresholds: signals stale >45m, turtle
-state stale >5h, v11/shadow processed-bar parity, GO timing fields.
+state stale >5h, v17-primary/v11-archived processed-bar parity, GO timing fields.
 Paper only; gate verdict is arithmetic, never a profit claim.
 """
 import argparse, json, sys
@@ -63,8 +63,8 @@ def build(root: Path, now: datetime) -> dict:
 
     eq = load_json(root / "equity_100.json") or {}
     runners = {}
-    for name, fn in [("v11", "turtle_v11_state.json"),
-                     ("v17_shadow", "turtle_v17_shadow_state.json")]:
+    for name, fn in [("v17_primary", "turtle_v17_state.json"),
+                     ("v11_archived", "turtle_v11_state.json")]:
         st = load_json(root / fn)
         if st is None:
             alerts.append(f"{name}: state file missing/unparsable")
@@ -81,13 +81,13 @@ def build(root: Path, now: datetime) -> dict:
             "processed_signal_bars": st.get("processed_signal_bars", {}),
         }
     parity = None
-    if runners.get("v11") and runners.get("v17_shadow"):
-        parity = (runners["v11"]["processed_signal_bars"]
-                  == runners["v17_shadow"]["processed_signal_bars"])
-        if not parity:
-            alerts.append("v11/shadow processed-bar parity mismatch")
+    if runners.get("v17_primary") and runners.get("v11_archived"):
+        parity = (runners["v17_primary"]["processed_signal_bars"]
+                  == runners["v11_archived"]["processed_signal_bars"])
+        # cadence differs (15m vs archived); mismatch alone is not a
+        # defect — staleness alert above covers a stuck primary.
 
-    closed = (runners.get("v11") or {}).get("closed_trades", 0)
+    closed = (runners.get("v17_primary") or {}).get("closed_trades", 0)
     return {
         "generated_utc": now.isoformat(),
         "paper_unproven": True,
@@ -104,7 +104,8 @@ def build(root: Path, now: datetime) -> dict:
         "runners": {k: ({kk: vv for kk, vv in v.items()
                          if kk != "processed_signal_bars"} if v else None)
                     for k, v in runners.items()},
-        "bar_parity_v11_shadow": parity,
+        "bar_parity_v17_v11archived": parity,
+        "stage_b_primary": "v17",
         "stage_b_closed": closed,
         "stage_b_gate_target": 200,
         "stage_b_gate_distance": 200 - closed,
@@ -129,8 +130,8 @@ def main():
 - توليد: {status['generated_utc']}
 - أحكام الجورنال: {status['verdicts_total']} {status['verdicts']} — آخر حكم من {status['last_signal_age_min']} دقيقة
 - محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']})
-- Stage B v11: مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
-- v17 shadow: مغلق {(r.get('v17_shadow') or {}).get('closed_trades')}، مفتوح {(r.get('v17_shadow') or {}).get('open_positions')} — تطابق الشموع مع v11: {status['bar_parity_v11_shadow']}
+- Stage B v17 (الأساسي بقرار المالك 2026-12-19): مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
+- v11 (أرشيف مقارنة): مغلق {(r.get('v11_archived') or {}).get('closed_trades')}، مفتوح {(r.get('v11_archived') or {}).get('open_positions')} — تطابق شموع v17 مع v11: {status['bar_parity_v17_v11archived']}
 - تنبيهات: {status['alerts'] if status['alerts'] else 'لا شيء'}
 """
     (out / "CHECK_STATUS_AR.md").write_text(md)

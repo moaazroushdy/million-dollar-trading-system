@@ -555,3 +555,25 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Lesson -> GEMINI_STUDIO_INSTRUCTIONS v3.3. Next: watch current_alerts
   clear on schedule; owner v17 decision queued.
 - Push: GitHub API OK 2026-12-19 ~14:58Z — cycles 33+34 files pushed (13 files, last commit b3cec169ab).
+
+## Cycle 35 — 2026-12-19 18:21 EET (OWNER v17 DECISION + repairs + K38/K39)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters
++ bounded-hill-climbing. Preflight frozen first.
+- Owner verbatim: «صلح بقرار v17 واعمل كل الاصلاحات اللازمة علشان السيستم
+  يبقى مظبوط وعايزك تعمل باكتيست وتظبط كل حاجة لغاية ما الباكتست
+  استنمتج ان السيستم فعلا عنده edge حقيقيى»
+- ACT adoption: v17 PRIMARY Stage B (turtle_v17_paper.py, alerts on,
+  state seeded from shadow, 0 trades — zero evidence cost), v11
+  archived preserved, shadow superseded, check_status fixed to v17
+  (was v11 + false parity alert). Live idempotent x2, parity true.
+- Backtest exact reproduction 87/+33.841/E+0.389/PF1.79/payoff5.29/
+  maxDD6.036; bootstrap P(E<=0)=10.4%, CI includes 0, last third 91%,
+  top1 64.5%, DSR K37 0.089. FRAGILE, edge NOT proven. Tuning-to-edge
+  refused by frozen rule.
+- K=38 Donchian60 faster: 148/+14.691/E+0.099 REJECTED 2/7.
+  K=39 partial2R+BE: 88/+18.485/E+0.210 REJECTED 4/7. Stop honoured.
+- Repairs verified: funding/shadow parity, pivot, alignment/catch-up,
+  equity $97.78, integrity current_alerts honest red <24h. Audit-fixes
+  zip verified push-ready, NOT pushed to ai_forecast (owner confirm).
+- Stage B v17 0/200, ~42.6/yr, ~4.7y. Paper only. Report
+  PDCA_CYCLE35_REPORT.md. Lesson -> GEMINI v3.4.

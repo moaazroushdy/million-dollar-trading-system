@@ -1,0 +1,571 @@
+{
+ "cycle": 35,
+ "k_after": 39,
+ "validity_v11": {
+  "trades": 69,
+  "total_r": 27.918,
+  "e_r": 0.4046
+ },
+ "v17_reproduction_ok": true,
+ "v17": {
+  "1.0": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 34.657,
+   "e_r": 0.3984,
+   "pf": 1.821,
+   "payoff": 5.381,
+   "avg_win": 3.494,
+   "avg_loss": -0.649,
+   "max_dd_r": 5.853,
+   "dsr_k29": 0.1183,
+   "top3_removal_e": -0.0653,
+   "max_single_loss_equity_pct": 0.324,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.906,
+   "short_r": 29.751,
+   "dsr_true_k": 0.0933,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false
+  },
+  "1.5": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 33.841,
+   "e_r": 0.389,
+   "pf": 1.79,
+   "payoff": 5.29,
+   "avg_win": 3.484,
+   "avg_loss": -0.659,
+   "max_dd_r": 6.036,
+   "dsr_k29": 0.1128,
+   "top3_removal_e": -0.0746,
+   "max_single_loss_equity_pct": 0.327,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.528,
+   "short_r": 29.313,
+   "dsr_true_k": 0.0888,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false
+  },
+  "2.0": {
+   "trades": 87,
+   "win_pct": 25.3,
+   "total_r": 33.025,
+   "e_r": 0.3796,
+   "pf": 1.76,
+   "payoff": 5.201,
+   "avg_win": 3.475,
+   "avg_loss": -0.668,
+   "max_dd_r": 6.261,
+   "dsr_k29": 0.1075,
+   "top3_removal_e": -0.0838,
+   "max_single_loss_equity_pct": 0.33,
+   "exits": {
+    "STOP": 55,
+    "CHANNEL": 27,
+    "TIME45D": 4,
+    "END_DATA": 1
+   },
+   "long_trades": 53,
+   "short_trades": 34,
+   "long_r": 4.15,
+   "short_r": 28.875,
+   "dsr_true_k": 0.0846,
+   "skipped_correlation": 386,
+   "pod_disabled": false,
+   "pod_halved": false
+  }
+ },
+ "v17_robustness": {
+  "bootstrap_week_block": {
+   "p_e_le_0": 0.104,
+   "ci95": [
+    -0.1597,
+    1.077
+   ],
+   "weeks": 57
+  },
+  "thirds": [
+   {
+    "trades": 29,
+    "total_r": -1.952,
+    "e_r": -0.0673
+   },
+   {
+    "trades": 29,
+    "total_r": 5.142,
+    "e_r": 0.1773
+   },
+   {
+    "trades": 29,
+    "total_r": 30.65,
+    "e_r": 1.0569
+   }
+  ],
+  "per_symbol": {
+   "ADA": {
+    "trades": 7,
+    "total_r": -2.958
+   },
+   "AVAX": {
+    "trades": 6,
+    "total_r": 21.936
+   },
+   "BCH": {
+    "trades": 16,
+    "total_r": 14.194
+   },
+   "BTC": {
+    "trades": 9,
+    "total_r": -3.731
+   },
+   "DOGE": {
+    "trades": 3,
+    "total_r": -2.63
+   },
+   "DOT": {
+    "trades": 8,
+    "total_r": -4.621
+   },
+   "ETH": {
+    "trades": 8,
+    "total_r": -3.731
+   },
+   "LINK": {
+    "trades": 3,
+    "total_r": 6.887
+   },
+   "LTC": {
+    "trades": 8,
+    "total_r": 1.419
+   },
+   "NEAR": {
+    "trades": 9,
+    "total_r": 8.592
+   },
+   "SOL": {
+    "trades": 3,
+    "total_r": 1.447
+   },
+   "XRP": {
+    "trades": 7,
+    "total_r": -2.963
+   }
+  },
+  "worst_cell": -4.621,
+  "top1_share_of_total": 0.645
+ },
+ "sensitivity_only": {
+  "long25_short60": {
+   "trades": 90,
+   "total_r": 30.374,
+   "e_r": 0.3375,
+   "pf": 1.702,
+   "payoff": 4.68,
+   "max_dd_r": 7.284,
+   "top3_removal_e": -0.0999
+  },
+  "long35_short60": {
+   "trades": 86,
+   "total_r": 32.818,
+   "e_r": 0.3816,
+   "pf": 1.77,
+   "payoff": 5.478,
+   "max_dd_r": 6.259,
+   "top3_removal_e": -0.0872
+  },
+  "long30_short50": {
+   "trades": 91,
+   "total_r": 27.015,
+   "e_r": 0.2969,
+   "pf": 1.592,
+   "payoff": 4.707,
+   "max_dd_r": 11.99,
+   "top3_removal_e": -0.1487
+  },
+  "long30_short70": {
+   "trades": 86,
+   "total_r": 32.159,
+   "e_r": 0.3739,
+   "pf": 1.737,
+   "payoff": 5.054,
+   "max_dd_r": 6.6,
+   "top3_removal_e": -0.0957
+  }
+ },
+ "k38_faster_donchian60": {
+  "stats": {
+   "1.0": {
+    "trades": 148,
+    "win_pct": 28.4,
+    "total_r": 16.135,
+    "e_r": 0.109,
+    "pf": 1.266,
+    "payoff": 3.195,
+    "avg_win": 1.828,
+    "avg_loss": -0.572,
+    "max_dd_r": 12.674,
+    "dsr_k29": 0.0428,
+    "top3_removal_e": -0.1086,
+    "max_single_loss_equity_pct": 0.273,
+    "exits": {
+     "STOP": 72,
+     "CHANNEL": 75,
+     "END_DATA": 1
+    },
+    "long_trades": 89,
+    "short_trades": 59,
+    "long_r": 0.394,
+    "short_r": 15.741,
+    "dsr_true_k": 0.0321,
+    "skipped_correlation": 655,
+    "pod_disabled": false,
+    "pod_halved": false
+   },
+   "1.5": {
+    "trades": 148,
+    "win_pct": 28.4,
+    "total_r": 14.691,
+    "e_r": 0.0993,
+    "pf": 1.238,
+    "payoff": 3.125,
+    "avg_win": 1.818,
+    "avg_loss": -0.582,
+    "max_dd_r": 13.148,
+    "dsr_k29": 0.0396,
+    "top3_removal_e": -0.1183,
+    "max_single_loss_equity_pct": 0.276,
+    "exits": {
+     "STOP": 72,
+     "CHANNEL": 75,
+     "END_DATA": 1
+    },
+    "long_trades": 89,
+    "short_trades": 59,
+    "long_r": -0.254,
+    "short_r": 14.945,
+    "dsr_true_k": 0.0297,
+    "skipped_correlation": 655,
+    "pod_disabled": false,
+    "pod_halved": false
+   },
+   "2.0": {
+    "trades": 148,
+    "win_pct": 28.4,
+    "total_r": 13.246,
+    "e_r": 0.0895,
+    "pf": 1.211,
+    "payoff": 3.057,
+    "avg_win": 1.808,
+    "avg_loss": -0.591,
+    "max_dd_r": 14.136,
+    "dsr_k29": 0.0367,
+    "top3_removal_e": -0.1279,
+    "max_single_loss_equity_pct": 0.279,
+    "exits": {
+     "STOP": 72,
+     "CHANNEL": 75,
+     "END_DATA": 1
+    },
+    "long_trades": 89,
+    "short_trades": 59,
+    "long_r": -0.902,
+    "short_r": 14.149,
+    "dsr_true_k": 0.0276,
+    "skipped_correlation": 655,
+    "pod_disabled": false,
+    "pod_halved": false
+   }
+  },
+  "robustness": {
+   "bootstrap_week_block": {
+    "p_e_le_0": 0.2856,
+    "ci95": [
+     -0.1716,
+     0.4412
+    ],
+    "weeks": 83
+   },
+   "thirds": [
+    {
+     "trades": 49,
+     "total_r": -9.68,
+     "e_r": -0.1975
+    },
+    {
+     "trades": 49,
+     "total_r": -1.499,
+     "e_r": -0.0306
+    },
+    {
+     "trades": 50,
+     "total_r": 25.869,
+     "e_r": 0.5174
+    }
+   ],
+   "per_symbol": {
+    "ADA": {
+     "trades": 20,
+     "total_r": -11.3
+    },
+    "AVAX": {
+     "trades": 17,
+     "total_r": -1.236
+    },
+    "BCH": {
+     "trades": 21,
+     "total_r": 14.911
+    },
+    "BTC": {
+     "trades": 20,
+     "total_r": -5.699
+    },
+    "DOGE": {
+     "trades": 10,
+     "total_r": 6.987
+    },
+    "DOT": {
+     "trades": 8,
+     "total_r": 0.075
+    },
+    "ETH": {
+     "trades": 7,
+     "total_r": -4.048
+    },
+    "LINK": {
+     "trades": 8,
+     "total_r": 7.969
+    },
+    "LTC": {
+     "trades": 9,
+     "total_r": -1.566
+    },
+    "NEAR": {
+     "trades": 9,
+     "total_r": 8.001
+    },
+    "SOL": {
+     "trades": 6,
+     "total_r": 2.518
+    },
+    "XRP": {
+     "trades": 13,
+     "total_r": -1.922
+    }
+   },
+   "worst_cell": -11.3,
+   "top1_share_of_total": 1.4097
+  },
+  "checks": {
+   "total_ge_33_841": false,
+   "e_ge_0_389": false,
+   "pf_ge_1_5": false,
+   "payoff_ge_4": false,
+   "maxdd_le_6_036": false,
+   "top3_ge_m0_169": true,
+   "fills_ge_min": true
+  },
+  "poc_passed": false
+ },
+ "k39_partial2r": {
+  "stats": {
+   "1.0": {
+    "trades": 88,
+    "win_pct": 34.1,
+    "total_r": 19.312,
+    "e_r": 0.2195,
+    "pf": 1.497,
+    "payoff": 2.894,
+    "avg_win": 1.939,
+    "avg_loss": -0.67,
+    "max_dd_r": 5.114,
+    "dsr_k29": 0.1187,
+    "top3_removal_e": -0.0377,
+    "max_single_loss_equity_pct": 0.324,
+    "exits": {
+     "STOP": 52,
+     "CHANNEL+PARTIAL2R": 14,
+     "TIME45D+PARTIAL2R": 4,
+     "BE_STOP+PARTIAL2R": 10,
+     "CHANNEL": 7,
+     "END_DATA": 1
+    },
+    "long_trades": 54,
+    "short_trades": 34,
+    "long_r": 1.335,
+    "short_r": 17.977,
+    "dsr_true_k": 0.0918,
+    "skipped_correlation": 395,
+    "pod_disabled": false,
+    "pod_halved": false
+   },
+   "1.5": {
+    "trades": 88,
+    "win_pct": 34.1,
+    "total_r": 18.485,
+    "e_r": 0.2101,
+    "pf": 1.469,
+    "payoff": 2.841,
+    "avg_win": 1.929,
+    "avg_loss": -0.679,
+    "max_dd_r": 5.279,
+    "dsr_k29": 0.1099,
+    "top3_removal_e": -0.047,
+    "max_single_loss_equity_pct": 0.327,
+    "exits": {
+     "STOP": 52,
+     "CHANNEL+PARTIAL2R": 14,
+     "TIME45D+PARTIAL2R": 4,
+     "BE_STOP+PARTIAL2R": 10,
+     "CHANNEL": 7,
+     "END_DATA": 1
+    },
+    "long_trades": 54,
+    "short_trades": 34,
+    "long_r": 0.946,
+    "short_r": 17.539,
+    "dsr_true_k": 0.0847,
+    "skipped_correlation": 395,
+    "pod_disabled": false,
+    "pod_halved": false
+   },
+   "2.0": {
+    "trades": 88,
+    "win_pct": 34.1,
+    "total_r": 17.658,
+    "e_r": 0.2007,
+    "pf": 1.442,
+    "payoff": 2.789,
+    "avg_win": 1.919,
+    "avg_loss": -0.688,
+    "max_dd_r": 5.515,
+    "dsr_k29": 0.1017,
+    "top3_removal_e": -0.0562,
+    "max_single_loss_equity_pct": 0.33,
+    "exits": {
+     "STOP": 52,
+     "CHANNEL+PARTIAL2R": 14,
+     "TIME45D+PARTIAL2R": 4,
+     "BE_STOP+PARTIAL2R": 10,
+     "CHANNEL": 7,
+     "END_DATA": 1
+    },
+    "long_trades": 54,
+    "short_trades": 34,
+    "long_r": 0.558,
+    "short_r": 17.101,
+    "dsr_true_k": 0.0782,
+    "skipped_correlation": 395,
+    "pod_disabled": false,
+    "pod_halved": false
+   }
+  },
+  "robustness": {
+   "bootstrap_week_block": {
+    "p_e_le_0": 0.127,
+    "ci95": [
+     -0.125,
+     0.6056
+    ],
+    "weeks": 58
+   },
+   "thirds": [
+    {
+     "trades": 29,
+     "total_r": -0.536,
+     "e_r": -0.0185
+    },
+    {
+     "trades": 29,
+     "total_r": 4.676,
+     "e_r": 0.1613
+    },
+    {
+     "trades": 30,
+     "total_r": 14.345,
+     "e_r": 0.4782
+    }
+   ],
+   "per_symbol": {
+    "ADA": {
+     "trades": 7,
+     "total_r": -0.839
+    },
+    "AVAX": {
+     "trades": 6,
+     "total_r": 14.971
+    },
+    "BCH": {
+     "trades": 17,
+     "total_r": 5.631
+    },
+    "BTC": {
+     "trades": 9,
+     "total_r": -3.652
+    },
+    "DOGE": {
+     "trades": 3,
+     "total_r": -1.629
+    },
+    "DOT": {
+     "trades": 8,
+     "total_r": -3.365
+    },
+    "ETH": {
+     "trades": 8,
+     "total_r": -1.733
+    },
+    "LINK": {
+     "trades": 3,
+     "total_r": 4.145
+    },
+    "LTC": {
+     "trades": 8,
+     "total_r": -0.226
+    },
+    "NEAR": {
+     "trades": 9,
+     "total_r": 4.448
+    },
+    "SOL": {
+     "trades": 3,
+     "total_r": 1.812
+    },
+    "XRP": {
+     "trades": 7,
+     "total_r": -1.079
+    }
+   },
+   "worst_cell": -3.652,
+   "top1_share_of_total": 0.6417
+  },
+  "checks": {
+   "total_ge_33_841": false,
+   "e_ge_0_389": false,
+   "pf_ge_1_5": false,
+   "payoff_ge_4": false,
+   "maxdd_le_6_036": true,
+   "top3_ge_m0_169": true,
+   "fills_ge_min": true
+  },
+  "poc_passed": false
+ },
+ "verdict": "backtest-positive is NOT edge-proven; forward Stage B v17 0/200 decides"
+}

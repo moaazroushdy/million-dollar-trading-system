@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""SHADOW forward journal — PDCA v17 asymmetric exit long30/short60
+"""SUPERSEDED cycle 35 (2026-12-19): owner adopted v17 primary;
+use journal/turtle_v17_paper.py. Kept for history, do not run.
+SHADOW forward journal — PDCA v17 asymmetric exit long30/short60
 (frozen cycle 21, K=35 counted then; shadow started cycle 26,
 2026-12-19, preflight plan/PDCA_CYCLE26_PREFLIGHT.md). Paper only.
 
