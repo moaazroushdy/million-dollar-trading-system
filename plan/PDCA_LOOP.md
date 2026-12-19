@@ -64,3 +64,9 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   v17 shadow): verdict counts, equity, gate distance, staleness,
   v11/shadow bar parity, GO timing completeness -> CHECK_STATUS.json
   + CHECK_STATUS_AR.md. Any alert line = investigate before PLAN.
+
+## Timing outcomes (cycle 29, 2026-12-19)
+- Run `journal/timing_outcomes.py` at every PDCA cycle CHECK (after
+  check_status.py): MAE/MFE (R), entry delay, time to exit, stop-first-
+  then-target for every CLOSED paper GO trade -> TIMING_OUTCOMES.json/AR.md.
+  Read-only vs signals/equity; 24h window incomplete = provisional, labelled.
