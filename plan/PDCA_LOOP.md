@@ -77,3 +77,11 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   equity_tracker unchanged, per-signal + per-episode (4h cluster) R sums
   -> WAIT_COUNTERFACTUAL.json/AR.md. Prices the pivot gate; changes no
   threshold. Provisional while cf trades open; one episode != evidence.
+
+## Journal integrity (cycle 31, 2026-12-19)
+- Run `journal/journal_integrity.py` at every PDCA cycle CHECK (after
+  wait_counterfactual.py): 15m slot coverage per symbol, duplicates,
+  registration lag, consistency -> JOURNAL_INTEGRITY.json/AR.md.
+  First reading: BTC 92.21% / ETH 87.66% coverage, lag p95 16.19m —
+  missing slots are invisible GO candidates; any alert = investigate
+  the 15m runner before PLAN. Read-only, non-K.
