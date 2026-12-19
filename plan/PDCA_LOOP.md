@@ -121,3 +121,10 @@ v11 archived comparison (preserved, do not run as primary, never
 rewrite). Shadow runner superseded, do not run. check_status reports
 stage_b_primary=v17. K=39 after K38/K39 rejections (cycle 35).
 Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
+
+## v17 proximity gauge (cycle 36, 2026-12-19)
+- Run `journal/v17_proximity.py` at every PDCA cycle CHECK (after
+  journal_integrity.py): per-symbol distance (ATR + %) from last closed
+  4H close to next-bar 120-bar entry channel, ranked nearest first ->
+  V17_PROXIMITY.json/AR.md. NEAR <=1 ATR display only, never a signal.
+  First reading: LTC LONG 1.37 ATR nearest, rest >=3.7 ATR.

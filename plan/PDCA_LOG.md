@@ -593,3 +593,19 @@ Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters
   py_compile OK; PAC unit tests 6/6 PASS. No .env/credentials/security
   touched (owner: security as-is, local). Local D: copy still needs
   owner git pull. Paper only, Stage B v17 0/200, edge NOT proven.
+
+## Cycle 36 — 2026-12-19 18:54 EET (v17 proximity gauge, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 0/0/0 last bar 12:00Z; 343 verdicts (333/2/8), equity
+  $97.78, Stage B v17 0/200, alerts []; WAIT ep1 new (3 ETH SHORT,
+  pivot -1.90..-2.57, PENDING_ENTRY provisional); integrity 24h red
+  honestly, clear expected ~12-20 13:00Z. Something better? YES —
+  silence vs dead runner indistinguishable.
+- PLAN frozen first (PDCA_CYCLE36_PREFLIGHT.md): non-K proximity gauge.
+- DO: journal/v17_proximity.py imports runner fetch/ATR, next-bar
+  120-channel distance ATR+% ranked, NEAR<=1 display only. Selftest
+  3/3 exact, live 12/12, md5 inputs unchanged. Nearest LTC LONG
+  1.373 ATR, rest >=3.719 — no signal near. Report PDCA_CYCLE36_REPORT.md.
+- ACT: adopted, wired into PDCA_LOOP CHECK, GEMINI v3.5. K=39, paper
+  only, edge NOT proven. Next: watch integrity current_alerts clear;
+  proximity NEAR readings in CHECK.
