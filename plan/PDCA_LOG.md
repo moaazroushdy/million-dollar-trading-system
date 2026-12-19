@@ -426,3 +426,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   journal not rewritten. Report `PDCA_CYCLE28_REPORT.md`.
 - ACT: adopted; K=37, v11 champion, Stage B 0/200, paper only. Lesson ->
   GEMINI_STUDIO_INSTRUCTIONS v2.7. Next: owner v17 decision queued.
+
+## Cycle 29 — 2026-12-19 06:54 EET (timing-outcome measurement, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 251 verdicts (244 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17 shadow
+  0/0/0 parity OK, alerts none. Cycle-28 fix verified live (WAIT pivot
+  1573.74, clearance -1.27/-0.92). Something better? YES — timing metric #1
+  fields (mae/mfe/bars_to_exit/stop_first) written null, never filled.
+- PLAN (frozen first, `PDCA_CYCLE29_PREFLIGHT.md`): non-K read-only
+  `journal/timing_outcomes.py`, OKX 1m [fill, fill+24h], raw-wick MAE/MFE R,
+  entry delay, time to exit, stop-first-then-target per closed GO trade.
+- DO evidence: synthetic LONG/SHORT known-answer pass, input md5s unchanged.
+  ETH SHORT MAE 1.12R/MFE 0.0R, stopped 15m, TP1 at 150m (stop-first-then-
+  target); BTC SHORT MAE 1.85R exit wick through stop (gap cost caveat),
+  MFE 0.60R, entry delay 145m, window provisional. Report
+  `PDCA_CYCLE29_REPORT.md`.
+- ACT: adopted, PDCA_LOOP CHECK runs it every cycle. K=37, v11 champion,
+  Stage B 0/200 gate NOT passed, paper only. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v2.8. Next: owner v17 decision queued.
