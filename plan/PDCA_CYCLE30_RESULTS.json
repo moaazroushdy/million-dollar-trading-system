@@ -1,0 +1,89 @@
+{
+ "generated_utc": "2026-12-19T06:58:59.439799+00:00",
+ "paper_unproven": true,
+ "aggregate": {
+  "wait_signals": 5,
+  "episodes": 1,
+  "cf_closed": 0,
+  "cf_sum_r_per_signal": 0,
+  "cf_sum_r_per_episode_first": 0,
+  "cf_wins": 0
+ },
+ "waits": [
+  {
+   "ts_utc": "2026-12-19T02:01:26.195116Z",
+   "symbol": "ETHUSDT",
+   "direction": "LONG",
+   "pivot_clearance_atr": 0.0,
+   "pivot_era": "pre_fix_bug",
+   "episode": 0,
+   "episode_first": true,
+   "cf_status": "OPEN",
+   "cf_entry": 1559.54,
+   "cf_r_multiple": null,
+   "cf_pnl_usd_on_100": 0.1344,
+   "age_h": 4.96,
+   "provisional": true
+  },
+  {
+   "ts_utc": "2026-12-19T02:32:06.435778Z",
+   "symbol": "ETHUSDT",
+   "direction": "LONG",
+   "pivot_clearance_atr": 0.0,
+   "pivot_era": "pre_fix_bug",
+   "episode": 0,
+   "episode_first": false,
+   "cf_status": "OPEN",
+   "cf_entry": 1562.845,
+   "cf_r_multiple": null,
+   "cf_pnl_usd_on_100": 0.037,
+   "age_h": 4.45,
+   "provisional": true
+  },
+  {
+   "ts_utc": "2026-12-19T02:45:41.483010Z",
+   "symbol": "ETHUSDT",
+   "direction": "LONG",
+   "pivot_clearance_atr": 0.0,
+   "pivot_era": "pre_fix_bug",
+   "episode": 0,
+   "episode_first": false,
+   "cf_status": "OPEN",
+   "cf_entry": 1566.03,
+   "cf_r_multiple": null,
+   "cf_pnl_usd_on_100": -0.0494,
+   "age_h": 4.22,
+   "provisional": true
+  },
+  {
+   "ts_utc": "2026-12-19T03:31:40.451358Z",
+   "symbol": "ETHUSDT",
+   "direction": "LONG",
+   "pivot_clearance_atr": -1.2694,
+   "pivot_era": "true_definition",
+   "episode": 0,
+   "episode_first": false,
+   "cf_status": "OPEN",
+   "cf_entry": 1554.39,
+   "cf_r_multiple": null,
+   "cf_pnl_usd_on_100": 0.5559,
+   "age_h": 3.45,
+   "provisional": true
+  },
+  {
+   "ts_utc": "2026-12-19T03:45:39.098445Z",
+   "symbol": "ETHUSDT",
+   "direction": "LONG",
+   "pivot_clearance_atr": -0.9233,
+   "pivot_era": "true_definition",
+   "episode": 0,
+   "episode_first": false,
+   "cf_status": "OPEN",
+   "cf_entry": 1559.5,
+   "cf_r_multiple": null,
+   "cf_pnl_usd_on_100": 0.1433,
+   "age_h": 3.22,
+   "provisional": true
+  }
+ ]
+}
