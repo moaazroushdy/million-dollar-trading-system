@@ -409,3 +409,20 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   champion, Stage B 0/200 gate NOT passed, paper only. Report
   `PDCA_CYCLE27_REPORT.md`. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.6.
   Next: owner v17 decision queued; K only outside falsified families.
+
+## Cycle 28 — 2026-12-19 04:54 EET (Livermore pivot parity bug fix, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 237 verdicts (232 STAND ASIDE, 2 TACTICAL GO, 3 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17 shadow
+  0/0/0 parity OK, alerts none. Something better? YES — 3/3 schema-era GO
+  candidates WAIT TIMING_PIVOT_FAIL clearance exactly 0.0, pivot==spot.
+- PLAN (frozen first, `PDCA_CYCLE28_PREFLIGHT.md`): root cause = pivot set
+  to entry_zone edge [entry, spot] so clearance==0 identically, gate could
+  never pass; backtested pivot = prior-20 extreme excl. signal bar. Fix
+  live to frozen definition, 0.25 ATR unchanged, non-K.
+- DO evidence: synthetic LONG +1.75 pass / -0.25 fail, SHORT +1.75,
+  short-history None; recomputed 3 blocked ETH: true pivot 1573.74,
+  clearance -0.92/-0.71/-0.47 — still correctly WAIT, no missed trade,
+  journal not rewritten. Report `PDCA_CYCLE28_REPORT.md`.
+- ACT: adopted; K=37, v11 champion, Stage B 0/200, paper only. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v2.7. Next: owner v17 decision queued.
