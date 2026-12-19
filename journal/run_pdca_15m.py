@@ -220,6 +220,26 @@ async def main():
                          "data_caveats": CAVEATS})
                 print(sym, "FAILURE", candle_ms, err)
 
+# v17 PRIMARY Stage B (owner decision cycle 35): run FIRST in every 15m
+# DO run. Cycle 37 found this was documented but never wired — v17 only
+# ran in hourly PDCA cycles, so entry/exit alerts lagged up to ~1h after
+# a 4H close. Align to the boundary first (same wait main() applies, so
+# v17 sees the just-closed 4H bar; main()'s own align then computes ~0).
+# Failure prints V17_FAILURE and never blocks the 15m engine.
+try:
+    if os.environ.get("PDCA_NO_ALIGN") != "1":
+        _wait = align_wait_seconds(time.time())
+        if _wait:
+            print(f"ALIGN_WAIT {_wait:.1f}s (v17+engine)", flush=True)
+            time.sleep(_wait)
+    _v = subprocess.run([sys.executable, str(J / "turtle_v17_paper.py")],
+                        capture_output=True, text=True, timeout=300)
+    print(_v.stdout.strip(), flush=True)
+    if _v.returncode != 0:
+        print("V17_FAILURE", (_v.stderr or "")[-500:], flush=True)
+except Exception as _e:
+    print("V17_FAILURE", type(_e).__name__, _e, flush=True)
+
 asyncio.run(main())
 # Paper $100 cumulative equity tracker: prints ALERT_EQUITY_CLOSED lines for
 # newly closed GO trades (balance after trade) for alert delivery.
