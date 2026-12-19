@@ -143,3 +143,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   real state/journal md5-invariant). Re-run after ANY runner edit;
   first real entry must not be the first execution of that code path.
   LTC LONG first NEAR reading this cycle: 0.679 ATR.
+
+## Archived-runner false alert killed (cycle 39, 2026-12-20)
+- check_status.py staleness (>300m) alert now applies ONLY to
+  v17_primary. v11_archived never runs again (cycle 35), so its age
+  grows forever; alerting on it was a permanent false alarm masking
+  real ones (first fired cycle 39 at 402.5m). v11 missing/unparsable
+  state still alerts (archived data loss); age still reported.
+  Synthetic 3/3 PASS, live alerts []. Non-K, K=39.
