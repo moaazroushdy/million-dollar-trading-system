@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PDCA DO: fresh OKX bundles -> MaFin signal BTC/ETH -> journal (+shot only on GO)."""
-import asyncio, json, re, shutil, subprocess, sys, time, traceback
+import asyncio, json, os, re, shutil, subprocess, sys, time, traceback
 from datetime import datetime, timezone
 from pathlib import Path
 AUD = Path("/home/hatch/workspace/ai-forecast-audit")
@@ -10,6 +10,22 @@ sys.path.insert(0, str(AUD / "repo"))
 CAVEATS = ("OKX public (Binance geo-blocked 451); funding present; "
            "OI/long-short/taker/orderbook/liquidations empty (degraded derivatives); "
            "taker ratio neutral 0.5; basis synthetic zero")
+
+def align_wait_seconds(now_epoch, period=900, max_wait=240, settle=15):
+    """Seconds to sleep so the bundle build starts just after a 15m close.
+
+    Cycle 33: dispatch lands ~1m BEFORE the boundary and the bundle
+    builder drops the forming candle at fetch time, so every verdict
+    was for the candle that closed 15m earlier (post-cycle-32 lag
+    15.04-16.08m on 14/14 rows) — systematically one candle stale.
+    Waiting until boundary+settle puts the just-closed candle in the
+    bundle. Dispatched earlier than max_wait before a boundary, or
+    after one, proceed immediately; cycle-32 catch-up covers skips.
+    """
+    to_boundary = period - (now_epoch % period)
+    if to_boundary <= max_wait:
+        return to_boundary + settle
+    return 0.0
 
 def journal(row):
     with open(J / "signals.jsonl", "a") as f:
@@ -91,6 +107,13 @@ def timing_fields(bundle, c, last):
 
 async def main():
     from backend.services.orchestrator import execute_full_analysis
+    if os.environ.get("PDCA_NO_ALIGN") == "1":
+        print("ALIGN disabled via PDCA_NO_ALIGN=1")
+    else:
+        wait = align_wait_seconds(time.time())
+        print(f"ALIGN wait_s={wait:.1f} (boundary+15s settle, max_wait=240s)")
+        if wait > 0:
+            await asyncio.sleep(wait)
     try:
         out = subprocess.run([sys.executable, str(AUD / "build_bundle_okx.py")],
                              check=True, capture_output=True, text=True, timeout=600)
