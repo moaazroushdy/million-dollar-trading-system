@@ -85,3 +85,15 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   First reading: BTC 92.21% / ETH 87.66% coverage, lag p95 16.19m —
   missing slots are invisible GO candidates; any alert = investigate
   the 15m runner before PLAN. Read-only, non-K.
+
+## 15m runner catch-up (cycle 32, 2026-12-19)
+- Root cause of missing slots: bundles built BTC-then-ETH sequentially,
+  forming candle dropped at fetch time; a build straddling a 15m
+  boundary gave BTC the previous slot and ETH the new one, and the
+  jumped-over slots were permanently skipped (last-candle-only).
+- `run_pdca_15m.py` now processes every unjournaled slot among the
+  bundle's last 4 closed candles (oldest first, end_time pinned,
+  engine slices <= end_time = zero lookahead), rows labelled
+  `backfilled` + `registration_lag_min`; backfilled GO = delayed
+  alert, no screenshot. Slots older than 1h stay missing/visible.
+  Judge coverage on new slots only; historical gaps are not rewritten.

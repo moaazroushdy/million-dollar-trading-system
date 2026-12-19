@@ -1,0 +1,93 @@
+{
+  "cycle": 32,
+  "date_eet": "2026-12-19 12:54",
+  "k": 37,
+  "non_k": true,
+  "skills": [
+    "btc-trading-masters",
+    "quant-strategy-audit",
+    "thinking-project-pipeline"
+  ],
+  "check": {
+    "verdicts": 293,
+    "stand_aside": 286,
+    "tactical_go_pre_schema": 2,
+    "wait": 5,
+    "equity_usd": 97.78,
+    "equity_closed": 2,
+    "equity_open": 0,
+    "stage_b_closed": 0,
+    "stage_b_target": 200,
+    "v17_shadow_open": 0,
+    "v17_shadow_closed": 0,
+    "bar_parity": true,
+    "wait_cf_closed": 2,
+    "wait_cf_sum_r_per_signal": 0.672,
+    "wait_cf_sum_r_episode_first": 0.338,
+    "wait_cf_open": 3
+  },
+  "root_cause": {
+    "slots": 162,
+    "both_missing": 7,
+    "btc_only_missing": 5,
+    "eth_only_missing": 12,
+    "slot_lag_bands_btc_eth": {
+      "late/late": 59,
+      "M/M": 7,
+      "early/early": 68,
+      "early/late": 1,
+      "late/M": 12,
+      "late/early": 10,
+      "M/early": 5
+    },
+    "stamp_minute_mod15_early_late": {
+      "0": {
+        "early": 65,
+        "late": 42
+      },
+      "1": {
+        "late": 2,
+        "early": 67
+      },
+      "2": {
+        "early": 19
+      },
+      "3": {
+        "early": 1,
+        "late": 1
+      },
+      "14": {
+        "late": 96
+      }
+    },
+    "failure_rows_in_journal": 0,
+    "mechanism": "build_bundle_okx.py builds BTC then ETH sequentially, dropping the forming candle at fetch time (lines 27-28,31); run_pdca_15m.py processed only each bundle's last candle. A build straddling a 15m boundary gives BTC the previous slot (lag ~15.5m) and ETH the new slot (lag ~1.4m); the jumped-over slot (ETH previous / BTC new) was never processed and no catch-up existed. Duplicate-skip burned the leg when the bundle was stale.",
+    "example": "2026-12-18 stamp 1045: BTC slot 10:30Z lag 15.9m, ETH slot 10:45Z lag 1.4m; ETH 10:30Z and BTC 10:45Z permanently missing.",
+    "lag_median_by_day": {
+      "2026-12-18": {
+        "BTCUSDT": 15.22,
+        "ETHUSDT": 3.91
+      },
+      "2026-12-19": {
+        "BTCUSDT": 15.3,
+        "ETHUSDT": 2.35
+      }
+    },
+    "coverage": {
+      "BTCUSDT_pct": 92.59,
+      "ETHUSDT_pct": 88.27,
+      "lag_median_min": 4.08,
+      "lag_p95_min": 16.19
+    }
+  },
+  "fix": {
+    "file": "journal/run_pdca_15m.py",
+    "change": "pending_slots(cap=4): process every unjournaled slot among bundle's last 4 closed candles, oldest first, end_time pinned per slot (engine slices <=end_time, orchestrator.py:287); timing fields on sliced bundle; rows carry backfilled + registration_lag_min; backfilled GO gets no screenshot (bundle contains later candles); FAILURE rows now carry candle_open_ms/close and retry within cap; slots older than cap stay missing/visible.",
+    "synthetic_test": "PASS: pending [2000,4000] with 3000/5000 journaled, 4000 FAILURE-retry, beyond-cap excluded; ETH isolation; all-journaled empty.",
+    "py_compile": "OK",
+    "signals_jsonl_md5_unchanged_by_cycle": "a6bcc9f208df63c4c867a7ac756266e0",
+    "live_run": "not run this cycle to avoid overlapping the 15m cron on shared bundle files; next 15m run exercises it, already() prevents duplicates."
+  },
+  "verdict": "ADOPTED non-K. K=37, v11 champion, Stage B 0/200 gate NOT passed, paper only, no live money, no signal selling. Historical coverage stays <95% (old slots not rewritten); judge fix by new-slot coverage from 2026-12-19 13:00 EET onward.",
+  "next": "Verify catch-up in journal (backfilled rows / coverage of new slots) next cycle; integrity alert should separate historical vs last-24h coverage; owner v17 decision still queued."
+}

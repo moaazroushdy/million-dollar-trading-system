@@ -485,3 +485,30 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   champion, Stage B 0/200, paper only. Lesson ->
   GEMINI_STUDIO_INSTRUCTIONS v3.0. Next: root-cause missing slots /
   ETH-leg failures in 15m runner (non-K); owner v17 decision queued.
+
+## Cycle 32 — 2026-12-19 12:54 EET (missing-slot root cause + catch-up fix, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 293 verdicts (286 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17
+  shadow 0/0/0 parity OK, WAIT cf unchanged (+0.672R/+0.338R, 3 open),
+  integrity alerts persist BTC 92.59% / ETH 88.27%, lag p95 16.19m.
+  Something better? YES — cycle 31 next step: root-cause missing slots.
+- PLAN (frozen first, `PDCA_CYCLE32_PREFLIGHT.md`): non-K evidence audit
+  (artifacts, slot bands, lag anatomy, runner code) + one safe fix only
+  if code-level cause identified; never rewrite missed bars as live.
+- DO evidence: lag bimodal, BTC median 15.30m vs ETH 2.35m (12-19);
+  slot bands early/early 68, late/late 59, late/early 10, late/M 12,
+  M/early 5, M/M 7; stamp %15=14 -> 96 late/0 early; 0 FAILURE rows.
+  Cause: bundles built BTC-then-ETH sequentially dropping forming
+  candle at fetch time; build straddling 15m boundary gives BTC prev
+  slot + ETH new slot, jumped-over slots permanently skipped (runner
+  processed last candle only, no catch-up). Fix `pending_slots(cap=4)`
+  in run_pdca_15m.py: all unjournaled slots in last 4 candles, end_time
+  pinned (engine slices <=end_time), backfilled+lag fields, no
+  screenshot on backfilled GO, FAILURE rows carry candle + retry.
+  Synthetic fixture exact, py_compile OK, journal md5 unchanged.
+  Report `PDCA_CYCLE32_REPORT.md`.
+- ACT: adopted; judge by new-slot coverage from 13:00 EET, historical
+  <95% stays honest. K=37, v11 champion, Stage B 0/200, paper only.
+  Lesson -> GEMINI_STUDIO_INSTRUCTIONS v3.1. Next: verify catch-up
+  live; split integrity historical vs 24h; owner v17 decision queued.

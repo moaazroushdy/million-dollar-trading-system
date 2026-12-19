@@ -27,6 +27,21 @@ def already(sym, candle_ms):
             return True
     return False
 
+def pending_slots(candles, sym, cap=4):
+    """Unjournaled closed-candle slots among the bundle's last `cap` candles.
+
+    Cycle 32 root cause: bundles are built BTC-then-ETH sequentially and
+    drop the forming candle at fetch time, so a build straddling a 15m
+    boundary gives the two symbols different last candles, and any slot
+    the bundle jumps over was permanently skipped (only the last candle
+    was ever processed). Processing every unjournaled slot in the last
+    `cap` candles (oldest first, end_time pinned per slot) closes that
+    hole; slots older than the cap stay missing and visible in the
+    journal-integrity audit instead of being silently rewritten.
+    """
+    times = sorted({int(c["time"]) for c in candles})[-cap:]
+    return [t for t in times if not already(sym, t)]
+
 def timing_fields(bundle, c, last):
     """Entry-timing-masters: ATR14(15m), Livermore pivot clearance, stop ATR."""
     candles = bundle.get("candles") or []
@@ -88,68 +103,99 @@ async def main():
         print("FAILURE build_bundle:", err); return
     stamp = time.strftime("%Y%m%d-%H%M", time.gmtime())
     for sym in ["BTCUSDT", "ETHUSDT"]:
+        bundle_p = AUD / "repo/data" / f"{sym}-15m-market-bundle.json"
         try:
-            bundle_p = AUD / "repo/data" / f"{sym}-15m-market-bundle.json"
             bundle = json.loads(bundle_p.read_text())
-            last = bundle["candles"][-1]
-            candle_ms = int(last["time"])
-            if already(sym, candle_ms):
-                print(sym, "DUPLICATE candle", candle_ms, "already journaled; skip"); continue
-            r = await execute_full_analysis(sym, "15m", days=31, end_time=candle_ms)
-            c = r.get("consensus") or {}
-            sig_p = J / f"signal_{sym}_{stamp}.json"
-            sig_p.write_text(json.dumps({"consensus": c, "watch": r.get("watch")}, default=str, indent=2))
-            copies = {}
-            for kind, src in [("jayce", AUD / f"repo/data/{sym}-15m-jayce_structure_pro.report.json"),
-                              ("gemini", AUD / f"repo/data/{sym}-15m-gemini_regime.report.json")]:
-                dst = J / f"{kind}_{sym}_{stamp}.json"
-                if src.exists(): shutil.copy2(src, dst); copies[kind] = dst
-            verdict = c.get("verdict") or "WAIT"
-            entry = c.get("entry") or c.get("entry_low")
-            row = {
-                "ts_utc": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-                "candle_open_ms": candle_ms,
-                "candle_close_utc": datetime.fromtimestamp((candle_ms+900000)/1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "symbol": sym, "price": c.get("spot_price") or last["close"],
-                "regime": c.get("regime_bucket") or c.get("regime"),
-                "verdict": verdict, "direction": c.get("direction"),
-                "entry": entry, "entry_zone": c.get("entry_zone"),
-                "stop": c.get("stop_loss_price") or c.get("stop_loss") or c.get("sl"),
-                "target_tp1": c.get("tp1_price") or c.get("tp1"),
-                "target_tp2": c.get("tp2_price") or c.get("tp2"),
-                "rr_tp2": c.get("rr_tp2"), "key_reason": c.get("key_reason"),
-                "signal_file": str(sig_p), "data_caveats": CAVEATS,
-            }
-            row.update(timing_fields(bundle, c, last))
-            # Livermore pivot gate BEFORE any GO alert (owner 2026-12-18):
-            # close must clear pivot/zone edge by >=0.25 ATR in trade direction.
-            if verdict in ("GO", "TACTICAL GO"):
-                clr = row["pivot_clearance_atr"]
-                if clr is None or clr < 0.25:
-                    row["verdict_original"] = verdict
-                    row["verdict"] = verdict = "WAIT"
-                    row["timing_gate"] = "TIMING_PIVOT_FAIL"
-                    row["key_reason"] = (f"TIMING_PIVOT_FAIL clearance={clr} ATR "
-                                         f"(need >=0.25); " + str(row.get("key_reason") or ""))
-                else:
-                    row["timing_gate"] = "PASS"
-            if verdict in ("GO", "TACTICAL GO"):
-                shot = J / "shots" / f"{sym}_{stamp}.png"
-                cmd = [sys.executable, str(J / "make_screenshot.py"), sym, str(sig_p), str(bundle_p), str(shot)]
-                if "jayce" in copies: cmd += ["--jayce", str(copies["jayce"])]
-                if "gemini" in copies: cmd += ["--gemini", str(copies["gemini"])]
-                s = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-                row["screenshot"] = str(shot) if s.returncode == 0 and shot.exists() else None
-                row["screenshot_error"] = None if row["screenshot"] else (s.stderr or s.stdout)[-500:]
-                print(sym, "SHOT", row["screenshot"], row["screenshot_error"] or "")
-            journal(row)
-            print(json.dumps(row, ensure_ascii=False))
         except Exception as e:
             err = f"{type(e).__name__}: {e}"[:500]
             traceback.print_exc()
             journal({"ts_utc": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                      "symbol": sym, "verdict": "FAILURE", "error": err, "data_caveats": CAVEATS})
-            print(sym, "FAILURE", err)
+            print(sym, "FAILURE bundle load", err); continue
+        bundle_last_ms = int(bundle["candles"][-1]["time"])
+        slots = pending_slots(bundle["candles"], sym, cap=4)
+        if not slots:
+            print(sym, "no pending slots in last 4 candles; skip"); continue
+        if len(slots) > 1:
+            print(sym, "CATCHUP pending slots", slots)
+        for candle_ms in slots:
+            try:
+                backfilled = candle_ms != bundle_last_ms
+                sliced = dict(bundle)
+                sliced["candles"] = [x for x in bundle["candles"] if int(x["time"]) <= candle_ms]
+                last = sliced["candles"][-1]
+                close_dt = datetime.fromtimestamp((candle_ms+900000)/1000, timezone.utc)
+                slot_stamp = stamp if not backfilled and len(slots) == 1 else f"{stamp}-{close_dt:%H%M}"
+                # Engine slices bundle to <= end_time (orchestrator.py:287),
+                # so a catch-up verdict uses no candle after its slot.
+                r = await execute_full_analysis(sym, "15m", days=31, end_time=candle_ms)
+                c = r.get("consensus") or {}
+                sig_p = J / f"signal_{sym}_{slot_stamp}.json"
+                sig_p.write_text(json.dumps({"consensus": c, "watch": r.get("watch")}, default=str, indent=2))
+                copies = {}
+                for kind, srcp in [("jayce", AUD / f"repo/data/{sym}-15m-jayce_structure_pro.report.json"),
+                                  ("gemini", AUD / f"repo/data/{sym}-15m-gemini_regime.report.json")]:
+                    dst = J / f"{kind}_{sym}_{slot_stamp}.json"
+                    if srcp.exists(): shutil.copy2(srcp, dst); copies[kind] = dst
+                verdict = c.get("verdict") or "WAIT"
+                entry = c.get("entry") or c.get("entry_low")
+                now = datetime.now(timezone.utc)
+                row = {
+                    "ts_utc": now.isoformat().replace("+00:00","Z"),
+                    "candle_open_ms": candle_ms,
+                    "candle_close_utc": close_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "symbol": sym,
+                    "price": last["close"] if backfilled else (c.get("spot_price") or last["close"]),
+                    "regime": c.get("regime_bucket") or c.get("regime"),
+                    "verdict": verdict, "direction": c.get("direction"),
+                    "entry": entry, "entry_zone": c.get("entry_zone"),
+                    "stop": c.get("stop_loss_price") or c.get("stop_loss") or c.get("sl"),
+                    "target_tp1": c.get("tp1_price") or c.get("tp1"),
+                    "target_tp2": c.get("tp2_price") or c.get("tp2"),
+                    "rr_tp2": c.get("rr_tp2"), "key_reason": c.get("key_reason"),
+                    "signal_file": str(sig_p), "data_caveats": CAVEATS,
+                    "backfilled": backfilled,
+                    "registration_lag_min": round((now - close_dt).total_seconds() / 60, 2),
+                }
+                row.update(timing_fields(sliced, c, last))
+                # Livermore pivot gate BEFORE any GO alert (owner 2026-12-18):
+                # close must clear pivot/zone edge by >=0.25 ATR in trade direction.
+                if verdict in ("GO", "TACTICAL GO"):
+                    clr = row["pivot_clearance_atr"]
+                    if clr is None or clr < 0.25:
+                        row["verdict_original"] = verdict
+                        row["verdict"] = verdict = "WAIT"
+                        row["timing_gate"] = "TIMING_PIVOT_FAIL"
+                        row["key_reason"] = (f"TIMING_PIVOT_FAIL clearance={clr} ATR "
+                                             f"(need >=0.25); " + str(row.get("key_reason") or ""))
+                    else:
+                        row["timing_gate"] = "PASS"
+                if verdict in ("GO", "TACTICAL GO") and backfilled:
+                    # Bundle on disk contains candles after this slot; a
+                    # screenshot would show future price action as if live.
+                    row["screenshot"] = None
+                    row["screenshot_error"] = "skipped: backfilled slot"
+                    print(sym, "SHOT skipped backfilled GO", row["candle_close_utc"])
+                elif verdict in ("GO", "TACTICAL GO"):
+                    shot = J / "shots" / f"{sym}_{slot_stamp}.png"
+                    cmd = [sys.executable, str(J / "make_screenshot.py"), sym, str(sig_p), str(bundle_p), str(shot)]
+                    if "jayce" in copies: cmd += ["--jayce", str(copies["jayce"])]
+                    if "gemini" in copies: cmd += ["--gemini", str(copies["gemini"])]
+                    s = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                    row["screenshot"] = str(shot) if s.returncode == 0 and shot.exists() else None
+                    row["screenshot_error"] = None if row["screenshot"] else (s.stderr or s.stdout)[-500:]
+                    print(sym, "SHOT", row["screenshot"], row["screenshot_error"] or "")
+                journal(row)
+                print(json.dumps(row, ensure_ascii=False))
+            except Exception as e:
+                err = f"{type(e).__name__}: {e}"[:500]
+                traceback.print_exc()
+                journal({"ts_utc": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                         "symbol": sym, "verdict": "FAILURE", "error": err,
+                         "candle_open_ms": candle_ms,
+                         "candle_close_utc": datetime.fromtimestamp((candle_ms+900000)/1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                         "data_caveats": CAVEATS})
+                print(sym, "FAILURE", candle_ms, err)
 
 asyncio.run(main())
 # Paper $100 cumulative equity tracker: prints ALERT_EQUITY_CLOSED lines for
