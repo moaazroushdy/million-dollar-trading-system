@@ -577,3 +577,19 @@ Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters
   zip verified push-ready, NOT pushed to ai_forecast (owner confirm).
 - Stage B v17 0/200, ~42.6/yr, ~4.7y. Paper only. Report
   PDCA_CYCLE35_REPORT.md. Lesson -> GEMINI v3.4.
+
+## 2026-12-19 18:27 EET — MaFin audit fixes PUSHED to ai_forecast
+- Owner explicit approval: «ادفع إصلاحات MaFin على ai_forecast».
+- Pre-push check: remote moaazeng/ai_forecast (main, last pushed
+  2026-12-14) diffed file-by-file vs patched copies — diffs were
+  exactly the audit fixes, no remote divergence, nothing overwritten.
+- Pushed 5 files, one commit each: trade_watcher.py e4eb9fb97284
+  (numpy import), orchestrator.py 705d0354ca76 (Telegram-first),
+  portfolio_optimizer.py 8395609100cb (range fades behind
+  MAFIN_ENABLE_RANGE_FADES=1), jayce_market_structure_SMC_pro_entries.py
+  6e619b1ec239 (direction-aware PAC, 3 sites), drawing_engine.js
+  224a55bfd59a (tfSecs).
+- Verified: re-fetched all 5 from remote, byte-identical to patched;
+  py_compile OK; PAC unit tests 6/6 PASS. No .env/credentials/security
+  touched (owner: security as-is, local). Local D: copy still needs
+  owner git pull. Paper only, Stage B v17 0/200, edge NOT proven.
