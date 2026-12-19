@@ -626,3 +626,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   must use ai-forecast-audit venv python.
 - ACT: adopted, latency <=15m. K=39, paper only, edge NOT proven.
   Report PDCA_CYCLE37_REPORT.md. Lesson -> GEMINI v3.6.
+
+## Cycle 38 — 2026-12-19 22:54 EET (v17 entry/exit alert selftest, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 new 4H bar 16:00Z, 0/0/0, Stage B 0/200; LTC LONG NEAR
+  first time 0.679 ATR (forming 0.32); 375 verdicts, equity $97.78,
+  alerts []; WAIT cf 4 closed/4 wins per-episode +0.632R (2 eps, not
+  evidence); integrity 24h red expected, new slots clean.
+  Something better? YES — ENTRY/EXIT branches never executed live.
+- PLAN frozen first (PDCA_CYCLE38_PREFLIGHT.md): synthetic selftest.
+- DO: journal/v17_alert_selftest.py 16/16 PASS (1 entry + cap shadow,
+  Arabic alerts, stop=entry-2N, idempotent, STOP exit gross -1R,
+  pod-R -0.5206); real state/journal md5 identical.
+- ACT: adopted regression harness. K=39, paper only, edge NOT proven.
+  Report PDCA_CYCLE38_REPORT.md. Lesson -> GEMINI v3.7.
