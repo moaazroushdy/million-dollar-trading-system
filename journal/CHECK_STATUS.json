@@ -1,0 +1,37 @@
+{
+ "generated_utc": "2026-12-19T00:58:32.889777+00:00",
+ "paper_unproven": true,
+ "verdicts_total": 222,
+ "verdicts": {
+  "STAND ASIDE": 220,
+  "TACTICAL GO": 2
+ },
+ "last_signal_age_min": 12.0,
+ "go_verdicts": 2,
+ "go_missing_timing": 0,
+ "go_pre_timing_schema": 2,
+ "equity_usd": 97.78,
+ "equity_cumulative_pnl_usd": -2.22,
+ "equity_closed": 2,
+ "equity_open_or_pending": 0,
+ "runners": {
+  "v11": {
+   "closed_trades": 0,
+   "open_positions": 0,
+   "cum_pod_r": 0.0,
+   "last_run_age_min": 14.6
+  },
+  "v17_shadow": {
+   "closed_trades": 0,
+   "open_positions": 0,
+   "cum_pod_r": 0.0,
+   "last_run_age_min": 2.9
+  }
+ },
+ "bar_parity_v11_shadow": true,
+ "stage_b_closed": 0,
+ "stage_b_gate_target": 200,
+ "stage_b_gate_distance": 200,
+ "stage_b_gate_passed": false,
+ "alerts": []
+}
