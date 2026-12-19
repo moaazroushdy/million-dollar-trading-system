@@ -1,0 +1,81 @@
+{
+ "generated_utc": "2026-12-19T08:55:59.474805+00:00",
+ "paper_unproven": true,
+ "rows": 277,
+ "verdicts": {
+  "STAND ASIDE": 270,
+  "TACTICAL GO": 2,
+  "WAIT": 5
+ },
+ "per_symbol": {
+  "BTCUSDT": {
+   "first_close": "2026-12-17T18:15Z",
+   "last_close": "2026-12-19T08:30Z",
+   "expected_slots": 154,
+   "present_slots": 142,
+   "missing_slots": 12,
+   "missing_sample": [
+    "2026-12-17T18:30Z",
+    "2026-12-18T06:30Z",
+    "2026-12-18T08:00Z",
+    "2026-12-18T10:45Z",
+    "2026-12-18T12:30Z",
+    "2026-12-18T15:15Z",
+    "2026-12-18T16:00Z",
+    "2026-12-18T17:45Z",
+    "2026-12-18T20:45Z",
+    "2026-12-19T01:45Z",
+    "2026-12-19T03:15Z",
+    "2026-12-19T08:00Z"
+   ],
+   "coverage_pct": 92.21
+  },
+  "ETHUSDT": {
+   "first_close": "2026-12-17T18:15Z",
+   "last_close": "2026-12-19T08:30Z",
+   "expected_slots": 154,
+   "present_slots": 135,
+   "missing_slots": 19,
+   "missing_sample": [
+    "2026-12-17T18:30Z",
+    "2026-12-17T22:30Z",
+    "2026-12-18T02:15Z",
+    "2026-12-18T06:30Z",
+    "2026-12-18T08:00Z",
+    "2026-12-18T09:15Z",
+    "2026-12-18T10:30Z",
+    "2026-12-18T12:15Z",
+    "2026-12-18T14:15Z",
+    "2026-12-18T15:00Z",
+    "2026-12-18T16:00Z",
+    "2026-12-18T17:45Z",
+    "2026-12-18T20:30Z",
+    "2026-12-19T00:15Z",
+    "2026-12-19T01:45Z",
+    "2026-12-19T03:15Z",
+    "2026-12-19T06:30Z",
+    "2026-12-19T07:00Z",
+    "2026-12-19T07:45Z"
+   ],
+   "coverage_pct": 87.66
+  }
+ },
+ "duplicates": {},
+ "lag": {
+  "median_min": 3.51,
+  "p95_min": 16.19,
+  "max_min": 23.43,
+  "negative": 0
+ },
+ "off_15m_boundary": 0,
+ "out_of_order_rows": 0,
+ "timing_schema_rows": 152,
+ "pre_timing_schema_rows": 125,
+ "consistency_violations": [],
+ "consistency_violation_count": 0,
+ "alerts": [
+  "LOW_COVERAGE BTCUSDT 92.21%",
+  "LOW_COVERAGE ETHUSDT 87.66%",
+  "LAG_P95 16.19m"
+ ]
+}
