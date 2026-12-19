@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Counterfactual ledger for WAIT (gate-blocked) candidates (PDCA cycle 30).
+
+The Livermore pivot gate blocked 5/5 schema-era GO candidates as WAIT
+TIMING_PIVOT_FAIL and nothing measured what the gate saved or cost.
+This read-only tool simulates each blocked trade with
+equity_tracker.simulate() imported unchanged (exact parity: zone-midpoint
+fill, 24h validity, 50% TP1 -> breakeven -> TP2, stop-first in candle,
+0.07%/side, funding not modeled), balance fixed $100 independent per
+signal. Same symbol+direction WAITs within 4h = one episode; both
+per-signal and per-episode (first only) sums reported — correlated
+signals are not independent evidence. Definitions frozen in
+plan/PDCA_CYCLE30_PREFLIGHT.md. Paper/unproven; changes no gate.
+Outputs journal/WAIT_COUNTERFACTUAL.json + journal/WAIT_COUNTERFACTUAL_AR.md.
+"""
+import json, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from equity_tracker import INST, fetch_1m, simulate
+
+J = Path("/home/hatch/workspace/million-dollar-system/journal")
+SIGNALS = J / "signals.jsonl"
+OUT_JSON = J / "WAIT_COUNTERFACTUAL.json"
+OUT_AR = J / "WAIT_COUNTERFACTUAL_AR.md"
+EPISODE_GAP_MS = 4 * 3600_000
+
+
+def _ms(iso):
+    return int(datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp() * 1000)
+
+
+def assign_episodes(waits):
+    """waits sorted by ts; chain same symbol+direction within 4h. Pure."""
+    ep, last = -1, {}
+    for w in waits:
+        key = (w["symbol"], (w.get("direction") or "").upper())
+        if key not in last or _ms(w["ts_utc"]) - last[key] > EPISODE_GAP_MS:
+            ep += 1
+            w["_episode_first"] = True
+        else:
+            w["_episode_first"] = False
+        w["_episode"] = ep
+        last[key] = _ms(w["ts_utc"])
+    return waits
+
+
+def main():
+    waits = []
+    for line in SIGNALS.read_text().splitlines():
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        if d.get("verdict") == "WAIT":
+            waits.append(d)
+    waits.sort(key=lambda d: d.get("ts_utc") or "")
+    assign_episodes(waits)
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    rows = []
+    for w in waits:
+        sig_ms = _ms(w["ts_utc"])
+        candles = fetch_1m(INST[w["symbol"]], sig_ms, now_ms)
+        t = simulate(w, candles, 100.0)
+        rows.append({
+            "ts_utc": w["ts_utc"], "symbol": w["symbol"],
+            "direction": (w.get("direction") or "").upper(),
+            "pivot_clearance_atr": w.get("pivot_clearance_atr"),
+            # cycle-28 bug signature: pivot set to spot, clearance identically 0
+            "pivot_era": ("pre_fix_bug" if w.get("pivot_clearance_atr") == 0.0
+                          and w.get("pivot_price") == w.get("price")
+                          else "true_definition"),
+            "episode": w["_episode"], "episode_first": w["_episode_first"],
+            "cf_status": t["status"], "cf_entry": t.get("entry"),
+            "cf_r_multiple": t.get("r_multiple"),
+            "cf_pnl_usd_on_100": t.get("pnl_net_usd", t.get("unrealized_usd")),
+            "age_h": round((now_ms - sig_ms) / 3600000, 2),
+            "provisional": not t["status"].startswith("CLOSED")
+                           and t["status"] != "EXPIRED_NO_FILL",
+        })
+    closed = [r for r in rows if r["cf_status"].startswith("CLOSED")]
+    ep_closed = [r for r in closed if r["episode_first"]]
+    agg = {
+        "wait_signals": len(rows),
+        "episodes": (max(r["episode"] for r in rows) + 1) if rows else 0,
+        "cf_closed": len(closed),
+        "cf_sum_r_per_signal": round(sum(r["cf_r_multiple"] or 0 for r in closed), 4),
+        "cf_sum_r_per_episode_first": round(
+            sum(r["cf_r_multiple"] or 0 for r in ep_closed), 4),
+        "cf_wins": sum(1 for r in closed if (r["cf_r_multiple"] or 0) > 0),
+    }
+    out = {"generated_utc": datetime.now(timezone.utc).isoformat(),
+           "paper_unproven": True, "aggregate": agg, "waits": rows}
+    OUT_JSON.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    lines = ["# سجل مضاد للواقع لإشارات WAIT المحجوبة ببوابة التوقيت (ورقي / غير مثبت)",
+             f"- توليد: {out['generated_utc']} | إشارات WAIT: {agg['wait_signals']} "
+             f"في {agg['episodes']} حلقة (نفس الرمز والاتجاه خلال 4 ساعات = حلقة واحدة)",
+             f"- لو اتاخدت: مقفولة {agg['cf_closed']}، مجموع R لكل إشارة "
+             f"{agg['cf_sum_r_per_signal']:+.3f}، ولكل حلقة (أول إشارة فقط) "
+             f"{agg['cf_sum_r_per_episode_first']:+.3f} — الإشارات المترابطة مش أدلة مستقلة"]
+    for r in rows:
+        lines.append(
+            f"- {r['ts_utc']} {r['symbol']} {r['direction']} | خلوص البيفوت "
+            f"{r['pivot_clearance_atr']} ATR | حلقة {r['episode']}"
+            f"{' (الأولى)' if r['episode_first'] else ''} | مضاد: {r['cf_status']} "
+            f"R={r['cf_r_multiple']}" + (" [مؤقت]" if r["provisional"] else ""))
+    lines.append("- قياس فقط بسعر البوابة، لا يغيّر عتبة ولا إشارة. أي تغيير عتبة = فرضية K جديدة. "
+                 "Stage B لم تُجتز، ورقي فقط.")
+    OUT_AR.write_text("\n".join(lines) + "\n")
+    print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
