@@ -128,3 +128,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   4H close to next-bar 120-bar entry channel, ranked nearest first ->
   V17_PROXIMITY.json/AR.md. NEAR <=1 ATR display only, never a signal.
   First reading: LTC LONG 1.37 ATR nearest, rest >=3.7 ATR.
+
+## v17 in 15m runner (cycle 37, 2026-12-19)
+- Cycle 35 documented "v17 first in every 15m DO run" but it was never
+  wired; v17 ran hourly only. run_pdca_15m.py now aligns to the 15m
+  boundary, runs journal/turtle_v17_paper.py FIRST (stdout verbatim,
+  V17_FAILURE isolated, never blocks engine), then the signal engine.
+  Stage B entry/exit alert latency <=15m. Cron interpreter must be
+  ai-forecast-audit/venv/bin/python (system python3 lacks httpx).
