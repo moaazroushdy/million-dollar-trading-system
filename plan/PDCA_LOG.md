@@ -609,3 +609,20 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, wired into PDCA_LOOP CHECK, GEMINI v3.5. K=39, paper
   only, edge NOT proven. Next: watch integrity current_alerts clear;
   proximity NEAR readings in CHECK.
+
+## Cycle 37 — 2026-12-19 20:54 EET (v17 wired into 15m runner, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 0/0/0 last bar 12:00Z; 359 verdicts (348/2/9), equity
+  $97.78, alerts [], Stage B 0/200; WAIT ep1 cf OPEN +0.63..+0.77R
+  provisional; integrity 24h red expected; proximity LTC 1.373 ATR.
+  Something better? YES — documented wiring was not real.
+- FINDING: PDCA_LOOP said v17 runs first in every 15m DO run;
+  run_pdca_15m.py had no turtle_v17 reference (grep). v17 ran hourly
+  only -> alert latency up to ~1h after 4H close.
+- DO: preflight frozen first; run_pdca_15m.py aligns to boundary,
+  runs turtle_v17_paper.py first (stdout verbatim, V17_FAILURE
+  isolated), then engine. Live venv run: STATUS first, exit 0,
+  signals 359=359, v17 0/0/0. System python3 lacks httpx — cron
+  must use ai-forecast-audit venv python.
+- ACT: adopted, latency <=15m. K=39, paper only, edge NOT proven.
+  Report PDCA_CYCLE37_REPORT.md. Lesson -> GEMINI v3.6.
