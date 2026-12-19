@@ -58,3 +58,9 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   adopts nothing; owner v17 decision + frozen gates still required.
   Report shadow closed/open count in CHECK; missed bars are journalled
   by the runner, never backfilled.
+
+## Automated CHECK (cycle 27, 2026-12-19)
+- Run `journal/check_status.py` at every PDCA cycle CHECK (after the
+  v17 shadow): verdict counts, equity, gate distance, staleness,
+  v11/shadow bar parity, GO timing completeness -> CHECK_STATUS.json
+  + CHECK_STATUS_AR.md. Any alert line = investigate before PLAN.
