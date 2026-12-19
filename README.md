@@ -31,3 +31,20 @@ Payoff shape is the lever: at payoff 4×, only 24% win rate yields 0.2R expectan
 
 ## Gates to $1M (no skipping)
 G1 bull-pod OOS positive ≥200 trades → G2 paper 3 months positive → G3 micro-live positive → G4 scale capital/risk by Kelly → G5 multi-pod diversification → compounding does the rest.
+
+<!-- bounded-hill-climbing:v1 -->
+## Bounded Hill Climbing — every stage + final whole
+
+Core: [skills/bounded-hill-climbing/SKILL.md](skills/bounded-hill-climbing/SKILL.md). This repo uses bounded
+candidate tournaments at every meaningful stage and again on the final whole:
+diverse candidates → frozen objective + hard gates → cheap screening → diverse
+beam/Pareto → one-lever refinement → keep only measured improvement above noise →
+ledger → final-whole climb. Micro budget = 3 candidates/beam 2/1+1 rounds.
+Standard = 5–8 screened to beam 3, max 2 refinement rounds/stage + max 3 final
+rounds. Deep only by explicit owner order. Stop on target, 2 no-keep rounds,
+marginal gain/noise, evaluator disagreement, or cap — never very long loops.
+
+- **Domain:** trading
+- **Stage map:** hypothesis → features/regime → entry/exit → risk/sizing → OOS validation → forward paper → final decision
+- **Every existing skill** carries a skill-specific Bounded Hill-Climb Contract.
+- **Ledger:** `docs/hill-climb-ledger.md`.
