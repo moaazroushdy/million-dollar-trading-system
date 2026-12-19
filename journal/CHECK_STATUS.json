@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-19T16:23:46.746440+00:00",
+ "generated_utc": "2026-12-19T22:58:32.197670+00:00",
  "paper_unproven": true,
- "verdicts_total": 339,
+ "verdicts_total": 391,
  "verdicts": {
-  "STAND ASIDE": 330,
+  "STAND ASIDE": 380,
   "TACTICAL GO": 2,
-  "WAIT": 7
+  "WAIT": 9
  },
- "last_signal_age_min": 6.8,
+ "last_signal_age_min": 11.2,
  "go_verdicts": 2,
  "go_missing_timing": 0,
  "go_pre_timing_schema": 2,
@@ -20,16 +20,16 @@
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 0.2
+   "last_run_age_min": 2.3
   },
   "v11_archived": {
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 9.6
+   "last_run_age_min": 404.4
   }
  },
- "bar_parity_v17_v11archived": true,
+ "bar_parity_v17_v11archived": false,
  "stage_b_primary": "v17",
  "stage_b_closed": 0,
  "stage_b_gate_target": 200,
