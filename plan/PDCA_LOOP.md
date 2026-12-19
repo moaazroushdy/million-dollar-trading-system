@@ -136,3 +136,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   V17_FAILURE isolated, never blocks engine), then the signal engine.
   Stage B entry/exit alert latency <=15m. Cron interpreter must be
   ai-forecast-audit/venv/bin/python (system python3 lacks httpx).
+
+## v17 alert selftest (cycle 38, 2026-12-19)
+- journal/v17_alert_selftest.py exercises ENTRY/cap-shadow/idempotent/
+  STOP-exit branches on synthetic bars in a temp dir (16/16 PASS,
+  real state/journal md5-invariant). Re-run after ANY runner edit;
+  first real entry must not be the first execution of that code path.
+  LTC LONG first NEAR reading this cycle: 0.679 ATR.
