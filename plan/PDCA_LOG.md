@@ -464,3 +464,24 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   non-K tooling, owner v17 decision queued, no other blocker).
 - ACT: adopted, PDCA_LOOP CHECK runs it every cycle. K=37, v11 champion,
   Stage B 0/200, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.9.
+
+## Cycle 31 — 2026-12-19 10:54 EET (journal integrity audit, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 277 verdicts (270 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17
+  shadow 0/0/0 parity OK, alerts none. WAIT cf moved: 2/5 closed
+  BE-after-TP1 (+0.672R per-signal, +0.338R episode-first), 3 open —
+  gate cost so far in ONE episode, not evidence to move 0.25 ATR.
+  Something better? YES — nothing ever audited signals.jsonl itself.
+- PLAN (frozen first, `PDCA_CYCLE31_PREFLIGHT.md`): non-K read-only
+  `journal/journal_integrity.py`, slot coverage/duplicates/lag/
+  consistency, alerts frozen coverage<95%, lag p95>10m, dup>0.
+- DO evidence: synthetic fixture exact, input md5s unchanged. BTC
+  coverage 92.21% (142/154), ETH 87.66% (135/154), last-24h 90.7/85.6%;
+  7 both-missing, 5 BTC-only, 12 ETH-only; lag median 3.51m p95 16.19m
+  (12-18 median 15.21m vs 12-19 2.28m); 0 duplicates/violations.
+  Report `PDCA_CYCLE31_REPORT.md`.
+- ACT: adopted, PDCA_LOOP CHECK runs it every cycle. K=37, v11
+  champion, Stage B 0/200, paper only. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v3.0. Next: root-cause missing slots /
+  ETH-leg failures in 15m runner (non-K); owner v17 decision queued.
