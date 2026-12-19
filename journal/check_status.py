@@ -71,7 +71,12 @@ def build(root: Path, now: datetime) -> dict:
             runners[name] = None
             continue
         a = age_min(parse_ts(st.get("last_run_utc")), now)
-        if a is None or a > 300:
+        # Cycle 39: staleness alerts only for the primary. v11 is archived
+        # (owner decision cycle 35) and never runs again, so its age grows
+        # forever — alerting on it is a permanent false alarm that masks
+        # real ones. Missing/unparsable v11 state still alerts above
+        # (archived data loss), and its age is still reported below.
+        if name == "v17_primary" and (a is None or a > 300):
             alerts.append(f"{name} stale: last run {a} min ago (>300)")
         runners[name] = {
             "closed_trades": st.get("closed_trades", 0),
