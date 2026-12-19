@@ -1,0 +1,53 @@
+{
+ "generated_utc": "2026-12-19T04:58:07.102612+00:00",
+ "paper_unproven": true,
+ "horizon_h": 24,
+ "aggregate": {
+  "closed_trades": 2,
+  "median_mae_r": 1.4838,
+  "median_mfe_r": 0.3,
+  "stop_first_then_target_rate": 0.5
+ },
+ "trades": [
+  {
+   "id": "ETHUSDT_2026-12-18T00:00:00Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "status": "CLOSED_STOP",
+   "exit_reason": "CLOSED_STOP",
+   "r_multiple": -1.114,
+   "mae_r": 1.1185,
+   "mfe_r": 0.0,
+   "entry_delay_min": 0.15,
+   "entry_delay_bars15": 0.01,
+   "minutes_to_exit": 15.0,
+   "bars15_to_exit": 1.0,
+   "time_to_tp1_min": 150.0,
+   "stop_first_then_target": true,
+   "stop_first_then_tp2": false,
+   "candles_held_1m": 16,
+   "candles_window_1m": 1440,
+   "window_complete": true
+  },
+  {
+   "id": "BTCUSDT_2026-12-18T10:30:00Z",
+   "symbol": "BTCUSDT",
+   "direction": "SHORT",
+   "status": "CLOSED_STOP",
+   "exit_reason": "CLOSED_STOP",
+   "r_multiple": -1.121,
+   "mae_r": 1.8491,
+   "mfe_r": 0.6001,
+   "entry_delay_min": 145.11,
+   "entry_delay_bars15": 9.674,
+   "minutes_to_exit": 93.0,
+   "bars15_to_exit": 6.2,
+   "time_to_tp1_min": null,
+   "stop_first_then_target": false,
+   "stop_first_then_tp2": false,
+   "candles_held_1m": 94,
+   "candles_window_1m": 948,
+   "window_complete": false
+  }
+ ]
+}
