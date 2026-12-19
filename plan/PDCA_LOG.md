@@ -445,3 +445,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP CHECK runs it every cycle. K=37, v11 champion,
   Stage B 0/200 gate NOT passed, paper only. Lesson ->
   GEMINI_STUDIO_INSTRUCTIONS v2.8. Next: owner v17 decision queued.
+
+## Cycle 30 — 2026-12-19 08:54 EET (WAIT counterfactual ledger, non-K, K=37) + daily summary
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 265 verdicts (258 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17 shadow
+  0/0/0 parity OK, alerts none. Something better? YES — pivot gate blocked
+  5/5 schema-era GO candidates, nothing priced what it saved/cost.
+- PLAN (frozen first, `PDCA_CYCLE30_PREFLIGHT.md`): non-K read-only
+  `journal/wait_counterfactual.py` simulating WAITs via equity_tracker
+  unchanged, $100 independent, 4h same-symbol/direction = one episode,
+  per-signal + per-episode sums, pre-fix-bug era labelled.
+- DO evidence: synthetic TP2 R+1.476 / stop R-1.024 pass, input md5s
+  unchanged. First reading: 5 WAITs = 1 ETH LONG episode, all 5 cf trades
+  still OPEN, unrealized +$0.82/5x$100, episode-first +$0.13 — gate has
+  neither saved nor cost yet, provisional. Report `PDCA_CYCLE30_REPORT.md`
+  (incl. daily summary: 24h 169 verdicts, equity $97.78, cycles 27-30
+  non-K tooling, owner v17 decision queued, no other blocker).
+- ACT: adopted, PDCA_LOOP CHECK runs it every cycle. K=37, v11 champion,
+  Stage B 0/200, paper only. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.9.
