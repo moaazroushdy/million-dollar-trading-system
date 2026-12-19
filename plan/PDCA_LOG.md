@@ -640,3 +640,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   pod-R -0.5206); real state/journal md5 identical.
 - ACT: adopted regression harness. K=39, paper only, edge NOT proven.
   Report PDCA_CYCLE38_REPORT.md. Lesson -> GEMINI v3.7.
+
+## Cycle 39 — 2026-12-20 00:54 EET (archived-runner false alert killed, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 0/0/0 last bar 16:00Z, Stage B 0/200; LTC LONG forming
+  0.243 ATR (44.14 vs hi 44.39), entry plausibly 00:00Z close; 391
+  verdicts, equity $97.78; WAIT cf 7 closed/7 wins per-signal +2.168R
+  per-episode +0.632R (2 eps, not evidence); integrity 24h red expected.
+  NEW alert: v11_archived stale 402.5m — permanent false alarm.
+  Something better? YES — kill it before first real entry.
+- PLAN frozen first (PDCA_CYCLE39_PREFLIGHT.md): staleness alert only
+  for v17_primary; v11 missing still alerts, age still reported.
+- DO: synthetic 3/3 PASS, live alerts [], md5 journals/state invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v3.8. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE39_REPORT.md.
