@@ -70,3 +70,10 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   check_status.py): MAE/MFE (R), entry delay, time to exit, stop-first-
   then-target for every CLOSED paper GO trade -> TIMING_OUTCOMES.json/AR.md.
   Read-only vs signals/equity; 24h window incomplete = provisional, labelled.
+
+## WAIT counterfactual ledger (cycle 30, 2026-12-19)
+- Run `journal/wait_counterfactual.py` at every PDCA cycle CHECK (after
+  timing_outcomes.py): every WAIT (gate-blocked) candidate simulated via
+  equity_tracker unchanged, per-signal + per-episode (4h cluster) R sums
+  -> WAIT_COUNTERFACTUAL.json/AR.md. Prices the pivot gate; changes no
+  threshold. Provisional while cf trades open; one episode != evidence.
