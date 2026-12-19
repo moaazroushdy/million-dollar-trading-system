@@ -97,3 +97,19 @@ Timing is metric #1. Every CHECK cycle measures MAE/MFE (R), time to target/stop
   `backfilled` + `registration_lag_min`; backfilled GO = delayed
   alert, no screenshot. Slots older than 1h stay missing/visible.
   Judge coverage on new slots only; historical gaps are not rewritten.
+
+## Boundary alignment (cycle 33, 2026-12-19)
+- Post-cycle-32 new slots: coverage 7/7 both symbols, 0 backfilled,
+  BUT registration lag 15.04-16.08m on every row: dispatch ~1m before
+  the boundary + forming candle dropped at fetch = verdict always one
+  candle stale. `run_pdca_15m.py` now sleeps until boundary+15s when
+  dispatched within 240s before a boundary (`align_wait_seconds`,
+  printed every run, `PDCA_NO_ALIGN=1` opt-out). Judge live by
+  new-slot lag median <5m with coverage staying 100%.
+
+## Integrity window split (cycle 34, 2026-12-19)
+- journal_integrity.py reports all-history AND last-24h (anchor=max
+  candle_close) coverage/lag; `current_alerts` = 24h alerts +
+  duplicates/negative-lag/consistency. Judge runner health by
+  current_alerts; historical red stays visible, never deleted.
+  Alignment live-verified cycle 34: post-13:00Z lag median ~1.9m.
