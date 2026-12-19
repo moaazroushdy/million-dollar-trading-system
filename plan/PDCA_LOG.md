@@ -390,3 +390,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   0/200 gate NOT passed, paper only. Report `PDCA_CYCLE26_REPORT.md`.
   Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.5. Next: shadow each cycle;
   owner v17 decision still queued.
+
+## Cycle 27 — 2026-12-19 02:54 EET (automated CHECK tool, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: journal 222 verdicts (220 STAND ASIDE, 2 TACTICAL GO); paper
+  $100 equity $97.78 (2 closed, 0 open); Stage B v11 0/200 gate NOT
+  passed. Shadow ran: 20:00 UTC bar, 0 signals/open/closed, parity OK.
+  Something better? YES — automate hand-counted CHECK, spend no K.
+- PLAN (frozen first, `PDCA_CYCLE27_PREFLIGHT.md`): non-K read-only
+  `journal/check_status.py` -> CHECK_STATUS.json/AR.md; alerts frozen:
+  signals >45m, turtle >5h, parity mismatch, GO missing timing.
+- DO evidence: counts match grep 222/220/2; input md5s unchanged;
+  synthetic stale+parity+GO-timing fixture fired exactly those alerts.
+  Real first run flagged 2/2 GO missing timing — both predate timing
+  schema (2026-12-18T11:17Z); tool now separates pre-schema history,
+  real alerts none.
+- ACT: adopted; PDCA_LOOP requires it every cycle. K=37 unchanged, v11
+  champion, Stage B 0/200 gate NOT passed, paper only. Report
+  `PDCA_CYCLE27_REPORT.md`. Lesson -> GEMINI_STUDIO_INSTRUCTIONS v2.6.
+  Next: owner v17 decision queued; K only outside falsified families.
