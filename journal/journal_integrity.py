@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Journal integrity audit (PDCA cycle 31, non-K). Read-only vs signals.jsonl.
 
-Frozen metrics/alerts: plan/PDCA_CYCLE31_PREFLIGHT.md.
+Frozen metrics/alerts: plan/PDCA_CYCLE31_PREFLIGHT.md; last-24h window
+split + current_alerts: plan/PDCA_CYCLE34_PREFLIGHT.md (historical
+alerts kept, current health separated so a fixed runner stops
+permanently firing red).
 Outputs JOURNAL_INTEGRITY.json + JOURNAL_INTEGRITY_AR.md beside this file.
 """
 import json, math, os, statistics, sys
@@ -84,14 +87,49 @@ def audit(rows):
         "max_min": round(max(lags), 2) if lags else None,
         "negative": neg_lag,
     }
+    # Last-24h window anchored at max candle_close (cycle 34): current
+    # health, separated from all-history coverage/lag above.
+    window_24h, current_alerts = {}, []
+    if bounds:
+        hi_all = max(hi for _, hi in bounds.values())
+        win_lo = hi_all - timedelta(hours=24)
+        win_lags = []
+        for r in rows:
+            close = parse_ts(r["candle_close_utc"])
+            if win_lo < close <= hi_all:
+                win_lags.append((parse_ts(r["ts_utc"]) - close).total_seconds() / 60.0)
+        per_sym_24h = {}
+        for sym in sorted(bounds):
+            present = sum(1 for t in slots[sym] if win_lo < t <= hi_all)
+            cov24 = round(100.0 * present / 96, 2)
+            per_sym_24h[sym] = {"expected_slots": 96, "present_slots": present,
+                                "missing_slots": 96 - present, "coverage_pct": cov24}
+            if cov24 < 95.0:
+                current_alerts.append(f"LOW_COVERAGE_24H {sym} {cov24}%")
+        ws = sorted(win_lags)
+        wp95 = ws[min(len(ws) - 1, math.ceil(0.95 * len(ws)) - 1)] if ws else None
+        window_24h = {
+            "anchor_close": hi_all.strftime("%Y-%m-%dT%H:%MZ"),
+            "per_symbol": per_sym_24h,
+            "lag": {"median_min": round(statistics.median(win_lags), 2) if win_lags else None,
+                    "p95_min": round(wp95, 2) if wp95 is not None else None,
+                    "max_min": round(max(win_lags), 2) if win_lags else None,
+                    "rows": len(win_lags)},
+        }
+        if wp95 is not None and wp95 > 10:
+            current_alerts.append(f"LAG_P95_24H {round(wp95, 2)}m")
     if duplicates:
         alerts.append(f"DUPLICATES {len(duplicates)}")
+        current_alerts.append(f"DUPLICATES {len(duplicates)}")
     if lag_stats["p95_min"] is not None and lag_stats["p95_min"] > 10:
         alerts.append(f"LAG_P95 {lag_stats['p95_min']}m")
     if neg_lag:
         alerts.append(f"NEGATIVE_LAG {neg_lag}")
+        current_alerts.append(f"NEGATIVE_LAG {neg_lag}")
     if violations:
         alerts.append(f"CONSISTENCY {len(violations)}")
+        current_alerts.append(f"CONSISTENCY {len(violations)}")
+    alerts += [a for a in current_alerts if a not in alerts]
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -103,7 +141,9 @@ def audit(rows):
         "pre_timing_schema_rows": len(rows) - timing_schema,
         "consistency_violations": violations[:20],
         "consistency_violation_count": len(violations),
+        "window_24h": window_24h,
         "alerts": alerts,
+        "current_alerts": current_alerts,
     }
 
 
@@ -122,10 +162,25 @@ def selftest():
     rows.append(bad)
     out = audit(rows)
     kinds = {a.split()[0] for a in out["alerts"]}
-    assert kinds == {"DUPLICATES", "LOW_COVERAGE", "NEGATIVE_LAG", "CONSISTENCY"}, out["alerts"]
+    assert kinds == {"DUPLICATES", "LOW_COVERAGE", "LOW_COVERAGE_24H",
+                     "NEGATIVE_LAG", "CONSISTENCY"}, out["alerts"]
     assert out["per_symbol"]["BTCUSDT"]["missing_slots"] == 2
     assert out["consistency_violation_count"] == 3, out["consistency_violations"]
-    print("SELFTEST OK", out["alerts"])
+    # Cycle 34: ancient gaps + clean last 24h -> historical red, current clean.
+    rows2 = [dict(base, candle_close_utc="2026-01-01T00:00:00Z",
+                  ts_utc="2026-01-01T00:01:00Z")]
+    t0 = datetime(2026, 1, 3, 0, 15, tzinfo=timezone.utc)
+    for i in range(96):
+        c = t0 + timedelta(minutes=15 * i)
+        rows2.append(dict(base,
+                          candle_close_utc=c.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          ts_utc=(c + timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    out2 = audit(rows2)
+    assert any(a.startswith("LOW_COVERAGE ") for a in out2["alerts"]), out2["alerts"]
+    assert out2["current_alerts"] == [], out2["current_alerts"]
+    assert out2["window_24h"]["per_symbol"]["BTCUSDT"]["coverage_pct"] == 100.0
+    assert out2["window_24h"]["lag"]["median_min"] == 1.0
+    print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"])
 
 
 def main():
@@ -141,10 +196,18 @@ def main():
         lines.append(f"- {sym}: تغطية {s['coverage_pct']}% "
                      f"({s['present_slots']}/{s['expected_slots']} خانة 15د، "
                      f"ناقص {s['missing_slots']}) {s['first_close']} → {s['last_close']}")
+    w = out.get("window_24h") or {}
+    for sym, s in (w.get("per_symbol") or {}).items():
+        lines.append(f"- آخر 24 ساعة {sym}: تغطية {s['coverage_pct']}% "
+                     f"({s['present_slots']}/{s['expected_slots']}، ناقص {s['missing_slots']})")
+    if w:
+        lines.append(f"- تأخير آخر 24 ساعة: وسيط {w['lag']['median_min']}د / "
+                     f"p95 {w['lag']['p95_min']}د / أقصى {w['lag']['max_min']}د")
     lines += [f"- تكرارات: {len(out['duplicates'])}",
-              f"- تأخير التسجيل: وسيط {out['lag']['median_min']}د / p95 {out['lag']['p95_min']}د / أقصى {out['lag']['max_min']}د",
+              f"- تأخير التسجيل (كل التاريخ): وسيط {out['lag']['median_min']}د / p95 {out['lag']['p95_min']}د / أقصى {out['lag']['max_min']}د",
               f"- مخالفات اتساق: {out['consistency_violation_count']}",
-              f"- تنبيهات: {out['alerts'] or 'لا شيء'}", ""]
+              f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
+              f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
         f.write("\n".join(lines))
     print(json.dumps(out))
