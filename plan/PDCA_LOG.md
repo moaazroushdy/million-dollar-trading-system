@@ -512,3 +512,45 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   <95% stays honest. K=37, v11 champion, Stage B 0/200, paper only.
   Lesson -> GEMINI_STUDIO_INSTRUCTIONS v3.1. Next: verify catch-up
   live; split integrity historical vs 24h; owner v17 decision queued.
+
+## Cycle 33 — 2026-12-19 14:54 EET (boundary alignment, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 309 verdicts (302 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17
+  shadow 0/0/0 parity OK, WAIT cf moved 3/5 closed +0.995R/+0.338R
+  episode-first (1 episode, not evidence), integrity BTC 92.94% /
+  ETH 88.82%, lag median 15.05m. Cycle-32 catch-up live: new slots
+  >=11:00Z 7/7 both symbols, 0 backfilled. Something better? YES —
+  every post-fix row lag 15.04-16.08m: dispatch ~1m before boundary +
+  forming candle dropped = verdict systematically one candle stale.
+- PLAN (frozen first, `PDCA_CYCLE33_PREFLIGHT.md`): non-K runner
+  alignment only; no verdict/gate/threshold change.
+- DO: `align_wait_seconds` in run_pdca_15m.py (sleep to boundary+15s
+  if dispatched within 240s before boundary, printed, PDCA_NO_ALIGN=1
+  opt-out). Fixture exact 8/8, py_compile OK, signals md5 unchanged
+  (309 rows). Report `PDCA_CYCLE33_REPORT.md`.
+- ACT: adopted; judge live new-slot lag median <5m, coverage 100%.
+  K=37, v11 champion, Stage B 0/200, paper only. Lesson ->
+  GEMINI_STUDIO_INSTRUCTIONS v3.2. Next: verify aligned lag live;
+  integrity historical vs 24h/post-fix split; owner v17 decision queued.
+
+- Push: GitHub API 403 rate limit (2026-12-19 12:57Z) — cycle-33 files local, push pending next cycle, do not retry this cycle.
+
+## Cycle 34 — 2026-12-19 16:54 EET (integrity 24h window split, non-K, K=37)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: 327 verdicts (320 STAND ASIDE, 2 TACTICAL GO, 5 WAIT), equity
+  $97.78 (2 closed, 0 open), Stage B v11 0/200 gate NOT passed, v17
+  shadow 0/0/0 parity OK, WAIT cf unchanged (+0.995R/+0.338R, 1 episode).
+  Cycle-33 alignment verified live: slots >=13:00Z lag 1.36-3.74m
+  (median ~1.9m), 8/8 both symbols, 0 backfilled. Something better?
+  YES — integrity alerts permanently red on all-history numbers.
+- PLAN (frozen first, `PDCA_CYCLE34_PREFLIGHT.md`): non-K window split.
+- DO: journal_integrity.py last-24h window (anchor=max close, 96 slots,
+  coverage+lag), LOW_COVERAGE_24H/LAG_P95_24H + current_alerts;
+  historical unchanged. Selftest exact incl. clean-24h fixture,
+  signals md5 unchanged. Live 24h still red honestly (BTC 92.71%,
+  ETH 89.58%, lag p95 16.26m — fixes ~2h old); clears ~12-20 13:00Z
+  if clean. Report `PDCA_CYCLE34_REPORT.md`.
+- ACT: adopted. K=37, v11 champion, Stage B 0/200, paper only.
+  Lesson -> GEMINI_STUDIO_INSTRUCTIONS v3.3. Next: watch current_alerts
+  clear on schedule; owner v17 decision queued.
