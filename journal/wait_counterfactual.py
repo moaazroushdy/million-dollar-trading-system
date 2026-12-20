@@ -25,6 +25,13 @@ SIGNALS = J / "signals.jsonl"
 OUT_JSON = J / "WAIT_COUNTERFACTUAL.json"
 OUT_AR = J / "WAIT_COUNTERFACTUAL_AR.md"
 EPISODE_GAP_MS = 4 * 3600_000
+STALE_OPEN_H = 24.0  # cycle 40: declared entry-validity horizon
+
+
+def is_stale_open(status, age_h):
+    """OPEN/PENDING beyond 24h: provisional that may never settle
+    (simulate has no time exit). Display only; changes no rule."""
+    return status in ("OPEN", "PENDING_ENTRY") and age_h > STALE_OPEN_H
 
 
 def _ms(iso):
@@ -78,6 +85,8 @@ def main():
             "age_h": round((now_ms - sig_ms) / 3600000, 2),
             "provisional": not t["status"].startswith("CLOSED")
                            and t["status"] != "EXPIRED_NO_FILL",
+            "stale_open": is_stale_open(t["status"],
+                                        round((now_ms - sig_ms) / 3600000, 2)),
         })
     closed = [r for r in rows if r["cf_status"].startswith("CLOSED")]
     ep_closed = [r for r in closed if r["episode_first"]]
@@ -89,6 +98,7 @@ def main():
         "cf_sum_r_per_episode_first": round(
             sum(r["cf_r_multiple"] or 0 for r in ep_closed), 4),
         "cf_wins": sum(1 for r in closed if (r["cf_r_multiple"] or 0) > 0),
+        "cf_stale_open": sum(1 for r in rows if r["stale_open"]),
     }
     out = {"generated_utc": datetime.now(timezone.utc).isoformat(),
            "paper_unproven": True, "aggregate": agg, "waits": rows}
@@ -104,7 +114,8 @@ def main():
             f"- {r['ts_utc']} {r['symbol']} {r['direction']} | خلوص البيفوت "
             f"{r['pivot_clearance_atr']} ATR | حلقة {r['episode']}"
             f"{' (الأولى)' if r['episode_first'] else ''} | مضاد: {r['cf_status']} "
-            f"R={r['cf_r_multiple']}" + (" [مؤقت]" if r["provisional"] else ""))
+            f"R={r['cf_r_multiple']}" + (" [مؤقت]" if r["provisional"] else "")
+            + (" [مفتوحة قديمة >24h]" if r["stale_open"] else ""))
     lines.append("- قياس فقط بسعر البوابة، لا يغيّر عتبة ولا إشارة. أي تغيير عتبة = فرضية K جديدة. "
                  "Stage B لم تُجتز، ورقي فقط.")
     OUT_AR.write_text("\n".join(lines) + "\n")

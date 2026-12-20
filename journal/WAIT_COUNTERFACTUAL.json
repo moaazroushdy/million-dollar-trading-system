@@ -1,13 +1,14 @@
 {
- "generated_utc": "2026-12-19T06:58:59.439799+00:00",
+ "generated_utc": "2026-12-20T00:58:34.638416+00:00",
  "paper_unproven": true,
  "aggregate": {
-  "wait_signals": 5,
-  "episodes": 1,
-  "cf_closed": 0,
-  "cf_sum_r_per_signal": 0,
-  "cf_sum_r_per_episode_first": 0,
-  "cf_wins": 0
+  "wait_signals": 9,
+  "episodes": 2,
+  "cf_closed": 7,
+  "cf_sum_r_per_signal": 2.168,
+  "cf_sum_r_per_episode_first": 0.632,
+  "cf_wins": 7,
+  "cf_stale_open": 0
  },
  "waits": [
   {
@@ -18,12 +19,13 @@
    "pivot_era": "pre_fix_bug",
    "episode": 0,
    "episode_first": true,
-   "cf_status": "OPEN",
+   "cf_status": "CLOSED_BE_AFTER_TP1",
    "cf_entry": 1559.54,
-   "cf_r_multiple": null,
-   "cf_pnl_usd_on_100": 0.1344,
-   "age_h": 4.96,
-   "provisional": true
+   "cf_r_multiple": 0.338,
+   "cf_pnl_usd_on_100": 0.3376,
+   "age_h": 22.95,
+   "provisional": false,
+   "stale_open": false
   },
   {
    "ts_utc": "2026-12-19T02:32:06.435778Z",
@@ -36,9 +38,10 @@
    "cf_status": "OPEN",
    "cf_entry": 1562.845,
    "cf_r_multiple": null,
-   "cf_pnl_usd_on_100": 0.037,
-   "age_h": 4.45,
-   "provisional": true
+   "cf_pnl_usd_on_100": -0.0202,
+   "age_h": 22.44,
+   "provisional": true,
+   "stale_open": false
   },
   {
    "ts_utc": "2026-12-19T02:45:41.483010Z",
@@ -51,9 +54,10 @@
    "cf_status": "OPEN",
    "cf_entry": 1566.03,
    "cf_r_multiple": null,
-   "cf_pnl_usd_on_100": -0.0494,
-   "age_h": 4.22,
-   "provisional": true
+   "cf_pnl_usd_on_100": -0.113,
+   "age_h": 22.21,
+   "provisional": true,
+   "stale_open": false
   },
   {
    "ts_utc": "2026-12-19T03:31:40.451358Z",
@@ -63,12 +67,13 @@
    "pivot_era": "true_definition",
    "episode": 0,
    "episode_first": false,
-   "cf_status": "OPEN",
+   "cf_status": "CLOSED_BE_AFTER_TP1",
    "cf_entry": 1554.39,
-   "cf_r_multiple": null,
-   "cf_pnl_usd_on_100": 0.5559,
-   "age_h": 3.45,
-   "provisional": true
+   "cf_r_multiple": 0.323,
+   "cf_pnl_usd_on_100": 0.3227,
+   "age_h": 21.44,
+   "provisional": false,
+   "stale_open": false
   },
   {
    "ts_utc": "2026-12-19T03:45:39.098445Z",
@@ -78,12 +83,77 @@
    "pivot_era": "true_definition",
    "episode": 0,
    "episode_first": false,
-   "cf_status": "OPEN",
+   "cf_status": "CLOSED_BE_AFTER_TP1",
    "cf_entry": 1559.5,
-   "cf_r_multiple": null,
-   "cf_pnl_usd_on_100": 0.1433,
-   "age_h": 3.22,
-   "provisional": true
+   "cf_r_multiple": 0.334,
+   "cf_pnl_usd_on_100": 0.334,
+   "age_h": 21.21,
+   "provisional": false,
+   "stale_open": false
+  },
+  {
+   "ts_utc": "2026-12-19T15:16:54.300877Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "pivot_clearance_atr": -2.1002,
+   "pivot_era": "true_definition",
+   "episode": 1,
+   "episode_first": true,
+   "cf_status": "CLOSED_BE_AFTER_TP1",
+   "cf_entry": 1551.725,
+   "cf_r_multiple": 0.294,
+   "cf_pnl_usd_on_100": 0.2936,
+   "age_h": 9.69,
+   "provisional": false,
+   "stale_open": false
+  },
+  {
+   "ts_utc": "2026-12-19T16:17:00.895502Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "pivot_clearance_atr": -1.9027,
+   "pivot_era": "true_definition",
+   "episode": 1,
+   "episode_first": false,
+   "cf_status": "CLOSED_BE_AFTER_TP1",
+   "cf_entry": 1555.87,
+   "cf_r_multiple": 0.293,
+   "cf_pnl_usd_on_100": 0.2929,
+   "age_h": 8.69,
+   "provisional": false,
+   "stale_open": false
+  },
+  {
+   "ts_utc": "2026-12-19T16:46:52.316197Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "pivot_clearance_atr": -2.5726,
+   "pivot_era": "true_definition",
+   "episode": 1,
+   "episode_first": false,
+   "cf_status": "CLOSED_BE_AFTER_TP1",
+   "cf_entry": 1556.31,
+   "cf_r_multiple": 0.293,
+   "cf_pnl_usd_on_100": 0.2931,
+   "age_h": 8.19,
+   "provisional": false,
+   "stale_open": false
+  },
+  {
+   "ts_utc": "2026-12-19T17:01:53.976968Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "pivot_clearance_atr": -2.2085,
+   "pivot_era": "true_definition",
+   "episode": 1,
+   "episode_first": false,
+   "cf_status": "CLOSED_BE_AFTER_TP1",
+   "cf_entry": 1556.315,
+   "cf_r_multiple": 0.293,
+   "cf_pnl_usd_on_100": 0.2931,
+   "age_h": 7.94,
+   "provisional": false,
+   "stale_open": false
   }
  ]
 }

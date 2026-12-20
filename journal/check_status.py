@@ -62,6 +62,14 @@ def build(root: Path, now: datetime) -> dict:
         alerts.append(f"{go_missing}/{len(go_rows)} GO verdicts missing timing fields")
 
     eq = load_json(root / "equity_100.json") or {}
+    # Cycle 40: stale-open visibility (display only, no alert — a legit
+    # long open must not become a permanent false alarm, cf. cycle 39).
+    # simulate() has no time exit, so OPEN/PENDING >24h (entry-validity
+    # horizon) may never settle; count it so the decision is evidenced.
+    equity_stale_open = sum(
+        1 for t in eq.get("trades", [])
+        if t.get("status") in ("OPEN", "PENDING_ENTRY")
+        and (age_min(parse_ts(t.get("signal_ts_utc")), now) or 0) > 24 * 60)
     runners = {}
     for name, fn in [("v17_primary", "turtle_v17_state.json"),
                      ("v11_archived", "turtle_v11_state.json")]:
@@ -106,6 +114,7 @@ def build(root: Path, now: datetime) -> dict:
         "equity_cumulative_pnl_usd": eq.get("cumulative_pnl_usd"),
         "equity_closed": eq.get("closed_trades"),
         "equity_open_or_pending": eq.get("open_or_pending"),
+        "equity_stale_open_gt24h": equity_stale_open,
         "runners": {k: ({kk: vv for kk, vv in v.items()
                          if kk != "processed_signal_bars"} if v else None)
                     for k, v in runners.items()},
@@ -134,7 +143,7 @@ def main():
     md = f"""# حالة فحص PDCA — CHECK (ورقي / غير مثبت)
 - توليد: {status['generated_utc']}
 - أحكام الجورنال: {status['verdicts_total']} {status['verdicts']} — آخر حكم من {status['last_signal_age_min']} دقيقة
-- محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']})
+- محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']}، منها قديمة >24h: {status['equity_stale_open_gt24h']})
 - Stage B v17 (الأساسي بقرار المالك 2026-12-19): مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
 - v11 (أرشيف مقارنة): مغلق {(r.get('v11_archived') or {}).get('closed_trades')}، مفتوح {(r.get('v11_archived') or {}).get('open_positions')} — تطابق شموع v17 مع v11: {status['bar_parity_v17_v11archived']}
 - تنبيهات: {status['alerts'] if status['alerts'] else 'لا شيء'}

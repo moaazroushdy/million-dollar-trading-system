@@ -151,3 +151,15 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   real ones (first fired cycle 39 at 402.5m). v11 missing/unparsable
   state still alerts (archived data loss); age still reported.
   Synthetic 3/3 PASS, live alerts []. Non-K, K=39.
+
+## Stale-open visibility (cycle 40, 2026-12-20)
+- equity_tracker.simulate() has NO time exit: an OPEN trade stays OPEN
+  until stop/TP2, provisional never settles, and each rebuild fetches 1m
+  candles signal->now (unbounded window). wait_counterfactual rows now
+  carry stale_open (OPEN/PENDING_ENTRY age>24h, entry-validity horizon)
+  + aggregate cf_stale_open; check_status reports
+  equity_stale_open_gt24h. Display only, NO alert (permanent-false-alarm
+  lesson cycle 39), no rule change. A time-stop exit = new K hypothesis
+  (rebuild would rewrite history), decide on counted stale evidence.
+  First watch: 2 WAIT cf opens aged 22.4/22.2h at cycle 40, crossing
+  24h ~2026-12-20 02:30-03:00Z if still open.

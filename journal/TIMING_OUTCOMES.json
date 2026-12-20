@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-19T04:58:07.102612+00:00",
+ "generated_utc": "2026-12-20T00:55:52.177499+00:00",
  "paper_unproven": true,
  "horizon_h": 24,
  "aggregate": {
@@ -46,8 +46,8 @@
    "stop_first_then_target": false,
    "stop_first_then_tp2": false,
    "candles_held_1m": 94,
-   "candles_window_1m": 948,
-   "window_complete": false
+   "candles_window_1m": 1440,
+   "window_complete": true
   }
  ]
 }

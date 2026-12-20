@@ -654,3 +654,18 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - DO: synthetic 3/3 PASS, live alerts [], md5 journals/state invariant.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v3.8. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE39_REPORT.md.
+
+## Cycle 40 — 2026-12-20 02:54 EET (stale-open visibility, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 new 4H bar 20:00Z, 0/0/0, Stage B 0/200; LTC close 43.86
+  < 44.39 NO entry, still NEAR 0.521 ATR (forming 0.895, drifting);
+  407 verdicts, equity $97.78, alerts []; WAIT cf 7/7 +2.168/+0.632R,
+  2 opens aged 22.4/22.2h (2 eps, not evidence); integrity red expected.
+  Something better? YES — simulate() has no time exit, opens immortal.
+- PLAN frozen first (PDCA_CYCLE40_PREFLIGHT.md): stale-open count >24h.
+- DO: wait_counterfactual stale_open/cf_stale_open + check_status
+  equity_stale_open_gt24h, display only no alert. Synthetic 5/5 +
+  temp-root PASS; live cf_stale_open=0, alerts [], md5 invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v3.9. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE40_REPORT.md. Next: first stale reading
+  after ~02:30Z crossing; integrity clear ~13:00Z.
