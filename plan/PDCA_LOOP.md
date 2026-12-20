@@ -212,3 +212,17 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   First reading: elapsed 0.692d, lambda 0.081, P(0)=92.25% — silence
   is normal; 200 ETA 2031-08-30 at Stage A rate (projection, not
   promise). Observed rate null until >=30d and >0 closed.
+
+## K40 frozen forward ledger (cycle 45, MaFin original FIRST)
+- Spec: plan/MAFIN_K40_FROZEN_SPEC.md (frozen 2026-12-20 12:57 EET,
+  epoch candle_close >= 2026-12-20T11:00Z, K=45). Candidate =
+  post-timing-gate GO/TACTICAL GO; BULL_TREND = in-cell, other regimes
+  counterfactual; episode-first unit (4h chain); gate >=200 closed
+  in-cell episodes + E>=+0.15R + PF>=1.3 + DSR>=0.65 true K after
+  1.5x costs+funding+gap; early-kill at 50 closed with E<-0.15R repriced.
+- Run `journal/k40_bull_cell.py` at every PDCA cycle CHECK (after
+  stage_b_pacing) and in every 15m DO run after equity tracker
+  (failure-isolated). Read-only vs signals/equity/v17; monitoring only,
+  no alert/gate/equity change, no adoption before gate + owner decision.
+- First reading: forward candidates 0, bull closed 0/200, pre-spec
+  candidates 2 (both non-bull SHORT stops, excluded), blocked 10.
