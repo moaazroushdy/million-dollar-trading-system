@@ -785,3 +785,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   CHECK order, failure-isolated, no behaviour change.
 - ACT: adopted monitoring-only, GEMINI v4.4. K=45, paper only, edge NOT
   proven. Report PDCA_CYCLE45_REPORT.md.
+
+## Cycle 46 — 2026-12-20 14:57 EET (K46 pivot-gate shadow frozen, K=46)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 503 verdicts, equity $97.78, alerts [];
+  K40 forward 0, bull 0/200. Supply: 12 directional/503, pivot gate
+  blocked 10/10 schema-era (clearance max 0.0 vs +0.25 needed), blocked
+  cf pre-spec +0.925R/3 eps mined only. rr_tp2 near-constant 1.65-1.88
+  => queued short payoff gate degenerate, deferred on measurement.
+  Turtle v17 background: 0/200, one line. Something better? YES —
+  supply binds K40; gate help-vs-strangle untested forward.
+- PLAN frozen first (PDCA_CYCLE46_PREFLIGHT.md + MAFIN_K46_FROZEN_SPEC.md):
+  epoch >=2026-12-20T13:00Z, blocked arm counterfactual vs passed arm,
+  episode-first, >=200/E/PF/DSR gate repriced, early-kill at 50.
+  Gate change would reset K40 epoch — cost stated in spec.
+- DO: journal/k46_pivot_shadow.py selftest 8/8; live forward blocked
+  0/200, passed 0, pre-spec blocked 10 excluded; md5 invariant;
+  CHECK-order wired, no behaviour change.
+- ACT: adopted monitoring-only, GEMINI v4.5. K=46, paper only, edge NOT
+  proven. Report PDCA_CYCLE46_REPORT.md.
