@@ -251,3 +251,13 @@ try:
         print("EQUITY_TRACKER_FAILURE", (e.stderr or "")[-500:])
 except Exception as e:
     print("EQUITY_TRACKER_FAILURE", type(e).__name__, e)
+# K40 bull-cell ledger (cycle 45, MaFin original): read-only cell scoring
+# per plan/MAFIN_K40_FROZEN_SPEC.md; failure never blocks the engine.
+try:
+    k = subprocess.run([sys.executable, str(J / "k40_bull_cell.py")],
+                       capture_output=True, text=True, timeout=300)
+    print(k.stdout.strip())
+    if k.returncode != 0:
+        print("K40_LEDGER_FAILURE", (k.stderr or "")[-500:])
+except Exception as e:
+    print("K40_LEDGER_FAILURE", type(e).__name__, e)
