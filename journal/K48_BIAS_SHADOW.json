@@ -1,14 +1,16 @@
 {
- "generated_utc": "2026-12-20T18:58:56.827904+00:00",
+ "generated_utc": "2026-12-20T20:57:17.222585+00:00",
  "paper_unproven": true,
  "system": "MaFin-original",
  "k": 48,
  "epoch_candle_close_gte": "2026-12-20T19:00:00Z",
  "spec": "plan/MAFIN_K48_FROZEN_SPEC.md",
  "pre_epoch_excluded": 551,
- "forward_verdicts": 0,
+ "forward_verdicts": 16,
  "missing_inputs": 0,
- "kinds": {},
+ "kinds": {
+  "neither": 16
+ },
  "events": [],
  "episodes": {},
  "unlocked_episodes": 0,
