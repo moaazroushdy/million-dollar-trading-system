@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20T10:58:12.074687+00:00",
+ "generated_utc": "2026-12-20T20:57:06.302675+00:00",
  "paper_unproven": true,
  "system": "MaFin-original",
  "k": 40,
@@ -8,7 +8,7 @@
  "counts": {
   "pre_spec_candidates": 2,
   "pre_spec_blocked": 10,
-  "forward_blocked": 0
+  "forward_blocked": 2
  },
  "cells": {
   "BULL_TREND": {
