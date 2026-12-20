@@ -100,6 +100,53 @@ def build(root: Path, now: datetime) -> dict:
         # cadence differs (15m vs archived); mismatch alone is not a
         # defect — staleness alert above covers a stuck primary.
 
+    # Cycle 43: surface post-fix journal-integrity regression on the
+    # alerts surface. Cycle 41 declared post-fix lag p95 >10m a real
+    # regression, but check_status never read JOURNAL_INTEGRITY.json, so
+    # nothing alerted. CHECK order now runs journal_integrity BEFORE
+    # check_status. Only the post_fix slice alerts (coverage <100% in
+    # the 24h post-fix window, lag p95 >10m, file stale >180m, file
+    # missing/incomplete); every rule self-clears as the window slides.
+    # Legacy integrity alerts/current_alerts are NOT forwarded (cycle
+    # 39/41: legacy pollution must not re-enter the alert surface).
+    integ = load_json(root / "JOURNAL_INTEGRITY.json")
+    post_fix = (integ or {}).get("post_fix")
+    integrity_post_fix = None
+    if not isinstance(post_fix, dict):
+        alerts.append("journal integrity missing/incomplete: "
+                      "JOURNAL_INTEGRITY.json post_fix absent "
+                      "(run journal_integrity.py before check_status.py)")
+    else:
+        gen_age = age_min(parse_ts((integ or {}).get("generated_utc")), now)
+        coverages = [v.get("coverage_pct") for v in
+                     (post_fix.get("per_symbol") or {}).values()
+                     if isinstance(v, dict)
+                     and isinstance(v.get("coverage_pct"), (int, float))]
+        min_cov = min(coverages) if coverages else None
+        lag = post_fix.get("lag") or {}
+        integrity_post_fix = {
+            "generated_age_min": gen_age,
+            "min_coverage_pct": min_cov,
+            "lag_median_min": lag.get("median_min"),
+            "lag_p95_min": lag.get("p95_min"),
+            "lag_max_min": lag.get("max_min"),
+            "legacy_high_lag_rows_in_24h":
+                post_fix.get("legacy_high_lag_rows_in_24h"),
+            "lag_alert_clears_after_utc":
+                post_fix.get("lag_alert_clears_after_utc"),
+        }
+        if gen_age is None or gen_age > 180:
+            alerts.append(f"journal integrity stale: generated {gen_age} "
+                          f"min ago (>180)")
+        if min_cov is None or min_cov < 100:
+            alerts.append(f"journal integrity post-fix coverage "
+                          f"{min_cov}% (<100, missing 15m slot in last "
+                          f"24h post-fix window)")
+        if not isinstance(lag.get("p95_min"), (int, float)) \
+                or lag["p95_min"] > 10:
+            alerts.append(f"journal integrity post-fix lag p95 "
+                          f"{lag.get('p95_min')}m (>10, runner regression)")
+
     closed = (runners.get("v17_primary") or {}).get("closed_trades", 0)
     return {
         "generated_utc": now.isoformat(),
@@ -124,6 +171,7 @@ def build(root: Path, now: datetime) -> dict:
         "stage_b_gate_target": 200,
         "stage_b_gate_distance": 200 - closed,
         "stage_b_gate_passed": False,  # needs E/DSR/PF/payoff too, n/a at n<200
+        "integrity_post_fix": integrity_post_fix,
         "alerts": alerts,
     }
 
@@ -146,6 +194,7 @@ def main():
 - محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']}، منها قديمة >24h: {status['equity_stale_open_gt24h']})
 - Stage B v17 (الأساسي بقرار المالك 2026-12-19): مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
 - v11 (أرشيف مقارنة): مغلق {(r.get('v11_archived') or {}).get('closed_trades')}، مفتوح {(r.get('v11_archived') or {}).get('open_positions')} — تطابق شموع v17 مع v11: {status['bar_parity_v17_v11archived']}
+- سلامة الجورنال بعد الإصلاح: تغطية {(status.get('integrity_post_fix') or {}).get('min_coverage_pct')}%، تأخير p95 ‏{(status.get('integrity_post_fix') or {}).get('lag_p95_min')} دقيقة (تنبيه لو التغطية <100% أو p95 >10)
 - تنبيهات: {status['alerts'] if status['alerts'] else 'لا شيء'}
 """
     (out / "CHECK_STATUS_AR.md").write_text(md)
