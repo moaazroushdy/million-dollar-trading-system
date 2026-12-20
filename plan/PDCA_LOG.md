@@ -770,3 +770,18 @@ Skills: quant-strategy-audit + btc-trading-masters + entry-timing-masters + boun
   -5.04R REJECTED; K45 bull+long +4.15R dominated by K40. K=45.
 - No adoption today. Next: K40 frozen spec before scoring new data.
   Report: plan/MAFIN_REFOCUS_2026-12-20.md. Paper only, edge NOT proven.
+
+## Cycle 45 — 2026-12-20 12:57 EET (K40 frozen spec + ledger, K=45)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 487 verdicts, equity $97.78, alerts [];
+  BULL_TREND 115 verdicts/0 GO/5 blocked WAIT; both GO ever taken were
+  non-bull shorts, both stopped. Turtle v17 background: 0/200, one line.
+  Something better? YES — K40 survivor had no frozen forward spec.
+- PLAN frozen first (PDCA_CYCLE45_PREFLIGHT.md + MAFIN_K40_FROZEN_SPEC.md):
+  epoch >=2026-12-20T11:00Z close, post-gate GO candidate, BULL in-cell,
+  episode-first unit, >=200/E/PF/DSR gate repriced, early-kill at 50.
+- DO: journal/k40_bull_cell.py selftest 7/7; live forward 0, bull 0/200,
+  pre-spec 2 excluded, blocked 10; md5 invariant; wired 15m runner +
+  CHECK order, failure-isolated, no behaviour change.
+- ACT: adopted monitoring-only, GEMINI v4.4. K=45, paper only, edge NOT
+  proven. Report PDCA_CYCLE45_REPORT.md.
