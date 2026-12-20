@@ -1,0 +1,67 @@
+{
+ "generated_utc": "2026-12-20T12:59:21.763203+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "k": 46,
+ "spec": "plan/MAFIN_K46_FROZEN_SPEC.md",
+ "epoch_close_gte": "2026-12-20T13:00:00Z",
+ "counts": {
+  "pre_spec_blocked": 10,
+  "pre_spec_passed": 2
+ },
+ "arms": {
+  "BLOCKED": {
+   "per_signal": {
+    "n": 0,
+    "closed": 0,
+    "wins": 0,
+    "sum_r": 0,
+    "e_r": null,
+    "pf": null,
+    "expired_no_fill": 0,
+    "provisional": 0
+   },
+   "episode_first": {
+    "n": 0,
+    "closed": 0,
+    "wins": 0,
+    "sum_r": 0,
+    "e_r": null,
+    "pf": null,
+    "expired_no_fill": 0,
+    "provisional": 0
+   },
+   "episodes": 0
+  },
+  "PASSED": {
+   "per_signal": {
+    "n": 0,
+    "closed": 0,
+    "wins": 0,
+    "sum_r": 0,
+    "e_r": null,
+    "pf": null,
+    "expired_no_fill": 0,
+    "provisional": 0
+   },
+   "episode_first": {
+    "n": 0,
+    "closed": 0,
+    "wins": 0,
+    "sum_r": 0,
+    "e_r": null,
+    "pf": null,
+    "expired_no_fill": 0,
+    "provisional": 0
+   },
+   "episodes": 0
+  }
+ },
+ "gate": {
+  "target_closed_episodes": 200,
+  "blocked_closed_episodes": 0,
+  "distance": 200,
+  "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"
+ },
+ "rows": []
+}
