@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-20T00:58:34.703914+00:00",
+ "generated_utc": "2026-12-20T06:59:09.832316+00:00",
  "paper_unproven": true,
- "verdicts_total": 407,
+ "verdicts_total": 455,
  "verdicts": {
-  "STAND ASIDE": 396,
+  "STAND ASIDE": 443,
   "TACTICAL GO": 2,
-  "WAIT": 9
+  "WAIT": 10
  },
- "last_signal_age_min": 11.4,
+ "last_signal_age_min": 11.8,
  "go_verdicts": 2,
  "go_missing_timing": 0,
  "go_pre_timing_schema": 2,
@@ -21,13 +21,13 @@
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 3.1
+   "last_run_age_min": 3.6
   },
   "v11_archived": {
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 524.4
+   "last_run_age_min": 885.0
   }
  },
  "bar_parity_v17_v11archived": false,
@@ -36,5 +36,14 @@
  "stage_b_gate_target": 200,
  "stage_b_gate_distance": 200,
  "stage_b_gate_passed": false,
+ "integrity_post_fix": {
+  "generated_age_min": 0.0,
+  "min_coverage_pct": 100.0,
+  "lag_median_min": 1.96,
+  "lag_p95_min": 3.74,
+  "lag_max_min": 7.71,
+  "legacy_high_lag_rows_in_24h": 39,
+  "lag_alert_clears_after_utc": "2026-12-20T12:45Z"
+ },
  "alerts": []
 }
