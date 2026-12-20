@@ -163,3 +163,13 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   (rebuild would rewrite history), decide on counted stale evidence.
   First watch: 2 WAIT cf opens aged 22.4/22.2h at cycle 40, crossing
   24h ~2026-12-20 02:30-03:00Z if still open.
+
+## Post-fix integrity slice (cycle 41, 2026-12-20)
+- journal_integrity.py reports `post_fix`: last-24h window intersected
+  with close > 2026-12-19T13:00Z (alignment fix, cycle 34) — coverage +
+  lag median/p95/max, legacy_high_lag_rows_in_24h, and
+  lag_alert_clears_after_utc (last legacy close + 24h). Display only;
+  alerts/current_alerts unchanged. First reading: post-fix coverage
+  100%/100% (55/55 both), lag median 1.92m p95 3.44m, 51 legacy rows,
+  LAG_P95_24H exits window after 2026-12-20T12:45Z. Judge runner health
+  by post_fix until then; a post-fix p95 >10m would be a real regression.
