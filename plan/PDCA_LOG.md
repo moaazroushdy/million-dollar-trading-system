@@ -685,3 +685,20 @@ Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + boun
 - CONCEPT #1: expectancy vs win rate (ledger created).
 - VIDEO: daily-2026-12-20/MaFin_Daily_2026-12-20.mp4 (2:07) + SRT +
   REPORT_AR.md in goal files. Paper only, gate NOT passed.
+
+## Cycle 41 — 2026-12-20 04:54 EET (post-fix integrity slice, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 0/0/0 last bar 20:00Z, Stage B 0/200; LTC NEAR 0.521 closed
+  / forming 1.377 drifting away; 423 verdicts, equity $97.78, alerts [];
+  WAIT ep2 new (ETH SHORT 01:17Z, pivot -5.248, cf OPEN +$0.41 prov),
+  cf 7/7 +2.168/+0.632R 3 eps not evidence, cf_stale_open=2 first reading;
+  integrity current [LAG_P95_24H 15.91m] only. Something better? YES —
+  prove red alert is legacy pollution, not re-derive by hand.
+- PLAN frozen first (PDCA_CYCLE41_PREFLIGHT.md): post_fix slice display.
+- DO: journal_integrity post_fix (24h ∩ close>2026-12-19T13:00Z);
+  synthetic legacy/clean exact, SELFTEST OK; live coverage 100/100%
+  (55/55), lag med 1.92 p95 3.44, legacy 51, clears after 12:45Z,
+  current_alerts unchanged, md5 invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v4.0. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE41_REPORT.md. Next: alerts clean after
+  12:45Z expected; LTC watch; stale-open evidence counting.
