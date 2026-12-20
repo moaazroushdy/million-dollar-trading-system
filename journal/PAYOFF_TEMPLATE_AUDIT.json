@@ -1,0 +1,97 @@
+{
+ "generated_utc": "2026-12-20T20:58:03.809146+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "k": 48,
+ "spec": "plan/PDCA_CYCLE50_PREFLIGHT.md",
+ "directional_n": 14,
+ "unique_rr_values": {
+  "1.65": 4,
+  "1.77": 8,
+  "1.87": 1,
+  "1.88": 1
+ },
+ "cells": {
+  "BEAR_TREND|SHORT": {
+   "n": 1,
+   "unique_rr": [
+    1.87
+   ],
+   "rr_stdev": 0.0,
+   "breakeven_win_pct": 34.8,
+   "stop_atr_min": null,
+   "stop_atr_max": null,
+   "verdicts": {
+    "TACTICAL GO": 1
+   }
+  },
+  "BULL_TREND|LONG": {
+   "n": 5,
+   "unique_rr": [
+    1.65,
+    1.88
+   ],
+   "rr_stdev": 0.092,
+   "breakeven_win_pct": 37.7,
+   "stop_atr_min": 1.9997,
+   "stop_atr_max": 2.8658,
+   "verdicts": {
+    "WAIT": 5
+   }
+  },
+  "CHOP_HAZARD|SHORT": {
+   "n": 1,
+   "unique_rr": [
+    1.77
+   ],
+   "rr_stdev": 0.0,
+   "breakeven_win_pct": 36.1,
+   "stop_atr_min": 4.1868,
+   "stop_atr_max": 4.1868,
+   "verdicts": {
+    "WAIT": 1
+   }
+  },
+  "SIDEWAYS_RANGE|SHORT": {
+   "n": 7,
+   "unique_rr": [
+    1.77
+   ],
+   "rr_stdev": 0.0,
+   "breakeven_win_pct": 36.1,
+   "stop_atr_min": 2.9247,
+   "stop_atr_max": 3.6601,
+   "verdicts": {
+    "TACTICAL GO": 1,
+    "WAIT": 6
+   }
+  }
+ },
+ "thresholds": {
+  "1.7": {
+   "kept": 10,
+   "killed": 4,
+   "kept_cells": [
+    "BEAR_TREND|SHORT",
+    "BULL_TREND|LONG",
+    "CHOP_HAZARD|SHORT",
+    "SIDEWAYS_RANGE|SHORT"
+   ]
+  },
+  "1.8": {
+   "kept": 2,
+   "killed": 12,
+   "kept_cells": [
+    "BEAR_TREND|SHORT",
+    "BULL_TREND|LONG"
+   ]
+  },
+  "2.0": {
+   "kept": 0,
+   "killed": 14,
+   "kept_cells": []
+  }
+ },
+ "template_constant": false,
+ "verdict": "RR_DISCRIMINATES_QUEUE_K_SPEC"
+}
