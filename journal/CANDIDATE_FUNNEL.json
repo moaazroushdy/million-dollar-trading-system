@@ -1,0 +1,146 @@
+{
+ "generated_utc": "2026-12-20T14:59:51.887627+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "verdicts_total": 519,
+ "regimes": {
+  "BEAR_TREND": {
+   "verdicts": 67,
+   "cand_zero": 65,
+   "cand_pos": 2,
+   "cand_pos_pct": 3.0,
+   "cand_missing_telemetry": 0,
+   "vetoes": {},
+   "binding": {
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 65,
+    "UNCONSTRAINED_INTERIOR": 1,
+    "CRITIC_VETO": 1,
+    "BELOW_MIN_NET_LCB": 1
+   },
+   "sources": {
+    "trend_pullback": 1,
+    "squeeze_brk": 1
+   },
+   "sides": {
+    "SHORT": 2
+   },
+   "jayce_bias": {
+    "bearish": 67
+   },
+   "gemini_mode": {
+    "TREND": 65,
+    "NO_EDGE": 2
+   },
+   "ker_median": 0.382,
+   "ker_ge_032": 43,
+   "ker_ge_045": 25,
+   "ker_n": 67
+  },
+  "BULL_TREND": {
+   "verdicts": 124,
+   "cand_zero": 114,
+   "cand_pos": 10,
+   "cand_pos_pct": 8.1,
+   "cand_missing_telemetry": 0,
+   "vetoes": {},
+   "binding": {
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 114,
+    "CRITIC_VETO": 5,
+    "BELOW_MIN_NET_LCB": 5,
+    "UNCONSTRAINED_INTERIOR": 5
+   },
+   "sources": {
+    "squeeze_brk": 3,
+    "trend_pullback": 7,
+    "pro_jayce_gemini": 5
+   },
+   "sides": {
+    "SHORT": 3,
+    "LONG": 12
+   },
+   "jayce_bias": {
+    "bearish": 124
+   },
+   "gemini_mode": {
+    "TREND": 104,
+    "NO_EDGE": 19,
+    "WATCH": 1
+   },
+   "ker_median": 0.307,
+   "ker_ge_032": 59,
+   "ker_ge_045": 33,
+   "ker_n": 124
+  },
+  "CHOP_HAZARD": {
+   "verdicts": 157,
+   "cand_zero": 147,
+   "cand_pos": 10,
+   "cand_pos_pct": 6.4,
+   "cand_missing_telemetry": 0,
+   "vetoes": {
+    "GEMINI_HAZARD_VETO: FORBIDDEN/Extreme Dangerous": 1,
+    "GEMINI_HAZARD_VETO: FORBIDDEN/Normal": 3
+   },
+   "binding": {
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 147,
+    "BELOW_MIN_NET_LCB": 9,
+    "CRITIC_VETO": 2,
+    "UNCONSTRAINED_INTERIOR": 1
+   },
+   "sources": {
+    "squeeze_brk": 9,
+    "claud_7gate": 2
+   },
+   "sides": {
+    "SHORT": 8,
+    "LONG": 3
+   },
+   "jayce_bias": {
+    "bearish": 157
+   },
+   "gemini_mode": {
+    "NO_EDGE": 146,
+    "WATCH": 7,
+    "FORBIDDEN": 4
+   },
+   "ker_median": 0.239,
+   "ker_ge_032": 61,
+   "ker_ge_045": 18,
+   "ker_n": 157
+  },
+  "SIDEWAYS_RANGE": {
+   "verdicts": 171,
+   "cand_zero": 43,
+   "cand_pos": 128,
+   "cand_pos_pct": 74.9,
+   "cand_missing_telemetry": 0,
+   "vetoes": {},
+   "binding": {
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 43,
+    "CRITIC_VETO": 84,
+    "BELOW_MIN_NET_LCB": 121,
+    "UNCONSTRAINED_INTERIOR": 7
+   },
+   "sources": {
+    "squeeze_brk": 148
+   },
+   "sides": {
+    "SHORT": 128,
+    "LONG": 20
+   },
+   "jayce_bias": {
+    "bearish": 171
+   },
+   "gemini_mode": {
+    "RANGE": 87,
+    "NO_EDGE": 31,
+    "WATCH": 53
+   },
+   "ker_median": 0.165,
+   "ker_ge_032": 26,
+   "ker_ge_045": 17,
+   "ker_n": 171
+  }
+ },
+ "verdict": "DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN"
+}
