@@ -1,8 +1,8 @@
 {
- "generated_utc": "2026-12-20T14:59:51.887627+00:00",
+ "generated_utc": "2026-12-20T20:57:16.514150+00:00",
  "paper_unproven": true,
  "system": "MaFin-original",
- "verdicts_total": 519,
+ "verdicts_total": 567,
  "regimes": {
   "BEAR_TREND": {
    "verdicts": 67,
@@ -37,14 +37,14 @@
    "ker_n": 67
   },
   "BULL_TREND": {
-   "verdicts": 124,
-   "cand_zero": 114,
+   "verdicts": 125,
+   "cand_zero": 115,
    "cand_pos": 10,
-   "cand_pos_pct": 8.1,
+   "cand_pos_pct": 8.0,
    "cand_missing_telemetry": 0,
    "vetoes": {},
    "binding": {
-    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 114,
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 115,
     "CRITIC_VETO": 5,
     "BELOW_MIN_NET_LCB": 5,
     "UNCONSTRAINED_INTERIOR": 5
@@ -59,30 +59,30 @@
     "LONG": 12
    },
    "jayce_bias": {
-    "bearish": 124
+    "bearish": 125
    },
    "gemini_mode": {
     "TREND": 104,
-    "NO_EDGE": 19,
+    "NO_EDGE": 20,
     "WATCH": 1
    },
-   "ker_median": 0.307,
-   "ker_ge_032": 59,
+   "ker_median": 0.309,
+   "ker_ge_032": 60,
    "ker_ge_045": 33,
-   "ker_n": 124
+   "ker_n": 125
   },
   "CHOP_HAZARD": {
-   "verdicts": 157,
-   "cand_zero": 147,
+   "verdicts": 182,
+   "cand_zero": 172,
    "cand_pos": 10,
-   "cand_pos_pct": 6.4,
+   "cand_pos_pct": 5.5,
    "cand_missing_telemetry": 0,
    "vetoes": {
     "GEMINI_HAZARD_VETO: FORBIDDEN/Extreme Dangerous": 1,
     "GEMINI_HAZARD_VETO: FORBIDDEN/Normal": 3
    },
    "binding": {
-    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 147,
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 172,
     "BELOW_MIN_NET_LCB": 9,
     "CRITIC_VETO": 2,
     "UNCONSTRAINED_INTERIOR": 1
@@ -96,27 +96,27 @@
     "LONG": 3
    },
    "jayce_bias": {
-    "bearish": 157
+    "bearish": 182
    },
    "gemini_mode": {
-    "NO_EDGE": 146,
+    "NO_EDGE": 171,
     "WATCH": 7,
     "FORBIDDEN": 4
    },
-   "ker_median": 0.239,
-   "ker_ge_032": 61,
+   "ker_median": 0.238,
+   "ker_ge_032": 65,
    "ker_ge_045": 18,
-   "ker_n": 157
+   "ker_n": 182
   },
   "SIDEWAYS_RANGE": {
-   "verdicts": 171,
-   "cand_zero": 43,
+   "verdicts": 193,
+   "cand_zero": 65,
    "cand_pos": 128,
-   "cand_pos_pct": 74.9,
+   "cand_pos_pct": 66.3,
    "cand_missing_telemetry": 0,
    "vetoes": {},
    "binding": {
-    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 43,
+    "NO_ELIGIBLE_CANDIDATES_OR_BUDGET": 65,
     "CRITIC_VETO": 84,
     "BELOW_MIN_NET_LCB": 121,
     "UNCONSTRAINED_INTERIOR": 7
@@ -129,17 +129,17 @@
     "LONG": 20
    },
    "jayce_bias": {
-    "bearish": 171
+    "bearish": 193
    },
    "gemini_mode": {
     "RANGE": 87,
-    "NO_EDGE": 31,
+    "NO_EDGE": 53,
     "WATCH": 53
    },
-   "ker_median": 0.165,
-   "ker_ge_032": 26,
-   "ker_ge_045": 17,
-   "ker_n": 171
+   "ker_median": 0.19,
+   "ker_ge_032": 44,
+   "ker_ge_045": 34,
+   "ker_n": 193
   }
  },
  "verdict": "DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN"
