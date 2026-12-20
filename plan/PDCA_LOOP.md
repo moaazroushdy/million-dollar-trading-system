@@ -242,3 +242,16 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
 - First reading: forward blocked 0/200, passed 0, pre-spec blocked 10
   excluded, pre-spec passed 2. Supply truth: 12 directional candidates
   /503 verdicts, pivot blocked 10/10 schema-era.
+
+## Candidate funnel ledger (cycle 47, MaFin original, non-K)
+- Run `journal/candidate_funnel.py` at every PDCA cycle CHECK (after
+  k46_pivot_shadow): per-regime candidates_evaluated zero/pos, vetoes,
+  binding constraints, candidate sources/sides, jayce_bias, gemini_mode,
+  KER shares -> CANDIDATE_FUNNEL.json/AR.md. Read-only diagnostic.
+- First reading: candidate generation inverted vs profitable cell —
+  BULL_TREND candidates>0 only 10/124 (8.1%), BEAR 2/67, SIDEWAYS
+  128/171 (74.9%, squeeze_brk). Jayce bias bearish 519/519, raw 1H+4H
+  bearish 521/521 files; pro_jayce_long needs bullish/neutral or
+  KER>=0.45 (bull median KER 0.307). HTF-bearish may be genuine (BTC
+  flat over journal) — K47 candidate: HTF bias recompute audit, frozen
+  spec before scoring. No gate change; K=46.
