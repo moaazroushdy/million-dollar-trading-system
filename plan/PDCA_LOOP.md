@@ -1,5 +1,13 @@
 # PDCA Continuous Loop — MaFin / Million-Dollar System (owner order 2026-12-17)
 
+## PRIORITY — owner decision 2026-12-20 12:15 EET (MaFin original FIRST)
+Original MaFin (moaazeng/ai_forecast) is the primary system to improve.
+Turtle v17 is a BACKGROUND paper tracker only: one-line reporting, never
+the headline. Every number in every report is labelled by system
+(MaFin original vs Turtle v17). Improvement programme + K40-K45 screen:
+plan/MAFIN_REFOCUS_2026-12-20.md. K=45. Gates unchanged, paper only.
+
+
 Owner: "تفضل شغال على طول، تحدث النظام وتشغل البرنامج كل نهاية شمعة ربع ساعة،
 ولو فيه دخلة تبعتلي، وتطور النظام باستمرار لحد ما يبقى نظام ناجح جدًا على
 GitHub، مش عايز توقف خالص" + "استخدم PDCA".
