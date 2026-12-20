@@ -749,3 +749,24 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   rate (projection not promise), md5 invariant.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v4.3. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE44_REPORT.md.
+
+## Refocus — 2026-12-20 12:15 EET (owner decision: ORIGINAL MaFin first)
+Skills: quant-strategy-audit + btc-trading-masters + entry-timing-masters + bounded-hill-climbing.
+- Owner objected: his ~80% MaFin backtest was answered with Turtle v17's 25%.
+  Decision: original MaFin (moaazeng/ai_forecast) is primary to improve;
+  Turtle v17 = background paper tracker, one-line reporting, every number
+  labelled by system.
+- 79.2% run decomposed from logged artifact
+  (optimizer_summary_20261202_212811.json): 90d BTCUSDT step45, 24 trades,
+  +7.36R PF2.62 DSR0.601; BEAR 7/7 +5.90R, BULL +1.67R/4, SIDEWAYS
+  -0.21R/13; QP adapted in-window; exact rerun impossible (data/ledgers not
+  in repo) — blocker stated, decomposition verified from artifact.
+- Phase 2 why-not-generalize: bear shorts inverted (-12.43R/57 pre-filter),
+  range negative, only optimizer×BULL positive (+6.08R/37 PF1.50).
+- Bounded screen on mined Phase 2 records (diagnostic, not proof):
+  K40 BULL-only +4.73R/65 E+0.073 PF1.33 (OOS +2.36R/11) SURVIVOR ->
+  frozen forward test; K41 trend-aligned -8.28R REJECTED; K42 trend-only
+  -7.70R REJECTED; K43 no-trend_pullback -4.08R REJECTED; K44 RR>=2
+  -5.04R REJECTED; K45 bull+long +4.15R dominated by K40. K=45.
+- No adoption today. Next: K40 frozen spec before scoring new data.
+  Report: plan/MAFIN_REFOCUS_2026-12-20.md. Paper only, edge NOT proven.
