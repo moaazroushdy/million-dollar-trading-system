@@ -716,3 +716,20 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   rows, re-run +0, md5 invariant.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v4.1. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE42_REPORT.md.
+
+## Cycle 43 — 2026-12-20 08:54 EET (integrity regression on alert surface, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 0/0/0 last bar 00:00Z, Stage B 0/200; 455 verdicts,
+  equity $97.78, alerts []; WAIT cf +2.168/+0.632R 3 eps not evidence,
+  stale_open=2 prov -$0.45/-$0.56; integrity post-fix 100/100% p95
+  3.74m max 7.71m, legacy alert clears 12:45Z; proximity none NEAR
+  (LTC 1.774 ATR). Something better? YES — cycle-41 regression line
+  (post-fix p95>10) had no alert consumer; check_status never read
+  JOURNAL_INTEGRITY.json and ran before it.
+- PLAN frozen first (PDCA_CYCLE43_PREFLIGHT.md): reorder CHECK
+  (integrity before check_status), post-fix-only self-clearing alerts.
+- DO: check_status integrity_post_fix + alerts (missing/stale>180m/
+  coverage<100/p95>10, legacy not forwarded); synthetic 6/6 exact;
+  live alerts [], md5 invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v4.2. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE43_REPORT.md.
