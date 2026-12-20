@@ -702,3 +702,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v4.0. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE41_REPORT.md. Next: alerts clean after
   12:45Z expected; LTC watch; stale-open evidence counting.
+
+## Cycle 42 — 2026-12-20 06:54 EET (proximity history ledger, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 new bar 00:00Z, 0/0/0, Stage B 0/200; LTC NEAR episode
+  expired no entry (42.55<44.39), now 1.774 ATR, none NEAR; 439 verdicts,
+  equity $97.78, alerts []; WAIT cf +2.168/+0.632R 3 eps, stale_open=2
+  prov -$0.56/-$0.66; integrity post-fix 100/100% p95 3.27m, legacy
+  alert clears 12:45Z. Something better? YES — near-miss unrecorded.
+- PLAN frozen first (PDCA_CYCLE42_PREFLIGHT.md): append-only proximity
+  history, dedup per closed bar, NEAR episode summary, no backfill.
+- DO: v17_proximity history ledger + summary; selftest 6/6; live +12
+  rows, re-run +0, md5 invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v4.1. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE42_REPORT.md.
