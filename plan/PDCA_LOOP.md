@@ -255,3 +255,14 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   KER>=0.45 (bull median KER 0.307). HTF-bearish may be genuine (BTC
   flat over journal) — K47 candidate: HTF bias recompute audit, frozen
   spec before scoring. No gate change; K=46.
+
+## K47 Jayce bias audit (cycle 48, MaFin original, K=47)
+- Spec plan/MAFIN_K47_FROZEN_SPEC.md. journal/k47_jayce_bias_audit.py
+  recomputes BASE/1H/4H biases from journalled candles (sample every
+  24th file + latest): 25 sampled, 0 mismatches = genuine slow
+  BOS/CHOCH structure, not stale computation. Flip distance BTC BASE
+  +13.3% / 1H +18.7% / 4H +34.2%; ETH HTF +20.3%/+12.6%; window-start
+  drop 1/3/7d flips nothing. Bias gate is a weeks-slow veto behind
+  K40 supply starvation; redesign only via K48 frozen shadow spec
+  (candidate-population change resets K40/K46 epochs — state cost).
+  Re-run audit when a bias flips or weekly, not every cycle.
