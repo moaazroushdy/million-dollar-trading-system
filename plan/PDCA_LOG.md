@@ -875,3 +875,25 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   only via varying geometry (stop_atr/magnet) under new frozen K.
   CHECK-order wired, GEMINI v4.9. K=48, paper only, edge NOT proven.
   Report PDCA_CYCLE50_REPORT.md.
+
+## Cycle 51 — 2026-12-21 00:54 EET (supply pacing, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 583 verdicts, equity $97.78, alerts [];
+  K40 0/200 fwd blocked 3; K46 blocked 2/200 E +0.024R; funnel BULL
+  cand>0 10/125; K48 forward 32 unlocked 0. Turtle v17 background:
+  0/200, LTC NEAR 0.354 ATR, one line. Something better? YES — price
+  MaFin gates in calendar time like cycle 44 did for v17.
+- PLAN frozen first (PDCA_CYCLE51_PREFLIGHT.md): non-K supply_pacing.py,
+  directional episodes by regime, ETA 50/200 at Phase-2 + journal rates,
+  Poisson upper bound, universe multiplier + frozen epoch-reset cost.
+- DO: selftest 5/5, idempotent, md5 invariant. 15 candidates = 8
+  episodes/3.188d (SIDEWAYS 5, BULL 1, BEAR 1, CHOP 1); sole BULL
+  episode entirely timing-blocked, bull passed-gate = 0 all-history,
+  forward 0/0.49d. ETA200 bull: 11.04y Phase-2 rate (understates 15m),
+  1.75y journal rate (n=1 blocked, overstates passed). Universe x11.0
+  for 200/1y, x5.5 for 2y at Phase-2 rate.
+- ACT: verdict SUPPLY_IS_BINDING_ACCELERANT_IS_OWNER_DECISION; no
+  accelerant taken (universe change = new K + epoch reset, owner call,
+  now priced while forward epoch is only 0.49d old). CHECK-order wired,
+  GEMINI v5.0. K=48, paper only, edge NOT proven.
+  Report PDCA_CYCLE51_REPORT.md.
