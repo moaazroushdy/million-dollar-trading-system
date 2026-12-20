@@ -173,3 +173,13 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   100%/100% (55/55 both), lag median 1.92m p95 3.44m, 51 legacy rows,
   LAG_P95_24H exits window after 2026-12-20T12:45Z. Judge runner health
   by post_fix until then; a post-fix p95 >10m would be a real regression.
+
+## Proximity history ledger (cycle 42, 2026-12-20)
+- v17_proximity.py appends one row per symbol per NEW closed 4H bar to
+  journal/v17_proximity_history.jsonl (dedup symbol+last_bar, idempotent
+  re-run appends 0; forming fields never recorded). V17_PROXIMITY.json
+  `history`: rows/bars_covered/near_rows/near_episodes (consecutive 4H
+  NEAR runs per symbol+side)/min_nearest_atr. NEAR denominator for
+  Stage B pacing; display only, no alert/threshold change. No backfill:
+  LTC cycle 38-41 NEAR episode (0.679->0.521 ATR, expired no entry,
+  1.774 ATR at 00:00Z bar) is pre-ledger, noted not reconstructed.
