@@ -288,3 +288,13 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   in portfolio_optimizer.py:225,228), 4 unique values in 14 trades;
   payoff gate on rr_tp2 REJECTED (RR>=1.7 kills the K40 bull longs).
   Future payoff mechanism = varying geometry only, new frozen K spec.
+
+## Supply pacing (cycle 51, MaFin original, non-K)
+- Run `journal/supply_pacing.py` at every PDCA cycle CHECK (after
+  payoff_template_audit): directional episodes by regime (GO + blocked
+  WAIT, 4h chain), bull passed vs blocked, ETA 50/200 at Phase-2 rate
+  (37/746d) and journal rate, universe multiplier. Display only.
+- First reading: 8 episodes/3.188d, sole BULL episode timing-blocked,
+  bull passed-gate 0 all-history; ETA200 11.04y Phase-2 / 1.75y journal
+  (n=1 blocked). Accelerant (universe/step) = new K + epoch reset,
+  owner decision, not taken.
