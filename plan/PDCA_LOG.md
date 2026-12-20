@@ -855,3 +855,23 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: shadow ledger adopted (monitoring only), CHECK-order wired,
   GEMINI v4.8. K=48, paper only, edge NOT proven.
   Report PDCA_CYCLE49_REPORT.md.
+
+## Cycle 50 — 2026-12-20 22:54 EET (payoff-template audit, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 567 verdicts, equity $97.78, alerts [];
+  K40 0/200 fwd blocked 2; K46 blocked 2/200 E +0.024R; funnel BULL
+  cand>0 10/125; K48 first forward 16, unlocked 0. Turtle v17
+  background: 0/200, LTC NEAR 0.354 ATR, one line. Something better?
+  YES — refocus queue (c) payoff gate, deferred cycle 46, decide now.
+- PLAN frozen first (PDCA_CYCLE50_PREFLIGHT.md): non-K rr_tp2 audit,
+  14 directional, frozen template-constant rule, thresholds pre-set.
+- DO: journal/payoff_template_audit.py selftest 3/3; 4 unique rr
+  {1.65:4, 1.77:8, 1.87:1, 1.88:1}; SIDEWAYS|SHORT 7/7 =1.77 stdev 0;
+  BULL|LONG stdev 0.092 trips frozen rule (reported honestly); code
+  root cause TP2 floor entry+/-1.65risk (optimizer:225,228) => rr is
+  geometry template, RR>=1.7 kills exactly the 4 K40-cell bull longs,
+  RR>=2.0 keeps 0/14. md5 invariant.
+- ACT: rr_tp2 payoff gate REJECTED, queue (c) closed; future payoff
+  only via varying geometry (stop_atr/magnet) under new frozen K.
+  CHECK-order wired, GEMINI v4.9. K=48, paper only, edge NOT proven.
+  Report PDCA_CYCLE50_REPORT.md.
