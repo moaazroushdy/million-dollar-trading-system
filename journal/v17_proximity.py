@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from turtle_v17_paper import SYMS, atr_wilder, fetch_bars, iso  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
+HISTORY_F = BASE / "v17_proximity_history.jsonl"
 NEAR_ATR = 1.0
 ENTRY_N = 120
 
@@ -53,6 +54,54 @@ def proximity(closed, forming=None):
     return out
 
 
+def history_rows(rows):
+    """Pure: ledger rows from proximity rows (closed-bar fields only)."""
+    return [dict(symbol=r["symbol"], last_bar=r["last_bar"],
+                 nearest_side=r["nearest_side"],
+                 nearest_atr=r["nearest_atr"], near=r["near"],
+                 last_close=r["last_close"], channel_hi=r["channel_hi"],
+                 channel_lo=r["channel_lo"]) for r in rows]
+
+
+def merge_history(existing, new):
+    """Pure: append new rows whose (symbol,last_bar) is unseen.
+    Returns (merged, appended_count). Idempotent on re-run."""
+    seen = {(r["symbol"], r["last_bar"]) for r in existing}
+    fresh = [r for r in new if (r["symbol"], r["last_bar"]) not in seen]
+    return existing + fresh, len(fresh)
+
+
+def history_summary(hist):
+    """Pure: NEAR denominator. Episode = maximal run of consecutive 4H
+    bars (same symbol+side) with near=True; a gap, side flip, or
+    non-near bar breaks it."""
+    from datetime import datetime as _dt
+    episodes, near_rows = 0, 0
+    by = {}
+    for r in hist:
+        by.setdefault(r["symbol"], []).append(r)
+    for rows in by.values():
+        rows.sort(key=lambda r: r["last_bar"])
+        prev = None
+        for r in rows:
+            if r["near"]:
+                near_rows += 1
+                contiguous = (
+                    prev is not None and prev["near"]
+                    and prev["nearest_side"] == r["nearest_side"]
+                    and (_dt.fromisoformat(r["last_bar"])
+                         - _dt.fromisoformat(prev["last_bar"])
+                         ).total_seconds() == 4 * 3600)
+                if not contiguous:
+                    episodes += 1
+            prev = r
+    return dict(rows=len(hist),
+                bars_covered=len({r["last_bar"] for r in hist}),
+                near_rows=near_rows, near_episodes=episodes,
+                min_nearest_atr=(min(r["nearest_atr"] for r in hist)
+                                 if hist else None))
+
+
 def selftest():
     # 130 flat bars h=110 l=90 c=100 -> ATR=20 exactly (TR=20 every bar),
     # channel hi=110 lo=90, close 100 -> 0.5 ATR each side, LONG tie-break.
@@ -67,7 +116,29 @@ def selftest():
     p = proximity(bars)
     assert p["dist_short_atr"] == 0.0 and p["nearest_side"] == "SHORT", p
     assert proximity(bars[:100]) is None
-    print("SELFTEST OK 3/3")
+    # history: dedup idempotent, episodes break on gap/side-flip/non-near
+    def hr(sym, bar, side, atr, near):
+        return dict(symbol=sym, last_bar=bar, nearest_side=side,
+                    nearest_atr=atr, near=near, last_close=1.0,
+                    channel_hi=2.0, channel_lo=0.5)
+    h = [hr("LTC", "2026-12-20T00:00:00+00:00", "LONG", 0.5, True),
+         hr("LTC", "2026-12-20T04:00:00+00:00", "LONG", 0.8, True),
+         hr("LTC", "2026-12-20T12:00:00+00:00", "LONG", 0.9, True),
+         hr("LTC", "2026-12-20T16:00:00+00:00", "SHORT", 0.7, True),
+         hr("LTC", "2026-12-20T20:00:00+00:00", "SHORT", 2.0, False),
+         hr("ETH", "2026-12-20T00:00:00+00:00", "LONG", 4.0, False)]
+    merged, added = merge_history(h, h)
+    assert added == 0 and merged == h, added
+    merged, added = merge_history(
+        h, [hr("ETH", "2026-12-20T04:00:00+00:00", "LONG", 0.3, True)])
+    assert added == 1 and len(merged) == 7
+    summ = history_summary(merged)
+    assert summ == dict(rows=7, bars_covered=5, near_rows=5,
+                        near_episodes=4, min_nearest_atr=0.3), summ
+    assert history_summary([]) == dict(rows=0, bars_covered=0, near_rows=0,
+                                       near_episodes=0,
+                                       min_nearest_atr=None)
+    print("SELFTEST OK 6/6")
 
 
 def main():
@@ -85,9 +156,20 @@ def main():
         except Exception as e:  # never silent
             errors[sym] = str(e)
     rows.sort(key=lambda r: r["nearest_atr"])
+    existing = []
+    if HISTORY_F.exists():
+        existing = [json.loads(x) for x in
+                    HISTORY_F.read_text().splitlines() if x.strip()]
+    merged, appended = merge_history(existing, history_rows(rows))
+    if appended:
+        with HISTORY_F.open("a") as f:
+            for r in merged[len(existing):]:
+                f.write(json.dumps(r) + "\n")
     doc = dict(generated_utc=datetime.now(timezone.utc).isoformat(),
                paper_unproven=True, entry_channel_bars=ENTRY_N,
-               near_atr_display_only=NEAR_ATR, symbols=rows, errors=errors)
+               near_atr_display_only=NEAR_ATR, symbols=rows, errors=errors,
+               history=dict(**history_summary(merged),
+                            appended_this_run=appended))
     (BASE / "V17_PROXIMITY.json").write_text(json.dumps(doc, indent=1))
     lines = ["# قرب اختراق v17 (Stage B — ورقي/غير مثبت)", "",
              f"اتولد: {doc['generated_utc']} — قناة دخول 120 شمعة 4H، "
