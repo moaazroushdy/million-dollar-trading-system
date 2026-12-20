@@ -804,3 +804,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   CHECK-order wired, no behaviour change.
 - ACT: adopted monitoring-only, GEMINI v4.5. K=46, paper only, edge NOT
   proven. Report PDCA_CYCLE46_REPORT.md.
+
+## Cycle 47 — 2026-12-20 ~16:57 EET (candidate funnel, non-K, K=46)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 519 verdicts, equity $97.78, alerts [];
+  K40 0/200; K46 first forward blocked episodes closed 2/200 E +0.024R
+  (BTC -1.13R, ETH +1.178R, n=2 no conclusion). Turtle v17 background:
+  0/200, one line. Something better? YES — K40 starvation upstream.
+- PLAN frozen first (PDCA_CYCLE47_PREFLIGHT.md): non-K read-only
+  candidate funnel ledger, no gate/strategy change.
+- DO: journal/candidate_funnel.py selftest 6/6; BULL candidates>0
+  10/124 (8.1%) vs SIDEWAYS 128/171 (74.9% squeeze_brk) — generation
+  inverted vs profitable cell; Jayce bearish 519/519, 1H+4H bearish
+  521/521 files, bull KER med 0.307; md5 invariant; CHECK-order wired.
+- ACT: adopted diagnostic, GEMINI v4.6. K=46, paper only, edge NOT
+  proven. Next K47: HTF Jayce bias recompute audit, spec before scoring.
+  Report PDCA_CYCLE47_REPORT.md.
