@@ -226,3 +226,19 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   no alert/gate/equity change, no adoption before gate + owner decision.
 - First reading: forward candidates 0, bull closed 0/200, pre-spec
   candidates 2 (both non-bull SHORT stops, excluded), blocked 10.
+
+## K46 pivot-gate shadow ledger (cycle 46, MaFin original)
+- Spec: plan/MAFIN_K46_FROZEN_SPEC.md (frozen 2026-12-20 14:57 EET,
+  epoch candle_close >= 2026-12-20T13:00:00Z, K=46). Blocked arm =
+  WAIT + verdict_original GO/TACTICAL GO + TIMING_PIVOT_FAIL scored
+  counterfactually; passed arm = post-gate GO beside it; episode-first
+  unit (4h chain); gate >=200 closed blocked episodes + E>=+0.15R +
+  PF>=1.3 + DSR>=0.65 true K after 1.5x costs+funding+gap; early-kill
+  at 50 closed with E<-0.15R repriced. Gate change would force new
+  K40 epoch too (post-gate candidate definition).
+- Run `journal/k46_pivot_shadow.py` at every PDCA cycle CHECK (after
+  k40_bull_cell). Read-only vs signals/equity/v17; monitoring only,
+  no alert/gate/equity change, no adoption before gate + owner decision.
+- First reading: forward blocked 0/200, passed 0, pre-spec blocked 10
+  excluded, pre-spec passed 2. Supply truth: 12 directional candidates
+  /503 verdicts, pivot blocked 10/10 schema-era.
