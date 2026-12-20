@@ -669,3 +669,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v3.9. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE40_REPORT.md. Next: first stale reading
   after ~02:30Z crossing; integrity clear ~13:00Z.
+
+## Daily review 2026-12-20 04:00 EET (owner daily order, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK: 415 verdicts (403/10/2), equity $97.78 (-$2.22, 2 closed/0 open),
+  Stage B v17 0/200, alerts []; integrity 24h ETH 94.79% + lag p95 15.99m.
+- TAKEN 24h: none (186 verdicts: 176 STAND ASIDE + 10 WAIT + 0 GO).
+- MISSED (pre-declared): 10 ETH WAIT/TIMING_PIVOT_FAIL in 2 episodes,
+  counterfactual +0.632R per-episode (not profit, 2 eps not evidence);
+  176 correct abstentions counted. Gate block ex-ante correct.
+- BACKTEST: frozen v17 cost stress — E +0.398/+0.389/+0.380 at
+  1.0/1.5/2.0x costs (87 trades); fragility is tail (top-3 removal
+  E=-0.075, DSR 0.094), not costs. Backtest-positive != edge proven.
+- TUNING: no strategy change, evidence insufficient (1 day/2 episodes).
+- CONCEPT #1: expectancy vs win rate (ledger created).
+- VIDEO: daily-2026-12-20/MaFin_Daily_2026-12-20.mp4 (2:07) + SRT +
+  REPORT_AR.md in goal files. Paper only, gate NOT passed.
