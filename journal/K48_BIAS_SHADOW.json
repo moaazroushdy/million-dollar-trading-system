@@ -1,0 +1,19 @@
+{
+ "generated_utc": "2026-12-20T18:58:56.827904+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "k": 48,
+ "epoch_candle_close_gte": "2026-12-20T19:00:00Z",
+ "spec": "plan/MAFIN_K48_FROZEN_SPEC.md",
+ "pre_epoch_excluded": 551,
+ "forward_verdicts": 0,
+ "missing_inputs": 0,
+ "kinds": {},
+ "events": [],
+ "episodes": {},
+ "unlocked_episodes": 0,
+ "unlocked_bull_long_episodes": 0,
+ "review_due": false,
+ "k49_supply_condition_met": false,
+ "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"
+}
