@@ -839,3 +839,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   change today, redesign = K48 shadow spec (epoch-reset cost stated).
   GEMINI v4.7. K=47, paper only, edge NOT proven.
   Report PDCA_CYCLE48_REPORT.md.
+
+## Cycle 49 — 2026-12-20 20:54 EET (K48 BASE-only bias shadow, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 551 verdicts, equity $97.78, alerts [];
+  K40 0/200; K46 blocked 2/200 E +0.024R; funnel BULL cand>0 10/125.
+  Turtle v17 background: 0/200, one line. Something better? YES — K48:
+  K47 proved bias genuine-slow; ETH BASE bullish outvoted by HTF.
+- PLAN frozen first (PDCA_CYCLE49_PREFLIGHT.md + MAFIN_K48_FROZEN_SPEC.md):
+  K=48 logged, epoch >=2026-12-20T19:00Z, exact primary gate consensus
+  vs BASE-only, episode-first, review 14d/20 unlocked, K49 only if
+  unlocked BULL LONG episodes >=5, kill if 0 at 14d.
+- DO: journal/k48_bias_shadow.py selftest 10/10; live forward 0,
+  pre-epoch excluded 551, unlocked 0; idempotent re-run; md5 invariant.
+- ACT: shadow ledger adopted (monitoring only), CHECK-order wired,
+  GEMINI v4.8. K=48, paper only, edge NOT proven.
+  Report PDCA_CYCLE49_REPORT.md.
