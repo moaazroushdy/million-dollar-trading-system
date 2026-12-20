@@ -15,13 +15,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIGNALS = os.path.join(HERE, "signals.jsonl")
 KNOWN_VERDICTS = {"STAND ASIDE", "WAIT", "TACTICAL GO", "GO"}
 KNOWN_DIRS = {"LONG", "SHORT", "NEUTRAL"}
+# Cycle 41: boundary-alignment fix live-verified 2026-12-19 ~13:00Z
+# (cycle 34). Rows closing at/before this are pre-fix legacy; the
+# post_fix block separates them inside the rolling 24h window so a
+# legacy-polluted LAG_P95_24H alert is interpretable. Display only.
+FIX_TS = "2026-12-19T13:00:00Z"
 
 
 def parse_ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def audit(rows):
+def audit(rows, fix_ts=FIX_TS):
     alerts, per_symbol = [], {}
     lags, neg_lag, off_boundary, out_of_order = [], 0, 0, 0
     violations = []
@@ -89,7 +94,7 @@ def audit(rows):
     }
     # Last-24h window anchored at max candle_close (cycle 34): current
     # health, separated from all-history coverage/lag above.
-    window_24h, current_alerts = {}, []
+    window_24h, current_alerts, post_fix = {}, [], {}
     if bounds:
         hi_all = max(hi for _, hi in bounds.values())
         win_lo = hi_all - timedelta(hours=24)
@@ -118,6 +123,43 @@ def audit(rows):
         }
         if wp95 is not None and wp95 > 10:
             current_alerts.append(f"LAG_P95_24H {round(wp95, 2)}m")
+        # Cycle 41 post-fix slice: 24h window intersected with
+        # close > fix_ts, plus legacy high-lag rows still polluting
+        # the window and when the last of them exits it.
+        fix = parse_ts(fix_ts)
+        pf_lo = max(win_lo, fix)
+        expected_pf = int((hi_all - pf_lo).total_seconds() // 900)
+        pf_lags, legacy_closes = [], []
+        for r in rows:
+            close = parse_ts(r["candle_close_utc"])
+            if not (win_lo < close <= hi_all):
+                continue
+            lag = (parse_ts(r["ts_utc"]) - close).total_seconds() / 60.0
+            if close > fix:
+                pf_lags.append(lag)
+            elif lag > 10:
+                legacy_closes.append(close)
+        per_sym_pf = {}
+        for sym in sorted(bounds):
+            present = sum(1 for t in slots[sym] if pf_lo < t <= hi_all)
+            per_sym_pf[sym] = {
+                "expected_slots": expected_pf, "present_slots": present,
+                "missing_slots": expected_pf - present,
+                "coverage_pct": round(100.0 * present / expected_pf, 2)
+                if expected_pf else 0.0}
+        ps = sorted(pf_lags)
+        pp95 = ps[min(len(ps) - 1, math.ceil(0.95 * len(ps)) - 1)] if ps else None
+        post_fix = {
+            "fix_ts": fix_ts, "per_symbol": per_sym_pf,
+            "lag": {"median_min": round(statistics.median(pf_lags), 2) if pf_lags else None,
+                    "p95_min": round(pp95, 2) if pp95 is not None else None,
+                    "max_min": round(max(pf_lags), 2) if pf_lags else None,
+                    "rows": len(pf_lags)},
+            "legacy_high_lag_rows_in_24h": len(legacy_closes),
+            "lag_alert_clears_after_utc":
+                (max(legacy_closes) + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")
+                if legacy_closes else None,
+        }
     if duplicates:
         alerts.append(f"DUPLICATES {len(duplicates)}")
         current_alerts.append(f"DUPLICATES {len(duplicates)}")
@@ -142,6 +184,7 @@ def audit(rows):
         "consistency_violations": violations[:20],
         "consistency_violation_count": len(violations),
         "window_24h": window_24h,
+        "post_fix": post_fix,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -180,7 +223,30 @@ def selftest():
     assert out2["current_alerts"] == [], out2["current_alerts"]
     assert out2["window_24h"]["per_symbol"]["BTCUSDT"]["coverage_pct"] == 100.0
     assert out2["window_24h"]["lag"]["median_min"] == 1.0
-    print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"])
+    # Cycle 41: legacy high-lag rows in window + clean post-fix slice.
+    fix = datetime(2026, 1, 3, 12, 0, tzinfo=timezone.utc)
+    rows3 = []
+    for i in range(8):  # pre-fix, lag 16m, closes 10:15..12:00
+        c = fix - timedelta(minutes=15 * (7 - i))
+        rows3.append(dict(base, candle_close_utc=c.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          ts_utc=(c + timedelta(minutes=16)).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    for i in range(1, 41):  # post-fix full slots 12:15..22:00, lag 2m
+        c = fix + timedelta(minutes=15 * i)
+        rows3.append(dict(base, candle_close_utc=c.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          ts_utc=(c + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    out3 = audit(rows3, fix_ts="2026-01-03T12:00:00Z")
+    pf = out3["post_fix"]
+    assert pf["per_symbol"]["BTCUSDT"]["coverage_pct"] == 100.0, pf
+    assert pf["lag"]["p95_min"] == 2.0 and pf["lag"]["rows"] == 40, pf
+    assert pf["legacy_high_lag_rows_in_24h"] == 8, pf
+    assert pf["lag_alert_clears_after_utc"] == "2026-01-04T12:00Z", pf
+    assert any(a.startswith("LAG_P95_24H") for a in out3["current_alerts"]), out3["current_alerts"]
+    out4 = audit(rows3[8:], fix_ts="2026-01-03T12:00:00Z")
+    assert out4["post_fix"]["legacy_high_lag_rows_in_24h"] == 0
+    assert out4["post_fix"]["lag_alert_clears_after_utc"] is None
+    print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
+          "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
+          "clears", pf["lag_alert_clears_after_utc"])
 
 
 def main():
@@ -203,6 +269,14 @@ def main():
     if w:
         lines.append(f"- تأخير آخر 24 ساعة: وسيط {w['lag']['median_min']}د / "
                      f"p95 {w['lag']['p95_min']}د / أقصى {w['lag']['max_min']}د")
+    pf = out.get("post_fix") or {}
+    if pf:
+        cov = "، ".join(f"{s} {v['coverage_pct']}%" for s, v in pf["per_symbol"].items())
+        lines.append(f"- بعد إصلاح المحاذاة ({pf['fix_ts']}): تغطية {cov}، "
+                     f"تأخير وسيط {pf['lag']['median_min']}د / p95 {pf['lag']['p95_min']}د، "
+                     f"صفوف قديمة عالية التأخير داخل 24 ساعة: {pf['legacy_high_lag_rows_in_24h']}"
+                     + (f"، تنبيه التأخير يخرج من النافذة بعد {pf['lag_alert_clears_after_utc']}"
+                        if pf["lag_alert_clears_after_utc"] else ""))
     lines += [f"- تكرارات: {len(out['duplicates'])}",
               f"- تأخير التسجيل (كل التاريخ): وسيط {out['lag']['median_min']}د / p95 {out['lag']['p95_min']}د / أقصى {out['lag']['max_min']}د",
               f"- مخالفات اتساق: {out['consistency_violation_count']}",
