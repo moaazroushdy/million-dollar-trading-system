@@ -1,0 +1,540 @@
+{
+ "generated_utc": "2026-12-20T17:00:12.157213+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "k": 47,
+ "sampled_files": 25,
+ "mismatches": [],
+ "rows": [
+  {
+   "file": "jayce_BTCUSDT_20261217-1820.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261218-0016.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261218-0629.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261218-1329.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261218-2014.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261219-0231.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261219-0914.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261219-1500.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261219-2101.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261220-0301.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261220-0900.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261220-1501.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_BTCUSDT_20261220-1646.json",
+   "symbol": "BTCUSDT",
+   "journalled": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261217-1820.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261218-0031.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261218-0701.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261218-1415.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261218-2115.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261219-0401.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261219-1059.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261219-1645.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261219-2246.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261220-0446.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261220-1045.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  },
+  {
+   "file": "jayce_ETHUSDT_20261220-1646.json",
+   "symbol": "ETHUSDT",
+   "journalled": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "recomputed": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "match": true
+  }
+ ],
+ "latest": {
+  "BTCUSDT": {
+   "file": "jayce_BTCUSDT_20261220-1646.json",
+   "biases": {
+    "BASE": "bearish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "flip_distance": {
+    "BASE": {
+     "zone": "Down Key level [1]",
+     "distal": 52735.6,
+     "close": 46545.2,
+     "dist_pct": 13.3,
+     "dist_atr": 25.52
+    },
+    "1H": {
+     "zone": "Down Key level [1]",
+     "distal": 55029.5,
+     "close": 46359.3,
+     "dist_pct": 18.702,
+     "dist_atr": 21.56
+    },
+    "4H": {
+     "zone": "Down Key level [1]",
+     "distal": 62199.2,
+     "close": 46359.3,
+     "dist_pct": 34.168,
+     "dist_atr": 16.82
+    }
+   },
+   "last_swing": {
+    "BASE": {
+     "index": 1520,
+     "time": "2026-12-05 13:00:00+00:00",
+     "price": 40762.0,
+     "type": "L",
+     "tag": "Lowest Low (Ext)"
+    },
+    "1H": {
+     "index": 380,
+     "time": "2026-12-05 13:00:00+00:00",
+     "price": 40762.0,
+     "type": "L",
+     "tag": "Lowest Low (Ext)"
+    },
+    "4H": {
+     "index": 94,
+     "time": "2026-12-05 12:00:00+00:00",
+     "price": 40762.0,
+     "type": "L",
+     "tag": "Lowest Low (Ext)"
+    }
+   },
+   "bars": {
+    "BASE": 2975,
+    "1H": 743,
+    "4H": 185
+   },
+   "window_start_sensitivity": {
+    "drop_1d": {
+     "BASE": "bearish",
+     "1H": "bearish",
+     "4H": "bearish"
+    },
+    "drop_3d": {
+     "BASE": "bearish",
+     "1H": "bearish",
+     "4H": "bearish"
+    },
+    "drop_7d": {
+     "BASE": "bearish",
+     "1H": "bearish",
+     "4H": "bearish"
+    }
+   }
+  },
+  "ETHUSDT": {
+   "file": "jayce_ETHUSDT_20261220-1646.json",
+   "biases": {
+    "BASE": "bullish",
+    "1H": "bearish",
+    "4H": "bearish"
+   },
+   "flip_distance": {
+    "BASE": {
+     "zone": "Buy Key level [1]",
+     "distal": 1413.9,
+     "close": 1540.26,
+     "dist_pct": -8.204,
+     "dist_atr": 13.45
+    },
+    "1H": {
+     "zone": "Down Key level [1]",
+     "distal": 1844.99,
+     "close": 1533.12,
+     "dist_pct": 20.342,
+     "dist_atr": 19.18
+    },
+    "4H": {
+     "zone": "Down Key level [1]",
+     "distal": 1726.39,
+     "close": 1533.12,
+     "dist_pct": 12.606,
+     "dist_atr": 5.11
+    }
+   },
+   "last_swing": {
+    "BASE": {
+     "index": 2845,
+     "time": "2026-12-19 08:15:00+00:00",
+     "price": 1589.54,
+     "type": "H",
+     "tag": "Highest High (Ext)"
+    },
+    "1H": {
+     "index": 380,
+     "time": "2026-12-05 13:00:00+00:00",
+     "price": 1242.15,
+     "type": "L",
+     "tag": "Lowest Low (Ext)"
+    },
+    "4H": {
+     "index": 94,
+     "time": "2026-12-05 12:00:00+00:00",
+     "price": 1242.15,
+     "type": "L",
+     "tag": "Lowest Low (Ext)"
+    }
+   },
+   "bars": {
+    "BASE": 2975,
+    "1H": 743,
+    "4H": 185
+   },
+   "window_start_sensitivity": {
+    "drop_1d": {
+     "BASE": "bullish",
+     "1H": "bearish",
+     "4H": "bearish"
+    },
+    "drop_3d": {
+     "BASE": "bullish",
+     "1H": "bearish",
+     "4H": "bearish"
+    },
+    "drop_7d": {
+     "BASE": "bullish",
+     "1H": "bearish",
+     "4H": "bearish"
+    }
+   }
+  }
+ },
+ "verdict": "A_GENUINE_SLOW_STRUCTURE"
+}
