@@ -279,3 +279,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
 - Review at 14d post-epoch or 20 unlocked episodes; propose K49 only
   if unlocked BULL_TREND LONG episodes >=5; kill if 0 unlocked at 14d.
 - First reading: forward 0, pre-epoch excluded 551, unlocked 0.
+
+## Payoff-template audit (cycle 50, MaFin original, non-K)
+- Run `journal/payoff_template_audit.py` at every PDCA cycle CHECK
+  (after k48_bias_shadow): rr_tp2 unique values / per-cell stdev /
+  thresholds over directional verdicts -> PAYOFF_TEMPLATE_AUDIT.json/AR.md.
+- Finding: rr_tp2 is a geometry template (TP2 floored entry+/-1.65risk
+  in portfolio_optimizer.py:225,228), 4 unique values in 14 trades;
+  payoff gate on rr_tp2 REJECTED (RR>=1.7 kills the K40 bull longs).
+  Future payoff mechanism = varying geometry only, new frozen K spec.
