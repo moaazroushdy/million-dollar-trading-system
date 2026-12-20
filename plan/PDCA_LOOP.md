@@ -266,3 +266,16 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   K40 supply starvation; redesign only via K48 frozen shadow spec
   (candidate-population change resets K40/K46 epochs — state cost).
   Re-run audit when a bias flips or weekly, not every cycle.
+
+## K48 BASE-only bias shadow (cycle 49, MaFin original, K=48)
+- Spec: plan/MAFIN_K48_FROZEN_SPEC.md (frozen 2026-12-20 20:54 EET,
+  epoch candle_close >= 2026-12-20T19:00:00Z, K=48). Exact primary
+  branch gate evaluated consensus-bias vs BASE-only bias, other
+  journalled inputs identical; unlocked/locked-out episode-first
+  (4h chain). Eligibility only — no candidate/R claimed.
+- Run `journal/k48_bias_shadow.py` at every PDCA cycle CHECK (after
+  candidate_funnel). Read-only vs signals/equity/v17; monitoring only,
+  no alert/gate/equity change, no adoption before gate + owner decision.
+- Review at 14d post-epoch or 20 unlocked episodes; propose K49 only
+  if unlocked BULL_TREND LONG episodes >=5; kill if 0 unlocked at 14d.
+- First reading: forward 0, pre-epoch excluded 551, unlocked 0.
