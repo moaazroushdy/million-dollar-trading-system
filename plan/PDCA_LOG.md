@@ -820,3 +820,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted diagnostic, GEMINI v4.6. K=46, paper only, edge NOT
   proven. Next K47: HTF Jayce bias recompute audit, spec before scoring.
   Report PDCA_CYCLE47_REPORT.md.
+
+## Cycle 48 — 2026-12-20 18:54 EET (K47 Jayce bias audit, K=47)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 535 verdicts, equity $97.78, alerts [];
+  K40 0/200; K46 blocked 2/200 E +0.024R; funnel BULL cand>0 10/125.
+  Turtle v17 background: 0/200, one line. Something better? YES — K47:
+  Jayce biases constant whole journal (BTC bearish x3 272/272; ETH BASE
+  bullish + HTF bearish 265/265), genuine or stuck?
+- PLAN frozen first (PDCA_CYCLE48_PREFLIGHT.md + MAFIN_K47_FROZEN_SPEC.md):
+  K=47 logged, sample every 24th jayce file/symbol + latest (25),
+  recompute from journalled candles, flip distance, start sensitivity.
+- DO: journal/k47_jayce_bias_audit.py selftest 5/5; mismatches 0/25 ->
+  A_GENUINE_SLOW_STRUCTURE. Flip needs BTC BASE +13.3% (25.5 ATR),
+  1H +18.7%, 4H +34.2%; ETH HTF +20.3%/+12.6%; drop-1/3/7d flips
+  nothing. md5 invariant.
+- ACT: bias = trustworthy but weeks-slow veto starving K40 supply; no
+  change today, redesign = K48 shadow spec (epoch-reset cost stated).
+  GEMINI v4.7. K=47, paper only, edge NOT proven.
+  Report PDCA_CYCLE48_REPORT.md.
