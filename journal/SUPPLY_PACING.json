@@ -1,0 +1,44 @@
+{
+ "generated_utc": "2026-12-20T23:00:03.211484+00:00",
+ "paper_unproven": true,
+ "system": "MaFin-original",
+ "verdicts_total": 583,
+ "journal_span_days": 3.188,
+ "verdicts_per_day": 182.9,
+ "regime_share": {
+  "CHOP_HAZARD": 0.3156,
+  "BULL_TREND": 0.2144,
+  "SIDEWAYS_RANGE": 0.3551,
+  "BEAR_TREND": 0.1149
+ },
+ "directional_candidates": 15,
+ "episodes_all_history": 8,
+ "episodes_by_regime": {
+  "BEAR_TREND": 1,
+  "SIDEWAYS_RANGE": 5,
+  "BULL_TREND": 1,
+  "CHOP_HAZARD": 1
+ },
+ "episodes_per_day_all": 2.51,
+ "k40_epoch_forward_days": 0.49,
+ "forward_verdicts": 96,
+ "forward_episodes_by_regime": {
+  "CHOP_HAZARD": 1,
+  "SIDEWAYS_RANGE": 2
+ },
+ "bull_episodes_all_history": 1,
+ "bull_passed_gate_episodes_all_history": 0,
+ "bull_blocked_episodes_all_history": 1,
+ "bull_episodes_forward": 0,
+ "bull_rate_per_day_journal": 0.3137,
+ "bull_forward_rate_95pct_upper_per_day": 6.128,
+ "phase2_bull_rate_per_day": 0.0496,
+ "eta_years_bull_50_phase2": 2.76,
+ "eta_years_bull_200_phase2": 11.04,
+ "eta_years_bull_200_journal_rate": 1.75,
+ "eta_years_bull_200_forward_upper_bound": 0.09,
+ "universe_multiplier_for_200_in_1y": 11.0,
+ "universe_multiplier_for_200_in_2y": 5.5,
+ "accelerant_cost": "universe is frozen in K40 spec; changing it = new K + new epoch, owner decision only",
+ "verdict": "SUPPLY_IS_BINDING_ACCELERANT_IS_OWNER_DECISION"
+}
