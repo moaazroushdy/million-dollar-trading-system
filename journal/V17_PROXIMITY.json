@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20T04:57:57.457794+00:00",
+ "generated_utc": "2026-12-20T06:56:26.281406+00:00",
  "paper_unproven": true,
  "entry_channel_bars": 120,
  "near_atr_display_only": 1.0,
@@ -18,9 +18,9 @@
    "nearest_side": "LONG",
    "nearest_atr": 1.774,
    "near": false,
-   "forming_price": 42.46,
-   "forming_dist_long_atr": 1.861,
-   "forming_dist_short_atr": 10.974
+   "forming_price": 42.74,
+   "forming_dist_long_atr": 1.591,
+   "forming_dist_short_atr": 11.244
   },
   {
    "symbol": "NEAR",
@@ -36,9 +36,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 3.761,
    "near": false,
-   "forming_price": 2.373,
-   "forming_dist_long_atr": 16.834,
-   "forming_dist_short_atr": 3.591
+   "forming_price": 2.389,
+   "forming_dist_long_atr": 16.607,
+   "forming_dist_short_atr": 3.818
   },
   {
    "symbol": "ETH",
@@ -54,9 +54,9 @@
    "nearest_side": "LONG",
    "nearest_atr": 4.744,
    "near": false,
-   "forming_price": 1544.94,
-   "forming_dist_long_atr": 4.831,
-   "forming_dist_short_atr": 8.044
+   "forming_price": 1547.91,
+   "forming_dist_long_atr": 4.752,
+   "forming_dist_short_atr": 8.123
   },
   {
    "symbol": "SOL",
@@ -72,9 +72,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 5.676,
    "near": false,
-   "forming_price": 59.3,
-   "forming_dist_long_atr": 11.209,
-   "forming_dist_short_atr": 5.549
+   "forming_price": 59.48,
+   "forming_dist_long_atr": 11.075,
+   "forming_dist_short_atr": 5.683
   },
   {
    "symbol": "BTC",
@@ -90,9 +90,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 5.761,
    "near": false,
-   "forming_price": 46401.1,
-   "forming_dist_long_atr": 15.225,
-   "forming_dist_short_atr": 5.661
+   "forming_price": 46538.3,
+   "forming_dist_long_atr": 15.087,
+   "forming_dist_short_atr": 5.799
   },
   {
    "symbol": "AVAX",
@@ -108,9 +108,9 @@
    "nearest_side": "LONG",
    "nearest_atr": 6.049,
    "near": false,
-   "forming_price": 6.026,
-   "forming_dist_long_atr": 6.12,
-   "forming_dist_short_atr": 9.162
+   "forming_price": 6.022,
+   "forming_dist_long_atr": 6.155,
+   "forming_dist_short_atr": 9.126
   },
   {
    "symbol": "DOT",
@@ -126,9 +126,9 @@
    "nearest_side": "LONG",
    "nearest_atr": 6.763,
    "near": false,
-   "forming_price": 0.5918,
-   "forming_dist_long_atr": 6.648,
-   "forming_dist_short_atr": 9.464
+   "forming_price": 0.5914,
+   "forming_dist_long_atr": 6.677,
+   "forming_dist_short_atr": 9.435
   },
   {
    "symbol": "LINK",
@@ -144,9 +144,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 6.861,
    "near": false,
-   "forming_price": 7.841,
-   "forming_dist_long_atr": 9.698,
-   "forming_dist_short_atr": 6.771
+   "forming_price": 7.874,
+   "forming_dist_long_atr": 9.5,
+   "forming_dist_short_atr": 6.969
   },
   {
    "symbol": "DOGE",
@@ -162,9 +162,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 7.025,
    "near": false,
-   "forming_price": 0.04945,
-   "forming_dist_long_atr": 10.124,
-   "forming_dist_short_atr": 7.034
+   "forming_price": 0.04961,
+   "forming_dist_long_atr": 9.981,
+   "forming_dist_short_atr": 7.176
   },
   {
    "symbol": "ADA",
@@ -180,9 +180,9 @@
    "nearest_side": "LONG",
    "nearest_atr": 7.577,
    "near": false,
-   "forming_price": 0.1313,
-   "forming_dist_long_atr": 7.686,
-   "forming_dist_short_atr": 7.795
+   "forming_price": 0.1316,
+   "forming_dist_long_atr": 7.577,
+   "forming_dist_short_atr": 7.904
   },
   {
    "symbol": "BCH",
@@ -198,9 +198,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 8.237,
    "near": false,
-   "forming_price": 183.23,
-   "forming_dist_long_atr": 8.667,
-   "forming_dist_short_atr": 8.307
+   "forming_price": 182.85,
+   "forming_dist_long_atr": 8.76,
+   "forming_dist_short_atr": 8.215
   },
   {
    "symbol": "XRP",
@@ -216,9 +216,9 @@
    "nearest_side": "SHORT",
    "nearest_atr": 8.968,
    "near": false,
-   "forming_price": 0.7818,
-   "forming_dist_long_atr": 11.992,
-   "forming_dist_short_atr": 8.928
+   "forming_price": 0.7824,
+   "forming_dist_long_atr": 11.952,
+   "forming_dist_short_atr": 8.968
   }
  ],
  "errors": {},
