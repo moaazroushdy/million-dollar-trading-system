@@ -183,3 +183,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   Stage B pacing; display only, no alert/threshold change. No backfill:
   LTC cycle 38-41 NEAR episode (0.679->0.521 ATR, expired no entry,
   1.774 ATR at 00:00Z bar) is pre-ledger, noted not reconstructed.
+
+## Integrity regression on alert surface (cycle 43, 2026-12-20)
+- CHECK order: v17 -> journal_integrity -> check_status ->
+  timing_outcomes -> wait_counterfactual -> v17_proximity.
+- check_status.py reads JOURNAL_INTEGRITY.json post_fix slice and
+  alerts (all self-clearing): file missing/incomplete, generated
+  >180m ago, post-fix min coverage <100%, post-fix lag p95 >10m.
+  Legacy integrity alerts are NOT forwarded (cycle 39/41 lesson).
+  `integrity_post_fix` summary in CHECK_STATUS.json/AR.md.
