@@ -192,3 +192,15 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   >180m ago, post-fix min coverage <100%, post-fix lag p95 >10m.
   Legacy integrity alerts are NOT forwarded (cycle 39/41 lesson).
   `integrity_post_fix` summary in CHECK_STATUS.json/AR.md.
+
+## Stage B pacing (cycle 44, 2026-12-20)
+- Run `journal/stage_b_pacing.py` at every PDCA cycle CHECK (after
+  v17_proximity): elapsed since adoption (2026-12-19T16:21Z), expected
+  fills lambda at Stage A rate (87/746d = 42.6/yr), Poisson
+  P(fills<=actual, fills=closed+open, shadow excluded), milestone
+  dates 30/50/100/200 + gate ETA at Stage A rate -> STAGE_B_PACING
+  .json/AR.md. Verdict display only (lambda<5 TOO_EARLY_TO_JUDGE,
+  else p<=0.05 BEHIND / p>=0.95 AHEAD / ON_PACE), no alert.
+  First reading: elapsed 0.692d, lambda 0.081, P(0)=92.25% — silence
+  is normal; 200 ETA 2031-08-30 at Stage A rate (projection, not
+  promise). Observed rate null until >=30d and >0 closed.

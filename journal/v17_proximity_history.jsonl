@@ -10,3 +10,15 @@
 {"symbol": "ADA", "last_bar": "2026-12-20T00:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 7.577, "near": false, "last_close": 0.1316, "channel_hi": 0.1525, "channel_lo": 0.1098}
 {"symbol": "BCH", "last_bar": "2026-12-20T00:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 8.237, "near": false, "last_close": 182.94, "channel_hi": 218.69, "channel_lo": 149.24}
 {"symbol": "XRP", "last_bar": "2026-12-20T00:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 8.968, "near": false, "last_close": 0.7824, "channel_hi": 0.9642, "channel_lo": 0.646}
+{"symbol": "LTC", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 1.671, "near": false, "last_close": 42.7, "channel_hi": 44.39, "channel_lo": 31.08}
+{"symbol": "NEAR", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 3.893, "near": false, "last_close": 2.387, "channel_hi": 3.559, "channel_lo": 2.12}
+{"symbol": "ETH", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 4.805, "near": false, "last_close": 1551.04, "channel_hi": 1726.28, "channel_lo": 1243.0}
+{"symbol": "BTC", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 5.984, "near": false, "last_close": 46556.2, "channel_hi": 61500.0, "channel_lo": 40787.1}
+{"symbol": "SOL", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 5.989, "near": false, "last_close": 59.71, "channel_hi": 74.25, "channel_lo": 51.9}
+{"symbol": "AVAX", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 6.166, "near": false, "last_close": 6.041, "channel_hi": 6.716, "channel_lo": 4.993}
+{"symbol": "DOT", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 6.649, "near": false, "last_close": 0.5943, "channel_hi": 0.6841, "channel_lo": 0.4604}
+{"symbol": "LINK", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 7.265, "near": false, "last_close": 7.89, "channel_hi": 9.458, "channel_lo": 6.712}
+{"symbol": "ADA", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "LONG", "nearest_atr": 7.532, "near": false, "last_close": 0.1322, "channel_hi": 0.1525, "channel_lo": 0.1098}
+{"symbol": "DOGE", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 7.553, "near": false, "last_close": 0.04985, "channel_hi": 0.06082, "channel_lo": 0.04155}
+{"symbol": "BCH", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 8.326, "near": false, "last_close": 182.42, "channel_hi": 218.69, "channel_lo": 149.24}
+{"symbol": "XRP", "last_bar": "2026-12-20T04:00:00+00:00", "nearest_side": "SHORT", "nearest_atr": 9.346, "near": false, "last_close": 0.7838, "channel_hi": 0.9642, "channel_lo": 0.646}

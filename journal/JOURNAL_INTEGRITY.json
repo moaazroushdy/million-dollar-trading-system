@@ -1,18 +1,18 @@
 {
- "generated_utc": "2026-12-20T06:59:09.753183+00:00",
+ "generated_utc": "2026-12-20T08:55:06.484742+00:00",
  "paper_unproven": true,
- "rows": 455,
+ "rows": 471,
  "verdicts": {
-  "STAND ASIDE": 443,
+  "STAND ASIDE": 459,
   "TACTICAL GO": 2,
   "WAIT": 10
  },
  "per_symbol": {
   "BTCUSDT": {
    "first_close": "2026-12-17T18:15Z",
-   "last_close": "2026-12-20T06:45Z",
-   "expected_slots": 243,
-   "present_slots": 231,
+   "last_close": "2026-12-20T08:45Z",
+   "expected_slots": 251,
+   "present_slots": 239,
    "missing_slots": 12,
    "missing_sample": [
     "2026-12-17T18:30Z",
@@ -28,13 +28,13 @@
     "2026-12-19T03:15Z",
     "2026-12-19T08:00Z"
    ],
-   "coverage_pct": 95.06
+   "coverage_pct": 95.22
   },
   "ETHUSDT": {
    "first_close": "2026-12-17T18:15Z",
-   "last_close": "2026-12-20T06:45Z",
-   "expected_slots": 243,
-   "present_slots": 224,
+   "last_close": "2026-12-20T08:45Z",
+   "expected_slots": 251,
+   "present_slots": 232,
    "missing_slots": 19,
    "missing_sample": [
     "2026-12-17T18:30Z",
@@ -57,57 +57,57 @@
     "2026-12-19T07:00Z",
     "2026-12-19T07:45Z"
    ],
-   "coverage_pct": 92.18
+   "coverage_pct": 92.43
   }
  },
  "duplicates": {},
  "lag": {
-  "median_min": 2.41,
-  "p95_min": 16.1,
+  "median_min": 2.39,
+  "p95_min": 16.08,
   "max_min": 23.43,
   "negative": 0
  },
  "off_15m_boundary": 0,
  "out_of_order_rows": 0,
- "timing_schema_rows": 330,
+ "timing_schema_rows": 346,
  "pre_timing_schema_rows": 125,
  "consistency_violations": [],
  "consistency_violation_count": 0,
  "window_24h": {
-  "anchor_close": "2026-12-20T06:45Z",
+  "anchor_close": "2026-12-20T08:45Z",
   "per_symbol": {
    "BTCUSDT": {
     "expected_slots": 96,
-    "present_slots": 95,
-    "missing_slots": 1,
-    "coverage_pct": 98.96
+    "present_slots": 96,
+    "missing_slots": 0,
+    "coverage_pct": 100.0
    },
    "ETHUSDT": {
     "expected_slots": 96,
-    "present_slots": 94,
-    "missing_slots": 2,
-    "coverage_pct": 97.92
+    "present_slots": 96,
+    "missing_slots": 0,
+    "coverage_pct": 100.0
    }
   },
   "lag": {
-   "median_min": 2.04,
-   "p95_min": 15.81,
+   "median_min": 2.03,
+   "p95_min": 15.8,
    "max_min": 17.33,
-   "rows": 189
+   "rows": 192
   }
  },
  "post_fix": {
   "fix_ts": "2026-12-19T13:00:00Z",
   "per_symbol": {
    "BTCUSDT": {
-    "expected_slots": 71,
-    "present_slots": 71,
+    "expected_slots": 79,
+    "present_slots": 79,
     "missing_slots": 0,
     "coverage_pct": 100.0
    },
    "ETHUSDT": {
-    "expected_slots": 71,
-    "present_slots": 71,
+    "expected_slots": 79,
+    "present_slots": 79,
     "missing_slots": 0,
     "coverage_pct": 100.0
    }
@@ -116,17 +116,17 @@
    "median_min": 1.96,
    "p95_min": 3.74,
    "max_min": 7.71,
-   "rows": 142
+   "rows": 158
   },
-  "legacy_high_lag_rows_in_24h": 39,
+  "legacy_high_lag_rows_in_24h": 32,
   "lag_alert_clears_after_utc": "2026-12-20T12:45Z"
  },
  "alerts": [
-  "LOW_COVERAGE ETHUSDT 92.18%",
-  "LAG_P95 16.1m",
-  "LAG_P95_24H 15.81m"
+  "LOW_COVERAGE ETHUSDT 92.43%",
+  "LAG_P95 16.08m",
+  "LAG_P95_24H 15.8m"
  ],
  "current_alerts": [
-  "LAG_P95_24H 15.81m"
+  "LAG_P95_24H 15.8m"
  ]
 }

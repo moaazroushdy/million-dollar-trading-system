@@ -1,0 +1,27 @@
+{
+ "generated_utc": "2026-12-20T08:56:53.758800+00:00",
+ "paper_unproven": true,
+ "shadow_positions": 0,
+ "adopted_primary_utc": "2026-12-19T16:21:00+00:00",
+ "elapsed_days": 0.692,
+ "stage_a_rate_per_day": 0.11662,
+ "stage_a_rate_per_year": 42.6,
+ "closed": 0,
+ "open": 0,
+ "fills_closed_plus_open": 0,
+ "gate_closed": 200,
+ "gate_distance": 200,
+ "expected_fills_lambda": 0.081,
+ "poisson_p_fills_le_actual": 0.9225,
+ "verdict": "TOO_EARLY_TO_JUDGE",
+ "milestone_dates_at_stage_a_rate": {
+  "30": "2027-09-02",
+  "50": "2028-02-21",
+  "100": "2029-04-25",
+  "200": "2031-08-30"
+ },
+ "remaining_days_at_stage_a_rate": 1714.9,
+ "gate_eta_date_at_stage_a_rate": "2031-08-31",
+ "observed_closed_per_year": null,
+ "observed_note": "not estimable yet (needs >=30d and >0 closed)"
+}

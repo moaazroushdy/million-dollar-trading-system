@@ -733,3 +733,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   live alerts [], md5 invariant.
 - ACT: adopted, PDCA_LOOP wired, GEMINI v4.2. K=39, paper only, edge
   NOT proven. Report PDCA_CYCLE43_REPORT.md.
+
+## Cycle 44 — 2026-12-20 10:54 EET (Stage B pacing, non-K, K=39)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK: v17 new bar 04:00Z, 0/0/0, Stage B 0/200; 471 verdicts,
+  equity $97.78, alerts []; WAIT cf +2.168/+0.632R 3 eps not evidence,
+  stale_open=2 prov -$0.33/-$0.43; integrity post-fix 100/100% p95
+  3.74m legacy clears 12:45Z; proximity none NEAR LTC 1.671 ATR,
+  history 24 rows/2 bars. Something better? YES — 0/200 had no
+  calendar; Stage A rate was static prose, pacing unmeasured.
+- PLAN frozen first (PDCA_CYCLE44_PREFLIGHT.md): read-only pacing —
+  elapsed, lambda at 87/746d, Poisson P(fills<=actual), milestones.
+- DO: stage_b_pacing.py selftest 6/6; live elapsed 0.692d lambda
+  0.081 P(0)=92.25% TOO_EARLY_TO_JUDGE, 200 ETA 2031-08-30 at Stage A
+  rate (projection not promise), md5 invariant.
+- ACT: adopted, PDCA_LOOP wired, GEMINI v4.3. K=39, paper only, edge
+  NOT proven. Report PDCA_CYCLE44_REPORT.md.
