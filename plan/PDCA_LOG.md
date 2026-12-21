@@ -1036,3 +1036,51 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   signals/equity md5 invariant.
 - ACT: adopted, PDCA_LOOP + GEMINI v5.5. K=48, paper only, edge NOT
   proven. MaFin code untouched. Report PDCA_CYCLE56_REPORT.md.
+
+## Cycle 57 — 2026-12-21 12:54 EET (CHECK runner shadow bug, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 679 verdicts (658/3/18), alerts [],
+  equity $96.68, 3 closed 0 wins 0 open, no new GO. K40 bull 0/200
+  blocked 8; K46 blocked 5 eps 4 closed E -0.193R PF 0.658 +1 prov;
+  K48 fwd 128 unlocked 0. Turtle v17 background: 0/200, no open.
+  Something better? YES — check_runner ran superseded shadow.
+- PLAN frozen first (PDCA_CYCLE57_PREFLIGHT.md): STEPS[0] shadow ->
+  turtle_v17_paper (cycle 35 superseded shadow); last_line-only
+  capture would bury v17 ENTRY alerts printed before STATUS.
+- DO: paper first + alert_lines capture/suite alerts/verbatim print;
+  selftest 8/8; live 14/14 ALL_GREEN alerts 0; signals/equity/
+  shadow-state md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v5.6. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO. Report
+  PDCA_CYCLE57_REPORT.md.
+
+## Cycle 58 — 2026-12-21 14:54 EET (CHECK latency cache, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 695 verdicts (671/3/21), alerts 0,
+  equity $96.68, 3 closed 0 wins 0 open, no new GO. K40 bull 0/200
+  blocked 11; K46 blocked 5 eps 4 closed E -0.193R PF 0.658 +1 prov,
+  passed 1 -1.121R; K48 fwd 144 unlocked 0. Turtle v17 background:
+  0/200, 0 open. Something better? YES — suite 179s vs 133s, no
+  durations recorded, fetch_1m re-paging overlapping ranges per row.
+- PLAN frozen first (PDCA_CYCLE58_PREFLIGHT.md): widest-range
+  in-process cache in equity_tracker.fetch_1m + duration_s/total/
+  slowest in check_runner.
+- DO: selftests 5/5 + 9/9; wait_cf ~84s -> 14.4s; live suite 14/14
+  ALL_GREEN total 92.4s (-48%), slowest k48 15.0s; wait_cf/K40/K46
+  outputs identical to snapshot; signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v5.7. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO. Report
+  PDCA_CYCLE58_REPORT.md.
+
+## 2026-12-21 — 15m timeout repair (measurement tooling only)
+- 3 cron runs hit 900s deadline; ETH 14:00Z/14:15Z missed. Root cause:
+  sequential symbols + oldest-first full-engine catch-up + full 31d bundle
+  rebuild (~40 OKX requests) + equity tracker after engine + no in-flight
+  guard, under VM load (lag degraded 1.5m -> 12.83m from 12:00Z).
+- Fix in journal/run_pdca_15m.py: parallel symbol processes, live-slot-first
+  with soft-deadline backfill defer, incremental bundle cache, equity
+  first+finally, flock skip-if-in-flight, TIMING prints, --selftest.
+  MaFin strategy/code untouched; nothing pushed to ai_forecast.
+- Verified live 14:32Z: total 274.1s incl. catch-up; ETH 14:00/14:15
+  recovered backfilled via real engine; equity ran twice ($96.68, 3 closed);
+  journal 709 rows 0 duplicates. Report: plan/PDCA_15M_TIMEOUT_REPAIR_2026-12-21.md
