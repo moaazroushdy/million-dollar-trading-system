@@ -1,0 +1,121 @@
+{
+  "paper_unproven": true,
+  "threshold_atr": 0.25,
+  "episode_first_waits": 7,
+  "pre_fix_bug_excluded": 1,
+  "true_definition_episodes": 6,
+  "rows": [
+    {
+      "ts_utc": "2026-12-19T15:16:54.300877Z",
+      "symbol": "ETHUSDT",
+      "direction": "SHORT",
+      "regime": "SIDEWAYS_RANGE",
+      "clearance_atr": -2.1002,
+      "margin_atr": 2.3502,
+      "bucket": "far",
+      "cf_status": "CLOSED_BE_AFTER_TP1",
+      "cf_r": 0.294
+    },
+    {
+      "ts_utc": "2026-12-20T01:17:04.094957Z",
+      "symbol": "ETHUSDT",
+      "direction": "SHORT",
+      "regime": "SIDEWAYS_RANGE",
+      "clearance_atr": -5.2483,
+      "margin_atr": 5.4983,
+      "bucket": "far",
+      "cf_status": "CLOSED_BE_AFTER_TP1",
+      "cf_r": 0.293
+    },
+    {
+      "ts_utc": "2026-12-20T13:01:29.753073Z",
+      "symbol": "BTCUSDT",
+      "direction": "SHORT",
+      "regime": "CHOP_HAZARD",
+      "clearance_atr": -2.2371,
+      "margin_atr": 2.4871,
+      "bucket": "far",
+      "cf_status": "CLOSED_STOP",
+      "cf_r": -1.13
+    },
+    {
+      "ts_utc": "2026-12-20T13:02:00.682073Z",
+      "symbol": "ETHUSDT",
+      "direction": "SHORT",
+      "regime": "SIDEWAYS_RANGE",
+      "clearance_atr": -2.4276,
+      "margin_atr": 2.6776,
+      "bucket": "far",
+      "cf_status": "CLOSED_TP2",
+      "cf_r": 1.178
+    },
+    {
+      "ts_utc": "2026-12-20T21:20:17.326044Z",
+      "symbol": "ETHUSDT",
+      "direction": "SHORT",
+      "regime": "SIDEWAYS_RANGE",
+      "clearance_atr": -2.9605,
+      "margin_atr": 3.2105,
+      "bucket": "far",
+      "cf_status": "CLOSED_BE_AFTER_TP1",
+      "cf_r": 0.307
+    },
+    {
+      "ts_utc": "2026-12-21T02:47:22.559856Z",
+      "symbol": "ETHUSDT",
+      "direction": "SHORT",
+      "regime": "BEAR_TREND",
+      "clearance_atr": -0.0264,
+      "margin_atr": 0.2764,
+      "bucket": "near",
+      "cf_status": "PENDING_ENTRY",
+      "cf_r": null
+    }
+  ],
+  "buckets": {
+    "near": {
+      "episodes": 1,
+      "closed_cf": 0,
+      "cf_sum_r": null,
+      "cf_e_r": null,
+      "regimes": {
+        "BEAR_TREND": 1
+      },
+      "directions": {
+        "SHORT": 1
+      }
+    },
+    "mid": {
+      "episodes": 0,
+      "closed_cf": 0,
+      "cf_sum_r": null,
+      "cf_e_r": null,
+      "regimes": {},
+      "directions": {}
+    },
+    "far": {
+      "episodes": 5,
+      "closed_cf": 5,
+      "cf_sum_r": 0.942,
+      "cf_e_r": 0.1884,
+      "regimes": {
+        "SIDEWAYS_RANGE": 4,
+        "CHOP_HAZARD": 1
+      },
+      "directions": {
+        "SHORT": 5
+      }
+    }
+  },
+  "near_share": 0.1667,
+  "margin_median_atr": 2.5823,
+  "margin_min_atr": 0.2764,
+  "sensitivity_pass_episodes": {
+    "0.25": 0,
+    "0.0": 0,
+    "-0.5": 1,
+    "-1.0": 1,
+    "-2.0": 1
+  },
+  "verdict": "BINARY_VETO_THRESHOLD_INSENSITIVE"
+}

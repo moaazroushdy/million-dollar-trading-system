@@ -307,3 +307,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
 - First reading: 6/6 AVAILABLE BTC+ETH; basis real mean |rate| ~0.05%
   vs synthetic zero in bundle today. Wiring feeds into engine changes
   candidate population = new K + K40/K46/K48 epoch reset, owner call.
+
+## Pivot-margin audit (cycle 53, MaFin original, non-K)
+- Run `journal/pivot_margin_audit.py` at every PDCA cycle CHECK (after
+  supply_pacing): episode-first WAIT margin to +0.25 ATR gate,
+  near/mid/far buckets, threshold sensitivity -> PIVOT_MARGIN_AUDIT
+  .json/AR.md. Display only, no threshold change.
+- First reading: 6 true-definition episodes, near 1 (16.7%), median
+  margin 2.5823 ATR, sensitivity flat to -2 => BINARY_VETO. K46 gate
+  redesign, if ever, is a definition question, not threshold tuning.
