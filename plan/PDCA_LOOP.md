@@ -298,3 +298,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   bull passed-gate 0 all-history; ETA200 11.04y Phase-2 / 1.75y journal
   (n=1 blocked). Accelerant (universe/step) = new K + epoch reset,
   owner decision, not taken.
+
+## Derivatives data audit (cycle 52, MaFin original, non-K)
+- Run `journal/derivatives_data_audit.py` weekly at CHECK (after
+  supply_pacing): OKX public OI/long-short/taker (rubik period=5m;
+  15m unsupported), orderbook, liquidations (nested details[]), basis
+  from bundle spot vs futures -> DERIVATIVES_DATA_AUDIT.json/AR.md.
+- First reading: 6/6 AVAILABLE BTC+ETH; basis real mean |rate| ~0.05%
+  vs synthetic zero in bundle today. Wiring feeds into engine changes
+  candidate population = new K + K40/K46/K48 epoch reset, owner call.
