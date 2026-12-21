@@ -334,3 +334,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   >=50% of bull longs; else RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K.
   Empty input = NO_DIRECTIONAL_DATA (was QUEUE_K bug). Selftest 6/6,
   live n=19 NO_K verdict, md5 invariant. K=48, no gate change.
+
+## CHECK suite runner (cycle 56, 2026-12-21)
+- Run `journal/check_runner.py` as the single CHECK entry point every
+  PDCA cycle: frozen 14-step order v17 -> journal_integrity ->
+  check_status -> timing -> wait_cf -> v17_proximity -> stage_b_pacing
+  -> k40 -> k46 -> funnel -> k48 -> payoff -> supply -> pivot_margin
+  (derivatives weekly excluded). Writes CHECK_SUITE.json/AR.md, exits
+  nonzero on any step failure. Wrong-order manual run read integrity
+  119.6m old; runner live integrity age 0.0m, 14/14 green, md5 invariant.
