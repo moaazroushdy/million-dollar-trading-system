@@ -1084,3 +1084,46 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - Verified live 14:32Z: total 274.1s incl. catch-up; ETH 14:00/14:15
   recovered backfilled via real engine; equity ran twice ($96.68, 3 closed);
   journal 709 rows 0 duplicates. Report: plan/PDCA_15M_TIMEOUT_REPAIR_2026-12-21.md
+
+## Cycle 59 — 2026-12-21 16:54 EET (journal tail-gap alert, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 709 verdicts (685/3/21), alerts 0,
+  equity $96.68, 3 closed 0 wins 0 open, no new GO. K40 bull 0/200
+  blocked 11; K46 blocked 5 closed E -0.0912R PF 0.798, passed 1
+  -1.121R; K48 fwd 158 unlocked 0. Turtle v17 background: 0/200,
+  0 open. Something better? YES — due 14:45Z slot missing both
+  symbols, runner gone, integrity still 100%/no alerts (window
+  anchored at max candle_close present = dead runner invisible).
+- PLAN frozen first (PDCA_CYCLE59_PREFLIGHT.md): tail block
+  due=floor15(now-12m), TAIL_GAP iff missing_tail>=2, check_status
+  forwards TAIL_GAP only.
+- DO: selftest tail 0/1/2/5 alert only >=2, prior assertions OK;
+  live missing_tail=1/1 tail_lag 29.5m no alert by design; suite
+  14/14 ALL_GREEN 137.9s alerts 0; signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v5.8. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO. Report
+  PDCA_CYCLE59_REPORT.md. Next: verify TAIL_GAP fires if slots
+  still missing after 15:12Z / catch-up recovery.
+
+## 2026-12-21 — Claud engine timeout repair (runner only, non-K, K=48)
+- Failure: 15:15Z slot, engine index 2 (Claud) subprocess timeout 600.2s
+  both symbols, FAILURE rows 15:26Z, despite parallel repair + cron 1800s.
+- Profiling (BTC replay bundle, load ~7 on 1.5-CPU cell): Claud alone,
+  default BLAS threads (~10/engine; 2 symbols x 3 engines = ~60 threads):
+  killed unfinished at 694s wall / 440 CPU-s. Same bundle, thread env=1:
+  finished 137s wall / 28 CPU-s (internal total 98s). Root cause: BLAS
+  thread thrash under CPU quota + external load, not Monte Carlo paths
+  (1500x500 unchanged; no strategy/gate change).
+- Fix in journal/run_pdca_15m.py ONLY (MaFin/ai_forecast untouched):
+  (1) OMP/OPENBLAS/MKL/NUMEXPR/VECLIB threads=1 setdefault before numpy,
+  inherited by all engine subprocesses; (2) progress-aware deadline:
+  kill process group only on stall >420s (no new journal row) or cap
+  1200s, then journal pending slots as degraded WAIT (degraded=true,
+  direction/entry null, no signal fabricated) instead of FAILURE/dead run.
+- Verified: selftest PASS; cron run with fix journalled live 15:45Z +
+  catch-up 15:30Z/15:15Z real STAND ASIDE both symbols (~150s/slot-round
+  under load 7.8), oldest 15:00Z slots degraded WAIT labelled; journal
+  prefix md5 unchanged, 0 duplicate non-FAILURE rows. Report:
+  plan/PDCA_CLAUD_TIMEOUT_REPAIR_2026-12-21.md
+- Final version live: 16:00Z slot both symbols journalled 16:03:57Z
+  (lag 3.97m) under load 13.25, real verdicts, zero degraded/FAILURE.
