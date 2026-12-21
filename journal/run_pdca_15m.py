@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """PDCA DO: fresh OKX bundles -> MaFin signal BTC/ETH -> journal (+shot only on GO)."""
-import asyncio, fcntl, json, os, re, shutil, subprocess, sys, time, traceback, urllib.request
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+import asyncio, fcntl, json, multiprocessing, os, re, shutil, signal, subprocess, sys, time, traceback, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+# BLAS thread cap (2026-12-21 Claud timeout repair, measured): each engine
+# subprocess spawned ~10 BLAS threads; 2 symbols x 3 engines = ~60 threads
+# thrashing a 1.5-CPU cell. Claud alone, default threads: killed at 694s
+# wall / 440 CPU-s unfinished. Same bundle, threads=1: finished 137s wall /
+# 28 CPU-s under load ~3-6. Cap BEFORE numpy loads anywhere; inherited by
+# every engine subprocess. Math unchanged (same paths/seed/gates).
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 from datetime import datetime, timezone
 from pathlib import Path
 AUD = Path("/home/hatch/workspace/ai-forecast-audit")
@@ -308,9 +317,101 @@ async def main(symbols=("BTCUSDT", "ETHUSDT")):
                          "data_caveats": CAVEATS})
                 print(sym, "FAILURE", candle_ms, err)
 
+def degraded_row(sym, candle_ms, bundle_last_ms, price, reason):
+    """Honest abstention when the engine exceeds the internal deadline:
+    verdict WAIT, no direction/entry fabricated, clearly labelled."""
+    close_dt = datetime.fromtimestamp((candle_ms + 900000) / 1000, timezone.utc)
+    now = datetime.now(timezone.utc)
+    return {
+        "ts_utc": now.isoformat().replace("+00:00", "Z"),
+        "candle_open_ms": candle_ms,
+        "candle_close_utc": close_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "symbol": sym, "price": price, "regime": None,
+        "verdict": "WAIT", "direction": None, "entry": None,
+        "entry_zone": None, "stop": None, "target_tp1": None,
+        "target_tp2": None, "rr_tp2": None,
+        "key_reason": f"DEGRADED_ENGINE_TIMEOUT {reason}; abstain, no signal fabricated",
+        "degraded": True, "degraded_reason": reason,
+        "signal_file": None, "data_caveats": CAVEATS,
+        "backfilled": candle_ms != bundle_last_ms,
+        "registration_lag_min": round((now - close_dt).total_seconds() / 60, 2),
+        "atr14_15m": None, "pivot_price": None, "pivot_source": None,
+        "pivot_clearance_atr": None, "stop_atr": None, "timing_flags": [],
+        "entry_delay_bars": None, "mae_r": None, "mfe_r": None,
+        "bars_to_exit": None, "exit_reason": None,
+        "stop_first_then_target": None,
+    }
+
+def journal_degraded_pending(sym, reason):
+    """After a deadline kill, label every still-unjournaled slot in the
+    bundle's last 4 candles as degraded WAIT (never rewrite a row)."""
+    p = AUD / "repo/data" / f"{sym}-15m-market-bundle.json"
+    try:
+        bundle = json.loads(p.read_text())
+        candles = bundle["candles"]
+    except Exception as e:
+        print(sym, "DEGRADED no bundle to label slots:", e, flush=True)
+        return 0
+    last_ms = int(candles[-1]["time"])
+    by_t = {int(c["time"]): c for c in candles}
+    n = 0
+    for candle_ms in pending_slots(candles, sym, cap=4):
+        row = degraded_row(sym, candle_ms, last_ms,
+                           by_t[candle_ms]["close"], reason)
+        journal(row); n += 1
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+    return n
+
 def _run_symbol(sym):
+    os.setsid()  # own process group: deadline kill reaches engine children
     asyncio.run(main((sym,)))
     return sym
+
+def _journal_rows(sym):
+    p = J / "signals.jsonl"
+    if not p.exists(): return 0
+    return sum(1 for line in p.read_text().splitlines()
+               if f'"symbol": "{sym}"' in line)
+
+def run_symbols_parallel(symbols, deadline_s):
+    """Parallel symbols, progress-aware deadline: kill only on STALL (no
+    new journal row for PDCA_ENGINE_STALL_S, default 420s) or total cap
+    PDCA_ENGINE_DEADLINE_S (default 1200s) — slow-but-progressing catch-up
+    (measured ~150s/slot-round under load 7.8) is never killed. A killed
+    engine's slots are journalled degraded WAIT, not FAILURE/dead run."""
+    stall_s = float(os.environ.get("PDCA_ENGINE_STALL_S", "420"))
+    procs = {}
+    for sym in symbols:
+        p = multiprocessing.Process(target=_run_symbol, args=(sym,))
+        p.start(); procs[sym] = p
+    t0 = time.time()
+    for sym, p in procs.items():
+        rows, last_progress = _journal_rows(sym), time.time()
+        while p.is_alive():
+            p.join(15)
+            now = time.time()
+            r = _journal_rows(sym)
+            if r > rows:
+                rows, last_progress = r, now
+            if now - last_progress > stall_s or now - t0 > deadline_s:
+                break
+        if p.is_alive():
+            print(sym, f"ENGINE_DEADLINE_KILL after {time.time()-t0:.0f}s "
+                       f"(stall {stall_s:.0f}s / cap {deadline_s:.0f}s)",
+                  flush=True)
+            try: os.killpg(p.pid, signal.SIGTERM)
+            except Exception: p.terminate()
+            p.join(10)
+            if p.is_alive():
+                try: os.killpg(p.pid, signal.SIGKILL)
+                except Exception: p.kill()
+                p.join(10)
+            n = journal_degraded_pending(
+                sym, f"engine stall/cap exceeded (stall {stall_s:.0f}s, "
+                     f"cap {deadline_s:.0f}s)")
+            print(sym, "DEGRADED slots journalled", n, flush=True)
+        print("SYMBOL_DONE", sym, "exit", p.exitcode,
+              f"elapsed={time.time()-t0:.0f}s", flush=True)
 
 if __name__ == "__main__" and "--selftest" in sys.argv:
     assert align_wait_seconds(900 - 60) == 75
@@ -318,7 +419,11 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
     _m = _merge_candles([{"time": 1797000000000, "close": 1}],
                         [{"time": 1797000000000, "close": 2}])
     assert len(_m) == 1 and _m[0]["close"] == 2, _m
-    print("SELFTEST PASS align/merge")
+    assert os.environ["OMP_NUM_THREADS"] == "1"
+    _r = degraded_row("BTCUSDT", 1797865200000, 1797865200000, 45000.0, "test")
+    assert _r["verdict"] == "WAIT" and _r["degraded"] is True
+    assert _r["direction"] is None and _r["entry"] is None
+    print("SELFTEST PASS align/merge/threadcap/degraded")
     sys.exit(0)
 
 if __name__ == "__main__":
@@ -357,9 +462,9 @@ if __name__ == "__main__":
         if os.environ.get("PDCA_SEQUENTIAL") == "1":
             asyncio.run(main())
         else:
-            with ProcessPoolExecutor(max_workers=2) as ex:
-                for _sym in ex.map(_run_symbol, ["BTCUSDT", "ETHUSDT"]):
-                    print("SYMBOL_DONE", _sym, flush=True)
+            run_symbols_parallel(
+                ["BTCUSDT", "ETHUSDT"],
+                float(os.environ.get("PDCA_ENGINE_DEADLINE_S", "1200")))
     finally:
         run_equity("finally")
         try:
