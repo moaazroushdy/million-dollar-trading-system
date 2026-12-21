@@ -316,3 +316,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
 - First reading: 6 true-definition episodes, near 1 (16.7%), median
   margin 2.5823 ATR, sensitivity flat to -2 => BINARY_VETO. K46 gate
   redesign, if ever, is a definition question, not threshold tuning.
+
+## GO timing false-alert fix (cycle 54, 2026-12-21)
+- First schema-era GO passed the pivot gate (ETH SHORT BEAR
+  2026-12-21T03:00Z, clearance +0.4075 ATR, paper OPEN fill 1499.97,
+  risk $0.9778, 0.864x). check_status false-alerted missing timing:
+  TIMING_FIELDS required entry_delay_bars, an outcome field journalled
+  null at signal time. Fixed to signal-time fields only
+  (pivot_clearance_atr, stop_atr); synthetic 3/3, live alerts [],
+  md5 invariant. K=48, no gate/epoch change. GEMINI v5.3.
