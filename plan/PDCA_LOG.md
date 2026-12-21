@@ -987,3 +987,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   n=90, E-0.108R, PF0.77; OOS E-0.314R. Candidates K40 BULL-only etc.
   all mined-window, none proven — NOT pushed. ai_forecast pushes: ZERO.
   Report plan/MAFIN_REUPLOAD_2026-12-21.md. K=48, paper only.
+
+## 2026-12-21 — MaFin run + backtest (owner order "شغله واعمل باكتيست")
+- Backend from repo_new health 200; live BTC $45,617.1 / ETH $1,506.41
+  2026-12-21T05:15Z both STAND ASIDE (DOWN/bearish, 71%, pivot clearance
+  negative both ways). Server killed after. No Telegram, secrets untouched.
+- Own backtest literal 10d BTC+ETH step720 fee6/slip2.25: 40/40, 0 trades,
+  +0.00R, NEEDS_CALIBRATION.
+- Phase 2 recompute matches record: opt portfolio 84/-5.15R/PF0.86,
+  raw 160/E-0.061; BULL +4.73R only positive cell; SHORT -11.46R defect.
+- Owner settings (BTC/ETH/SOL 200d step30 fee4/slip1.5): literal = 28,800
+  steps, infeasible in-session; step720 attempt stopped in cache prep
+  (0/1200 after ~7m). Records estimate last-200d friction-adjusted:
+  n=12, E-0.470R, PF0.12, OOS E-0.803 — direction only, step deviation.
+- Report plan/MAFIN_RUN_BACKTEST_2026-12-21.md. ai_forecast pushes: ZERO.
