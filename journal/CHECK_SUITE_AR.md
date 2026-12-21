@@ -1,0 +1,18 @@
+# مجموعة فحص PDCA — CHECK SUITE (ورقي / غير مثبت)
+- توليد: 2026-12-21T08:59:52.787018+00:00
+- الحكم: ALL_GREEN — فشل: لا شيء
+- مستبعد أسبوعي: derivatives_data_audit
+- turtle_v17_shadow: exit=0 SHADOW_STATUS {"run_utc": "2026-12-21T08:57:49.563681+00:00", "alerts": 0, "signals": 0, "open_positions": [], "closed_trades": 0, "cum_pod_r": 0.0, "hwm_pod_r"
+- journal_integrity: exit=0 {"generated_utc": "2026-12-21T08:57:58.103176+00:00", "paper_unproven": true, "rows": 663, "verdicts": {"STAND ASIDE": 644, "TACTICAL GO": 3, "WAIT": 16}, "per_
+- check_status: exit=0 {"generated_utc": "2026-12-21T08:57:58.157717+00:00", "paper_unproven": true, "verdicts_total": 663, "verdicts": {"STAND ASIDE": 644, "TACTICAL GO": 3, "WAIT": 
+- timing_outcomes: exit=0 {"generated_utc": "2026-12-21T08:58:08.259962+00:00", "paper_unproven": true, "horizon_h": 24, "aggregate": {"closed_trades": 3, "median_mae_r": 1.1185, "median
+- wait_counterfactual: exit=0 {"generated_utc": "2026-12-21T08:59:26.743500+00:00", "paper_unproven": true, "aggregate": {"wait_signals": 16, "episodes": 7, "cf_closed": 15, "cf_sum_r_per_si
+- v17_proximity: exit=0 {"generated_utc": "2026-12-21T08:59:35.470309+00:00", "paper_unproven": true, "entry_channel_bars": 120, "near_atr_display_only": 1.0, "symbols": [{"symbol": "L
+- stage_b_pacing: exit=0 {"generated_utc": "2026-12-21T08:59:35.530842+00:00", "paper_unproven": true, "shadow_positions": 0, "adopted_primary_utc": "2026-12-19T16:21:00+00:00", "elapse
+- k40_bull_cell: exit=0 K40_BULL_CELL bull_closed_episodes=0/200 bull_e_r=None other_closed_episodes=1 forward_blocked=6 pre_spec_candidates=2 verdict=MONITORING_ONLY_EDGE_NOT_PROVEN
+- k46_pivot_shadow: exit=0 K46_PIVOT_SHADOW blocked_closed_episodes=4/200 blocked_e_r=-0.193 passed_closed_episodes=1 pre_spec_blocked=10 pre_spec_passed=2 verdict=MONITORING_ONLY_EDGE_NO
+- candidate_funnel: exit=0 CANDIDATE_FUNNEL bull_cand_pos=10/125 verdict=DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN
+- k48_bias_shadow: exit=0 K48_BIAS_SHADOW forward=112 unlocked_episodes=0 bull_long_episodes=0 verdict=MONITORING_ONLY_EDGE_NOT_PROVEN
+- payoff_template_audit: exit=0 PAYOFF_AUDIT n=19 unique_rr=[1.65, 1.77, 1.79, 1.87, 1.88, 1.93, 2.63] verdict=RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K
+- supply_pacing: exit=0 SUPPLY_PACING bull_fwd=0 eta200_phase2_y=11.04 eta200_journal_y=1.97 verdict=SUPPLY_IS_BINDING_ACCELERANT_IS_OWNER_DECISION
+- pivot_margin_audit: exit=0 PIVOT_MARGIN episodes=6 near=1 mid=0 far=5 near_share=0.1667 median_margin=2.5823 verdict=BINARY_VETO_THRESHOLD_INSENSITIVE
