@@ -1,0 +1,89 @@
+{
+  "generated_utc": "2026-12-21T00:57:52.638224+00:00",
+  "paper_unproven": true,
+  "symbols": {
+    "BTCUSDT": {
+      "open_interest": {
+        "code": "0",
+        "rows": 576,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "long_short_ratios": {
+        "code": "0",
+        "rows": 576,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "taker_flow": {
+        "code": "0",
+        "rows": 72,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "order_book": {
+        "code": "0",
+        "rows": 40,
+        "newest_age_h": -0.001,
+        "verdict": "AVAILABLE"
+      },
+      "liquidations": {
+        "code": "0",
+        "rows": 20,
+        "newest_age_h": 0.029,
+        "verdict": "AVAILABLE"
+      },
+      "basis": {
+        "rows": 2975,
+        "last_basis_rate": -0.000412,
+        "mean_abs_basis_rate": 0.000493,
+        "nonzero_share": 1.0,
+        "verdict": "AVAILABLE"
+      }
+    },
+    "ETHUSDT": {
+      "open_interest": {
+        "code": "0",
+        "rows": 576,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "long_short_ratios": {
+        "code": "0",
+        "rows": 576,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "taker_flow": {
+        "code": "0",
+        "rows": 72,
+        "newest_age_h": 0.048,
+        "verdict": "AVAILABLE"
+      },
+      "order_book": {
+        "code": "0",
+        "rows": 40,
+        "newest_age_h": -0.002,
+        "verdict": "AVAILABLE"
+      },
+      "liquidations": {
+        "code": "0",
+        "rows": 20,
+        "newest_age_h": 0.029,
+        "verdict": "AVAILABLE"
+      },
+      "basis": {
+        "rows": 2975,
+        "last_basis_rate": -0.000491,
+        "mean_abs_basis_rate": 0.000502,
+        "nonzero_share": 1.0,
+        "verdict": "AVAILABLE"
+      }
+    }
+  },
+  "available_per_symbol": {
+    "BTCUSDT": 6,
+    "ETHUSDT": 6
+  },
+  "verdict": "WIRING_FEASIBLE_OWNER_EPOCH_DECISION"
+}
