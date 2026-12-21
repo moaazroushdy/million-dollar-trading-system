@@ -897,3 +897,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   now priced while forward epoch is only 0.49d old). CHECK-order wired,
   GEMINI v5.0. K=48, paper only, edge NOT proven.
   Report PDCA_CYCLE51_REPORT.md.
+
+## Cycle 52 — 2026-12-21 02:54 EET (derivatives data audit, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 599 verdicts, equity $97.78, alerts [];
+  K40 0/200 fwd blocked 3; K46 blocked 3/200 E +0.1183R (n=3);
+  funnel BULL cand>0 10/125; K48 forward 48 unlocked 0. Turtle v17
+  background: 0/200, LTC 1.077 ATR, one line. Something better? YES —
+  degraded-derivatives caveat on every verdict; audit real feeds.
+- PLAN frozen first (PDCA_CYCLE52_PREFLIGHT.md): non-K read-only probe
+  6 OKX feeds x BTC/ETH, frozen AVAILABLE/WIRING_FEASIBLE rules.
+- DO: journal/derivatives_data_audit.py selftest 6/6, idempotent, md5
+  invariant. Rubik period=15m unsupported (400/51000) -> 5m superset,
+  deviation reported. 6/6 AVAILABLE both: OI/LS 576 rows age 0.048h,
+  taker 72, orderbook live, liquidations fresh, basis real from spot
+  already fetched (2,975 rows, mean |basis| ~0.05% vs synthetic 0).
+- ACT: WIRING_FEASIBLE_OWNER_EPOCH_DECISION; wiring = new K + epoch
+  reset K40/K46/K48, owner call, not taken. CHECK-order wired,
+  GEMINI v5.1. K=48, paper only, edge NOT proven.
+  Report PDCA_CYCLE52_REPORT.md.
