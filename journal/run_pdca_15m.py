@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """PDCA DO: fresh OKX bundles -> MaFin signal BTC/ETH -> journal (+shot only on GO)."""
-import asyncio, json, os, re, shutil, subprocess, sys, time, traceback
+import asyncio, fcntl, json, os, re, shutil, subprocess, sys, time, traceback, urllib.request
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 AUD = Path("/home/hatch/workspace/ai-forecast-audit")
 J = Path("/home/hatch/workspace/million-dollar-system/journal")
 J.mkdir(parents=True, exist_ok=True); (J / "shots").mkdir(exist_ok=True)
 sys.path.insert(0, str(AUD / "repo"))
+RUN_START = time.time()
+SOFT_DEADLINE_S = float(os.environ.get("PDCA_SOFT_DEADLINE_S", "600"))
 CAVEATS = ("OKX public (Binance geo-blocked 451); funding present; "
            "OI/long-short/taker/orderbook/liquidations empty (degraded derivatives); "
            "taker ratio neutral 0.5; basis synthetic zero")
@@ -105,7 +108,84 @@ def timing_fields(bundle, c, last):
         "stop_first_then_target": None,
     }
 
-async def main():
+
+def run_equity(tag):
+    """Equity tracker must never be skipped by an engine timeout (2026-12-21
+    repair): run FIRST at start and again in finally after the engine."""
+    t0 = time.time()
+    try:
+        e = subprocess.run([sys.executable, str(J / "equity_tracker.py")],
+                           capture_output=True, text=True, timeout=180)
+        print(f"EQUITY[{tag}] {time.time()-t0:.1f}s", e.stdout.strip(), flush=True)
+        if e.returncode != 0:
+            print("EQUITY_TRACKER_FAILURE", (e.stderr or "")[-500:], flush=True)
+    except Exception as e:
+        print("EQUITY_TRACKER_FAILURE", type(e).__name__, e, flush=True)
+
+def _okx_get(path):
+    req = urllib.request.Request("https://www.okx.com" + path,
+                                 headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())
+
+def _candle_row(x, swap):
+    vol = float(x[6]) if swap else float(x[5])
+    return {"time": int(x[0]), "open": float(x[1]), "high": float(x[2]),
+            "low": float(x[3]), "close": float(x[4]), "volume": vol,
+            "quote_volume": float(x[7]) if len(x) > 7 else 0,
+            "number_of_trades": 0, "taker_buy_base_volume": vol / 2,
+            "taker_buy_quote_volume": 0, "taker_buy_ratio": 0.5,
+            "delta_base": 0.0, "cumulative_delta": 0.0}
+
+def _merge_candles(old, new, days=31):
+    """Cache reuse (2026-12-21 repair): merge fresh page(s) into cached
+    bundle candles instead of refetching 31d x 4 series (~40 requests)
+    every 15m. Dedupe by time, fresh wins, drop forming, trim to window."""
+    by_t = {int(c["time"]): c for c in old}
+    for c in new:
+        by_t[int(c["time"])] = c
+    now = int(time.time() * 1000)
+    start = now - days * 86400000
+    return [by_t[t] for t in sorted(by_t) if start <= t and t + 900000 <= now]
+
+def build_bundle(sym):
+    """Incremental OKX bundle for one symbol; full 31d fetch only when
+    cache missing/stale (>2d gap) or PDCA_FULL_BUNDLE=1."""
+    swap = sym.replace("USDT", "-USDT-SWAP"); spot = sym.replace("USDT", "-USDT")
+    p = AUD / "repo/data" / f"{sym}-15m-market-bundle.json"
+    cached = None
+    if p.exists() and os.environ.get("PDCA_FULL_BUNDLE") != "1":
+        try: cached = json.loads(p.read_text())
+        except Exception: cached = None
+    def fetch(inst, full):
+        rows, after = {}, int(time.time() * 1000)
+        start = after - 31 * 86400000
+        while True:
+            d = _okx_get(f"/api/v5/market/history-candles?instId={inst}&bar=15m&after={after}&limit=300")["data"]
+            if not d: break
+            for x in d: rows[int(x[0])] = _candle_row(x, inst.endswith("SWAP"))
+            after = min(int(x[0]) for x in d)
+            if not full or len(d) < 300 or after <= start: break
+        return list(rows.values())
+    last_cached = int(cached["candles"][-1]["time"]) if cached and cached.get("candles") else 0
+    full = not cached or (time.time() * 1000 - last_cached) > 2 * 86400000
+    fut = _merge_candles([] if full else cached["candles"], fetch(swap, full))
+    spt = _merge_candles([] if full else cached.get("spot_candles", []), fetch(spot, full))
+    fh = _okx_get(f"/api/v5/public/funding-rate-history?instId={swap}&limit=100")["data"]
+    funding = [{"time": int(x["fundingTime"]), "funding_rate": float(x["fundingRate"]),
+                "mark_price": 0} for x in fh]
+    basis = [{"time": c["time"], "spot_price": c["close"], "futures_price": c["close"],
+              "basis_usd": 0.0, "basis_rate": 0.0} for c in fut]
+    bundle = {"metadata": {"symbol": sym, "exchange": "OKX (Binance geo-blocked on this VM)",
+              "market": "USDT_PERPETUAL", "primary_timeframe": "15m", "timezone": "UTC",
+              "generated_at": int(time.time() * 1000), "history_days": 31},
+              "candles": fut, "spot_candles": spt, "funding": funding,
+              "open_interest": [], "long_short_ratios": [], "taker_flow": [],
+              "basis": basis, "order_book": [], "liquidations": []}
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(bundle))
+    return sym, len(fut), fut[-1]["time"], "full" if full else "incremental"
+
+async def main(symbols=("BTCUSDT", "ETHUSDT")):
     from backend.services.orchestrator import execute_full_analysis
     if os.environ.get("PDCA_NO_ALIGN") == "1":
         print("ALIGN disabled via PDCA_NO_ALIGN=1")
@@ -115,9 +195,11 @@ async def main():
         if wait > 0:
             await asyncio.sleep(wait)
     try:
-        out = subprocess.run([sys.executable, str(AUD / "build_bundle_okx.py")],
-                             check=True, capture_output=True, text=True, timeout=600)
-        print(out.stdout.strip())
+        _t0 = time.time()
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            for sym, n, last_ms, mode in ex.map(build_bundle, list(symbols)):
+                print(sym, "bundle", mode, "candles", n, "last", last_ms, flush=True)
+        print(f"TIMING bundle_s={time.time()-_t0:.1f}", flush=True)
     except Exception as e:
         err = f"{type(e).__name__}: {e} {getattr(e,'stderr','') or ''}"[:500]
         journal({"ts_utc": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
@@ -125,7 +207,7 @@ async def main():
                  "data_caveats": CAVEATS})
         print("FAILURE build_bundle:", err); return
     stamp = time.strftime("%Y%m%d-%H%M", time.gmtime())
-    for sym in ["BTCUSDT", "ETHUSDT"]:
+    for sym in symbols:
         bundle_p = AUD / "repo/data" / f"{sym}-15m-market-bundle.json"
         try:
             bundle = json.loads(bundle_p.read_text())
@@ -141,7 +223,12 @@ async def main():
             print(sym, "no pending slots in last 4 candles; skip"); continue
         if len(slots) > 1:
             print(sym, "CATCHUP pending slots", slots)
-        for candle_ms in slots:
+        for candle_ms in sorted(slots, reverse=True):
+            if candle_ms != bundle_last_ms and time.time() - RUN_START > SOFT_DEADLINE_S:
+                print(sym, "CATCHUP_DEFERRED", candle_ms,
+                      f"elapsed={time.time()-RUN_START:.0f}s>{SOFT_DEADLINE_S:.0f}s", flush=True)
+                continue
+            _slot_t0 = time.time()
             try:
                 backfilled = candle_ms != bundle_last_ms
                 sliced = dict(bundle)
@@ -210,6 +297,7 @@ async def main():
                     print(sym, "SHOT", row["screenshot"], row["screenshot_error"] or "")
                 journal(row)
                 print(json.dumps(row, ensure_ascii=False))
+                print(f"TIMING {sym} slot_s={time.time()-_slot_t0:.1f} backfilled={backfilled}", flush=True)
             except Exception as e:
                 err = f"{type(e).__name__}: {e}"[:500]
                 traceback.print_exc()
@@ -220,44 +308,66 @@ async def main():
                          "data_caveats": CAVEATS})
                 print(sym, "FAILURE", candle_ms, err)
 
-# v17 PRIMARY Stage B (owner decision cycle 35): run FIRST in every 15m
-# DO run. Cycle 37 found this was documented but never wired — v17 only
-# ran in hourly PDCA cycles, so entry/exit alerts lagged up to ~1h after
-# a 4H close. Align to the boundary first (same wait main() applies, so
-# v17 sees the just-closed 4H bar; main()'s own align then computes ~0).
-# Failure prints V17_FAILURE and never blocks the 15m engine.
-try:
-    if os.environ.get("PDCA_NO_ALIGN") != "1":
-        _wait = align_wait_seconds(time.time())
-        if _wait:
-            print(f"ALIGN_WAIT {_wait:.1f}s (v17+engine)", flush=True)
-            time.sleep(_wait)
-    _v = subprocess.run([sys.executable, str(J / "turtle_v17_paper.py")],
-                        capture_output=True, text=True, timeout=300)
-    print(_v.stdout.strip(), flush=True)
-    if _v.returncode != 0:
-        print("V17_FAILURE", (_v.stderr or "")[-500:], flush=True)
-except Exception as _e:
-    print("V17_FAILURE", type(_e).__name__, _e, flush=True)
+def _run_symbol(sym):
+    asyncio.run(main((sym,)))
+    return sym
 
-asyncio.run(main())
-# Paper $100 cumulative equity tracker: prints ALERT_EQUITY_CLOSED lines for
-# newly closed GO trades (balance after trade) for alert delivery.
-try:
-    e = subprocess.run([sys.executable, str(J / "equity_tracker.py")],
-                       capture_output=True, text=True, timeout=300)
-    print(e.stdout.strip())
-    if e.returncode != 0:
-        print("EQUITY_TRACKER_FAILURE", (e.stderr or "")[-500:])
-except Exception as e:
-    print("EQUITY_TRACKER_FAILURE", type(e).__name__, e)
-# K40 bull-cell ledger (cycle 45, MaFin original): read-only cell scoring
-# per plan/MAFIN_K40_FROZEN_SPEC.md; failure never blocks the engine.
-try:
-    k = subprocess.run([sys.executable, str(J / "k40_bull_cell.py")],
-                       capture_output=True, text=True, timeout=300)
-    print(k.stdout.strip())
-    if k.returncode != 0:
-        print("K40_LEDGER_FAILURE", (k.stderr or "")[-500:])
-except Exception as e:
-    print("K40_LEDGER_FAILURE", type(e).__name__, e)
+if __name__ == "__main__" and "--selftest" in sys.argv:
+    assert align_wait_seconds(900 - 60) == 75
+    assert align_wait_seconds(100) == 0.0
+    _m = _merge_candles([{"time": 1797000000000, "close": 1}],
+                        [{"time": 1797000000000, "close": 2}])
+    assert len(_m) == 1 and _m[0]["close"] == 2, _m
+    print("SELFTEST PASS align/merge")
+    sys.exit(0)
+
+if __name__ == "__main__":
+    # Skip-if-in-flight (2026-12-21 repair): overlapping cron dispatches
+    # used to stack full engines and push each other past the 900s
+    # deadline. flock is released by the OS if a run is killed.
+    _lock_f = open(J / ".run_pdca_15m.lock", "w")
+    try:
+        fcntl.flock(_lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("SKIP_IN_FLIGHT another run holds the lock", flush=True)
+        run_equity("skip-in-flight")
+        sys.exit(0)
+    run_equity("first")  # closes never wait on the engine again
+    try:
+        # v17 PRIMARY Stage B (owner decision cycle 35), failure-isolated.
+        try:
+            if os.environ.get("PDCA_NO_ALIGN") != "1":
+                _wait = align_wait_seconds(time.time())
+                if _wait:
+                    print(f"ALIGN_WAIT {_wait:.1f}s (v17+engine)", flush=True)
+                    time.sleep(_wait)
+            _t0 = time.time()
+            _v = subprocess.run([sys.executable, str(J / "turtle_v17_paper.py")],
+                                capture_output=True, text=True, timeout=180)
+            print(_v.stdout.strip(), flush=True)
+            print(f"TIMING v17_s={time.time()-_t0:.1f}", flush=True)
+            if _v.returncode != 0:
+                print("V17_FAILURE", (_v.stderr or "")[-500:], flush=True)
+        except Exception as _e:
+            print("V17_FAILURE", type(_e).__name__, _e, flush=True)
+        # Parallel BTC/ETH (2026-12-21 repair): separate processes, since
+        # orchestrator _ANALYSIS_LOCK serializes in-process and each
+        # symbol's bundle/report files are per-symbol. PDCA_SEQUENTIAL=1
+        # restores the old path. Journal appends are single-line O_APPEND.
+        if os.environ.get("PDCA_SEQUENTIAL") == "1":
+            asyncio.run(main())
+        else:
+            with ProcessPoolExecutor(max_workers=2) as ex:
+                for _sym in ex.map(_run_symbol, ["BTCUSDT", "ETHUSDT"]):
+                    print("SYMBOL_DONE", _sym, flush=True)
+    finally:
+        run_equity("finally")
+        try:
+            k = subprocess.run([sys.executable, str(J / "k40_bull_cell.py")],
+                               capture_output=True, text=True, timeout=180)
+            print(k.stdout.strip(), flush=True)
+            if k.returncode != 0:
+                print("K40_LEDGER_FAILURE", (k.stderr or "")[-500:], flush=True)
+        except Exception as e:
+            print("K40_LEDGER_FAILURE", type(e).__name__, e, flush=True)
+        print(f"TIMING total_s={time.time()-RUN_START:.1f}", flush=True)
