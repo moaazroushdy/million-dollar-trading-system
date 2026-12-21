@@ -1,33 +1,33 @@
 {
- "generated_utc": "2026-12-20T20:55:24.327084+00:00",
+ "generated_utc": "2026-12-21T04:59:20.269685+00:00",
  "paper_unproven": true,
- "verdicts_total": 567,
+ "verdicts_total": 631,
  "verdicts": {
-  "STAND ASIDE": 553,
-  "TACTICAL GO": 2,
-  "WAIT": 12
+  "STAND ASIDE": 612,
+  "TACTICAL GO": 3,
+  "WAIT": 16
  },
- "last_signal_age_min": 8.2,
- "go_verdicts": 2,
+ "last_signal_age_min": 11.8,
+ "go_verdicts": 3,
  "go_missing_timing": 0,
  "go_pre_timing_schema": 2,
  "equity_usd": 97.78,
  "equity_cumulative_pnl_usd": -2.22,
  "equity_closed": 2,
- "equity_open_or_pending": 0,
+ "equity_open_or_pending": 1,
  "equity_stale_open_gt24h": 0,
  "runners": {
   "v17_primary": {
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 0.2
+   "last_run_age_min": 14.1
   },
   "v11_archived": {
    "closed_trades": 0,
    "open_positions": 0,
    "cum_pod_r": 0.0,
-   "last_run_age_min": 1721.3
+   "last_run_age_min": 2205.2
   }
  },
  "bar_parity_v17_v11archived": false,
@@ -39,8 +39,8 @@
  "integrity_post_fix": {
   "generated_age_min": 0.0,
   "min_coverage_pct": 100.0,
-  "lag_median_min": 2.0,
-  "lag_p95_min": 3.02,
+  "lag_median_min": 1.99,
+  "lag_p95_min": 3.45,
   "lag_max_min": 7.71,
   "legacy_high_lag_rows_in_24h": 0,
   "lag_alert_clears_after_utc": null
