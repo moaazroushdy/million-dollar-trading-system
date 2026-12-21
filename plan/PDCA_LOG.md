@@ -954,3 +954,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   definition question, not threshold tuning. CHECK-order wired,
   GEMINI v5.2. K=48, paper only, edge NOT proven.
   Report PDCA_CYCLE53_REPORT.md.
+
+## Cycle 54 — 2026-12-21 06:54 EET (GO timing false-alert fix, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 631 verdicts (612/3/16), equity $97.78,
+  2 closed 1 OPEN; NEW first schema-era GO passing pivot gate: ETH SHORT
+  BEAR 2026-12-21T03:00Z clearance +0.4075 ATR, fill 1499.97, risk
+  $0.9778, notional $84.44, 0.864x, unrealized -$0.5517 (paper/unproven).
+  K40 bull 0/200, OTHER 1 provisional, fwd blocked 6; K46 blocked 3/200
+  E +0.1183R, PASSED arm first provisional episode; funnel BULL 10/125;
+  K48 fwd 80 unlocked 0. Turtle v17 background: 0/200, LTC 1.644 ATR.
+  Something better? YES — GO false-alerted missing timing.
+- PLAN frozen first (PDCA_CYCLE54_PREFLIGHT.md): check_status required
+  entry_delay_bars (outcome field, null at signal time by design).
+- DO: TIMING_FIELDS = signal-time only; synthetic 3/3 (null outcome
+  silent / null pivot alerts / pre-schema counted); live alerts [];
+  md5 invariant signals/equity.
+- ACT: fix adopted, PDCA_LOOP + GEMINI v5.3. K=48, paper only, edge NOT
+  proven. MaFin code untouched pending owner's revert commit.
+  Report PDCA_CYCLE54_REPORT.md.
