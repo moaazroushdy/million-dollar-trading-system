@@ -11,7 +11,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-TIMING_FIELDS = ["pivot_clearance_atr", "stop_atr", "entry_delay_bars"]
+# Signal-time timing fields only (cycle 54): entry_delay_bars/mae_r/mfe_r
+# are outcome fields journalled null at signal time by design — requiring
+# them false-alerted on every schema-era GO (first: 2026-12-21T03:00Z).
+TIMING_FIELDS = ["pivot_clearance_atr", "stop_atr"]
 
 
 def parse_ts(s):
