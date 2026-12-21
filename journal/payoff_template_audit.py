@@ -7,6 +7,12 @@ template constant per (regime, direction) cell? Verdict rule frozen:
 every cell <=2 unique rr AND within-cell stdev <0.05 -> template
 constant -> rr_tp2 payoff gate REJECTED as mechanism. Changes no
 gate/alert/equity/epoch. Paper only, MaFin-original edge NOT proven.
+
+Cycle 55 guard (plan/PDCA_CYCLE55_PREFLIGHT.md): rr varying in one cell
+is not enough to queue a payoff-gate K. If every threshold that kills
+>=1 row also kills >=50% of BULL_TREND|LONG rows (the only positive
+cell, K40), verdict is RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K.
+Empty input -> NO_DIRECTIONAL_DATA (was QUEUE_K, bug).
 """
 import collections, json, statistics, sys
 from datetime import datetime, timezone
@@ -37,20 +43,34 @@ def audit(rows):
             "verdicts": dict(collections.Counter(r["verdict"] for r in rs)),
         }
     thresholds = {}
+    bull = [r for r in dirr if r.get("regime") == "BULL_TREND"
+            and r.get("direction") == "LONG"]
     for t in THRESHOLDS:
         kept = [r for r in dirr if r["rr_tp2"] >= t]
+        bull_kept = sum(1 for r in bull if r["rr_tp2"] >= t)
         thresholds[str(t)] = {
             "kept": len(kept), "killed": len(dirr) - len(kept),
             "kept_cells": sorted({f"{r.get('regime')}|{r.get('direction')}" for r in kept}),
+            "bull_long_n": len(bull), "bull_long_kept": bull_kept,
+            "bull_long_killed": len(bull) - bull_kept,
         }
+    if not dirr:
+        verdict = "NO_DIRECTIONAL_DATA"
+    elif template:
+        verdict = "RR_TEMPLATE_CONSTANT_PAYOFF_GATE_REJECTED"
+    elif bull and all(v["bull_long_killed"] * 2 >= len(bull)
+                      for v in thresholds.values() if v["killed"] >= 1) \
+            and any(v["killed"] >= 1 for v in thresholds.values()):
+        verdict = "RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K"
+    else:
+        verdict = "RR_DISCRIMINATES_QUEUE_K_SPEC"
     return {
         "directional_n": len(dirr),
         "unique_rr_values": dict(sorted(collections.Counter(
             r["rr_tp2"] for r in dirr).items())),
         "cells": cell_out, "thresholds": thresholds,
         "template_constant": template and bool(dirr),
-        "verdict": ("RR_TEMPLATE_CONSTANT_PAYOFF_GATE_REJECTED" if template and dirr
-                    else "RR_DISCRIMINATES_QUEUE_K_SPEC"),
+        "verdict": verdict,
     }
 
 def selftest():
@@ -62,8 +82,20 @@ def selftest():
     assert a["directional_n"] == 3 and a["template_constant"], a
     rows2 = [dict(base, rr_tp2=v) for v in (1.2, 1.9, 2.6)]
     assert not audit(rows2)["template_constant"]
-    assert audit([])["verdict"] == "RR_DISCRIMINATES_QUEUE_K_SPEC"
-    print("SELFTEST 3/3 PASS")
+    assert audit(rows2)["verdict"] == "RR_DISCRIMINATES_QUEUE_K_SPEC"
+    assert audit([])["verdict"] == "NO_DIRECTIONAL_DATA"
+    # cycle 55: rr varies in BEAR but thresholds kill most BULL longs
+    rows3 = [dict(base, regime="BEAR_TREND", rr_tp2=v) for v in (1.79, 1.88, 2.63)]
+    rows3 += [dict(base, regime="BULL_TREND", direction="LONG", rr_tp2=1.65)] * 4
+    rows3 += [dict(base, regime="BULL_TREND", direction="LONG", rr_tp2=1.88)]
+    a3 = audit(rows3)
+    assert a3["verdict"] == "RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K", a3
+    assert a3["thresholds"]["1.7"]["bull_long_killed"] == 4
+    # bull rr high enough to survive thresholds -> queue verdict returns
+    rows4 = [dict(base, regime="BEAR_TREND", rr_tp2=v) for v in (1.2, 1.9, 2.6)]
+    rows4 += [dict(base, regime="BULL_TREND", direction="LONG", rr_tp2=2.1)] * 3
+    assert audit(rows4)["verdict"] == "RR_DISCRIMINATES_QUEUE_K_SPEC"
+    print("SELFTEST 6/6 PASS")
 
 def main():
     if "--selftest" in sys.argv:
@@ -81,7 +113,8 @@ def main():
                      f"breakeven win%={c['breakeven_win_pct']} "
                      f"stop_atr {c['stop_atr_min']}..{c['stop_atr_max']}")
     for t, v in out["thresholds"].items():
-        lines.append(f"- RR>={t}: kept {v['kept']} killed {v['killed']} cells {v['kept_cells']}")
+        lines.append(f"- RR>={t}: kept {v['kept']} killed {v['killed']} cells {v['kept_cells']} "
+                     f"bull_long kept {v['bull_long_kept']}/{v['bull_long_n']}")
     lines.append("\nPaper only. MaFin-original edge NOT proven. No gate changed.")
     (J / "PAYOFF_TEMPLATE_AUDIT_AR.md").write_text("\n".join(lines) + "\n")
     print(f"PAYOFF_AUDIT n={out['directional_n']} unique_rr={list(out['unique_rr_values'])} "

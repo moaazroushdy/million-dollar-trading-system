@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-20T08:55:14.567944+00:00",
+ "generated_utc": "2026-12-21T06:55:44.561824+00:00",
  "paper_unproven": true,
  "horizon_h": 24,
  "aggregate": {
-  "closed_trades": 2,
-  "median_mae_r": 1.4838,
-  "median_mfe_r": 0.3,
-  "stop_first_then_target_rate": 0.5
+  "closed_trades": 3,
+  "median_mae_r": 1.1185,
+  "median_mfe_r": 0.0,
+  "stop_first_then_target_rate": 0.3333
  },
  "trades": [
   {
@@ -48,6 +48,26 @@
    "candles_held_1m": 94,
    "candles_window_1m": 1440,
    "window_complete": true
+  },
+  {
+   "id": "ETHUSDT_2026-12-21T03:00:00Z",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "status": "CLOSED_STOP",
+   "exit_reason": "CLOSED_STOP",
+   "r_multiple": -1.121,
+   "mae_r": 1.0345,
+   "mfe_r": 0.0,
+   "entry_delay_min": 0.98,
+   "entry_delay_bars15": 0.065,
+   "minutes_to_exit": 195.0,
+   "bars15_to_exit": 13.0,
+   "time_to_tp1_min": null,
+   "stop_first_then_target": false,
+   "stop_first_then_tp2": false,
+   "candles_held_1m": 196,
+   "candles_window_1m": 233,
+   "window_complete": false
   }
  ]
 }

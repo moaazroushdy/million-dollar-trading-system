@@ -325,3 +325,12 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   null at signal time. Fixed to signal-time fields only
   (pivot_clearance_atr, stop_atr); synthetic 3/3, live alerts [],
   md5 invariant. K=48, no gate/epoch change. GEMINI v5.3.
+
+## Payoff-audit verdict guard (cycle 55, 2026-12-21)
+- payoff_template_audit verdict flipped to QUEUE_K at n=19 because
+  BEAR|SHORT rr varies (1.79..2.63), but thresholds 1.70/1.80/2.00
+  each kill 4-5 of 5 BULL_TREND|LONG rows (rr 1.65 floor, only
+  positive cell). Guard: QUEUE_K only when a killing threshold spares
+  >=50% of bull longs; else RR_VARIES_BUT_THRESHOLDS_KILL_BULL_CELL_NO_K.
+  Empty input = NO_DIRECTIONAL_DATA (was QUEUE_K bug). Selftest 6/6,
+  live n=19 NO_K verdict, md5 invariant. K=48, no gate change.

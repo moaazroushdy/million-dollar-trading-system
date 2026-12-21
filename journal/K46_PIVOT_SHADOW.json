@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20T20:57:10.571196+00:00",
+ "generated_utc": "2026-12-21T06:57:15.116361+00:00",
  "paper_unproven": true,
  "system": "MaFin-original",
  "k": 46,
@@ -12,55 +12,55 @@
  "arms": {
   "BLOCKED": {
    "per_signal": {
-    "n": 2,
-    "closed": 2,
-    "wins": 1,
-    "sum_r": 0.048,
-    "e_r": 0.024,
-    "pf": 1.0425,
+    "n": 6,
+    "closed": 5,
+    "wins": 2,
+    "sum_r": -1.897,
+    "e_r": -0.3794,
+    "pf": 0.4391,
     "expired_no_fill": 0,
-    "provisional": 0
+    "provisional": 1
    },
    "episode_first": {
-    "n": 2,
-    "closed": 2,
-    "wins": 1,
-    "sum_r": 0.048,
-    "e_r": 0.024,
-    "pf": 1.0425,
+    "n": 4,
+    "closed": 4,
+    "wins": 2,
+    "sum_r": -0.772,
+    "e_r": -0.193,
+    "pf": 0.658,
     "expired_no_fill": 0,
     "provisional": 0
    },
-   "episodes": 2
+   "episodes": 4
   },
   "PASSED": {
    "per_signal": {
-    "n": 0,
-    "closed": 0,
+    "n": 1,
+    "closed": 1,
     "wins": 0,
-    "sum_r": 0,
-    "e_r": null,
-    "pf": null,
+    "sum_r": -1.121,
+    "e_r": -1.121,
+    "pf": 0.0,
     "expired_no_fill": 0,
     "provisional": 0
    },
    "episode_first": {
-    "n": 0,
-    "closed": 0,
+    "n": 1,
+    "closed": 1,
     "wins": 0,
-    "sum_r": 0,
-    "e_r": null,
-    "pf": null,
+    "sum_r": -1.121,
+    "e_r": -1.121,
+    "pf": 0.0,
     "expired_no_fill": 0,
     "provisional": 0
    },
-   "episodes": 0
+   "episodes": 1
   }
  },
  "gate": {
   "target_closed_episodes": 200,
-  "blocked_closed_episodes": 2,
-  "distance": 198,
+  "blocked_closed_episodes": 4,
+  "distance": 196,
   "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"
  },
  "rows": [
@@ -93,6 +93,81 @@
    "status": "CLOSED_TP2",
    "r_multiple": 1.178,
    "entry": 1547.85
+  },
+  {
+   "arm": "BLOCKED",
+   "epoch": "forward",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "regime": "SIDEWAYS_RANGE",
+   "pivot_clearance_atr": -2.9605,
+   "candle_close_utc": "2026-12-20T21:15:00Z",
+   "ts_utc": "2026-12-20T21:20:17.326044Z",
+   "episode_first": true,
+   "episode": 2,
+   "status": "CLOSED_BE_AFTER_TP1",
+   "r_multiple": 0.307,
+   "entry": 1537.835
+  },
+  {
+   "arm": "BLOCKED",
+   "epoch": "forward",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "regime": "BEAR_TREND",
+   "pivot_clearance_atr": -0.0264,
+   "candle_close_utc": "2026-12-21T02:45:00Z",
+   "ts_utc": "2026-12-21T02:47:22.559856Z",
+   "episode_first": true,
+   "episode": 3,
+   "status": "CLOSED_STOP",
+   "r_multiple": -1.127,
+   "entry": 1507.6
+  },
+  {
+   "arm": "PASSED",
+   "epoch": "forward",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "regime": "BEAR_TREND",
+   "pivot_clearance_atr": 0.4075,
+   "candle_close_utc": "2026-12-21T03:00:00Z",
+   "ts_utc": "2026-12-21T03:02:01.393983Z",
+   "episode_first": true,
+   "episode": 4,
+   "status": "CLOSED_STOP",
+   "r_multiple": -1.121,
+   "entry": 1499.97
+  },
+  {
+   "arm": "BLOCKED",
+   "epoch": "forward",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "regime": "BEAR_TREND",
+   "pivot_clearance_atr": -1.5052,
+   "candle_close_utc": "2026-12-21T03:15:00Z",
+   "ts_utc": "2026-12-21T03:17:00.048412Z",
+   "episode_first": false,
+   "episode": 4,
+   "status": "OPEN",
+   "r_multiple": null,
+   "entry": 1508.925
+  },
+  {
+   "arm": "BLOCKED",
+   "epoch": "forward",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "regime": "BEAR_TREND",
+   "pivot_clearance_atr": -1.2498,
+   "candle_close_utc": "2026-12-21T04:00:00Z",
+   "ts_utc": "2026-12-21T04:02:02.185550Z",
+   "episode_first": false,
+   "episode": 4,
+   "status": "CLOSED_STOP",
+   "r_multiple": -1.125,
+   "entry": 1504.785
   }
  ]
 }

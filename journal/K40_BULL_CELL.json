@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20T20:57:06.302675+00:00",
+ "generated_utc": "2026-12-21T06:57:06.326578+00:00",
  "paper_unproven": true,
  "system": "MaFin-original",
  "k": 40,
@@ -8,7 +8,7 @@
  "counts": {
   "pre_spec_candidates": 2,
   "pre_spec_blocked": 10,
-  "forward_blocked": 2
+  "forward_blocked": 6
  },
  "cells": {
   "BULL_TREND": {
@@ -36,26 +36,26 @@
   },
   "OTHER": {
    "per_signal": {
-    "n": 0,
-    "closed": 0,
+    "n": 1,
+    "closed": 1,
     "wins": 0,
-    "sum_r": 0,
-    "e_r": null,
-    "pf": null,
+    "sum_r": -1.121,
+    "e_r": -1.121,
+    "pf": 0.0,
     "expired_no_fill": 0,
     "provisional": 0
    },
    "episode_first": {
-    "n": 0,
-    "closed": 0,
+    "n": 1,
+    "closed": 1,
     "wins": 0,
-    "sum_r": 0,
-    "e_r": null,
-    "pf": null,
+    "sum_r": -1.121,
+    "e_r": -1.121,
+    "pf": 0.0,
     "expired_no_fill": 0,
     "provisional": 0
    },
-   "episodes": 0
+   "episodes": 1
   }
  },
  "gate": {
@@ -64,5 +64,20 @@
   "distance": 200,
   "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"
  },
- "rows": []
+ "rows": [
+  {
+   "kind": "candidate",
+   "epoch": "forward",
+   "cell": "OTHER",
+   "symbol": "ETHUSDT",
+   "direction": "SHORT",
+   "candle_close_utc": "2026-12-21T03:00:00Z",
+   "ts_utc": "2026-12-21T03:02:01.393983Z",
+   "episode_first": true,
+   "episode": 0,
+   "status": "CLOSED_STOP",
+   "r_multiple": -1.121,
+   "entry": 1499.97
+  }
+ ]
 }
