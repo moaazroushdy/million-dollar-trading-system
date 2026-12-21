@@ -973,3 +973,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: fix adopted, PDCA_LOOP + GEMINI v5.3. K=48, paper only, edge NOT
   proven. MaFin code untouched pending owner's revert commit.
   Report PDCA_CYCLE54_REPORT.md.
+
+## 2026-12-21 ~07:15 EET — MaFin re-upload check (owner order)
+- Owner: reverting MaFin to original, fix only main errors + proven
+  simple improvements, push nothing without numbers proving better
+  forecasting. Verified: moaazeng/ai_forecast HEAD still 224a55bfd5
+  (2026-12-19), pushed_at unchanged, single branch main — revert commit
+  NOT on GitHub yet. Downloaded HEAD to ai-forecast-audit/repo_new;
+  diff vs audited copy = 5 audit-fix files (all present, not reverted)
+  + 2 jayce docs. Compile 31/31, main imports OK, no main-path crasher;
+  only diagnose_ledger.py:8 raw FileNotFoundError on fresh clone
+  (diagnostic script, proposal only). Baseline Phase 2 records:
+  n=90, E-0.108R, PF0.77; OOS E-0.314R. Candidates K40 BULL-only etc.
+  all mined-window, none proven — NOT pushed. ai_forecast pushes: ZERO.
+  Report plan/MAFIN_REUPLOAD_2026-12-21.md. K=48, paper only.
