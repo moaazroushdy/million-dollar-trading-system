@@ -1127,3 +1127,115 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   plan/PDCA_CLAUD_TIMEOUT_REPAIR_2026-12-21.md
 - Final version live: 16:00Z slot both symbols journalled 16:03:57Z
   (lag 3.97m) under load 13.25, real verdicts, zero degraded/FAILURE.
+
+## Cycle 60 — 2026-12-21 18:54 EET (suite alert forwarding, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 727 verdicts (699/3/23 WAIT/2 FAILURE),
+  equity $96.68, 3 closed 0 open, no new GO. K40 bull 0/200 blocked
+  11; K46 blocked 5 closed E -0.0912R PF 0.798, passed 1 -1.121R;
+  K48 fwd 176 unlocked 0. Turtle v17 background: 0/200, 0 open.
+  Something better? YES — suite headline alerts=0 ALL_GREEN while
+  check_status carried 2 alerts (post-fix coverage 98.96%, 14:45Z
+  slot missing both symbols >2h = permanent; lag p95 11.5m from
+  timeout-repair catch-up). Root cause: check_runner alert filter
+  🐢/ALERT never matches check_status JSON "alerts".
+- PLAN frozen first (PDCA_CYCLE60_PREFLIGHT.md): forward JSON alerts
+  from check_status only, verdict GREEN_WITH_ALERTS, exit unchanged.
+- DO: selftest 12/12 (captured/integrity-not-forwarded/malformed);
+  live suite 14/14 alerts=2 GREEN_WITH_ALERTS 79.1s, both alerts
+  printed verbatim; signals/equity md5 invariant. Runner healthy:
+  latest 16:45Z lag 2.8m.
+- ACT: adopted, PDCA_LOOP + GEMINI v5.9. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE60_REPORT.md. Next: integrity alerts
+  should age out of post-fix window (~24h after 14:45Z slot / lag
+  rows); verify suite returns ALL_GREEN only then.
+
+## Cycle 61 — 2026-12-21 20:54 EET (actionable duplicates, non-K, K=48)
+- CHECK MaFin-original first: 743 verdicts (715/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. Turtle v17 background: 0/200, 0 open.
+  Something better? YES — duplicate slots BTC/ETH 15:15Z are FAILURE+
+  backfill repair pairs; all-history current DUPLICATES permanent and
+  unforwarded, so a real double-verdict slot would be invisible.
+- PLAN frozen first (PDCA_CYCLE61_PREFLIGHT.md): actionable = >=2
+  non-FAILURE rows/slot; repair pairs separated; check_status forwards
+  actionable>0 only.
+- DO: selftest PASS both fixtures; live actionable 0 repair 2, alerts
+  exactly coverage 98.96% + lag p95 11.5m (fresh-verified); md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.0. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE61_REPORT.md.
+
+## Cycle 62 — 2026-12-21 22:54 EET (K48 catch-up suffix, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 68.14s
+  (known coverage 98.96% + lag p95 11.5m ageing out); 759 verdicts
+  (731/3/23/2), equity $96.68, 3 closed 0 open, no new GO. K40 bull
+  0/200; K46 blocked 5 closed E -0.0912R PF 0.798, passed 1 -1.121R;
+  K48 fwd 208 unlocked 0 missing 13. Turtle v17 background: 0/200.
+  Something better? YES — 9 of 13 K48 missing_inputs are real catch-up
+  verdicts dropped by sibling() regex (extra -HHMM suffix), siblings
+  on disk; only 4 legitimately input-less.
+- PLAN frozen first (PDCA_CYCLE62_PREFLIGHT.md). DO: sibling() accepts
+  optional suffix, selftest 13/13; live missing 13->4, neither
+  186->195, both/locked_out/unlocked unchanged, md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.1. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE62_REPORT.md.
+
+## Cycle 63 — 2026-12-22 00:54 EET (degraded-schema classification, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 64.54s
+  (known coverage 98.96% + lag p95 11.5m ageing out); 775 verdicts
+  (747/3/23/2), equity $96.68, 3 closed 0 open, no new GO. K40 bull
+  0/200; K46 blocked 5 closed E -0.0912R PF 0.798, passed 1 -1.121R;
+  K48 fwd 224 unlocked 0 missing 4. Turtle v17 background: 0/200.
+  Something better? YES — permanent current CONSISTENCY 16, all from
+  intentional degraded schemas (2 FAILURE + 2 DEGRADED_ENGINE_TIMEOUT
+  WAIT), masking real corruption; unforwarded by check_status.
+- PLAN frozen first (PDCA_CYCLE63_PREFLIGHT.md). DO: classify degraded
+  rows separately (visible degraded_rows), violations only for
+  unexpected nulls/entry-on-degraded; selftest PASS.
+- Live: violations 16->0, degraded 4, current_alerts=[LAG_P95_24H],
+  suite 14/14 alerts=2 unchanged, signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.2. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE63_REPORT.md.
+
+## Cycle 64 — 2026-12-22 02:54 EET (integrity rows-behind, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 791 verdicts (763/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. K40 bull 0/200; K48 fwd 240 unlocked 0.
+  Turtle v17 background: 0/200, 0 open.
+  Something better? YES — check_status silently read integrity file
+  116.6m old / 16 rows behind live journal (age alert only >180m).
+- PLAN frozen first (PDCA_CYCLE64_PREFLIGHT.md). DO: integrity_rows_behind
+  exposed, alert >8 or negative; fixture 16/8/-1 PASS.
+- Live: behind 0, alerts = known coverage 98.96% + lag p95 11.5m only,
+  signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.3. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE64_REPORT.md.
+
+## Daily review 2026-12-22 04:00 EET (MaFin-original headline, K=48)
+- CHECK: 799 verdicts (771/23 WAIT/3 GO/2 FAILURE), equity $96.68
+  (-$3.32, 3 closed all stops, 0 open); integrity coverage 98.96%
+  + lag p95 11.5m (known 2026-12-21 incident ageing out).
+  Turtle v17 background: Stage B 0/200, 0 open.
+- TAKEN last 24h: 1 — ETH SHORT 2026-12-21 03:02Z BEAR, agreement
+  73%, Net LCB +0.15R, pivot clearance +0.4075 ATR, stop 1.9338 ATR,
+  RR2 2.63; fill 1499.97, stop 1517.34 hit 195m, MFE 0.0R,
+  MAE 1.0345R, R -1.121, -$1.096, $97.78->$96.68. Ex-ante correct
+  per frozen rules; third consecutive short stop.
+- MISSED (pre-declared WAIT episodes): 02:47Z ETH SHORT cf -1.127R
+  (gate saved), 10:32Z ETH SHORT cf +0.316R (small miss); net cf
+  -0.811R, -0.943R at 1.5x costs. 179 STAND ASIDE abstentions.
+- BACKTEST of day: 1.5x cost stress on all 8 WAIT episode-first
+  counterfactuals: +0.469R (E+0.059) -> -0.005R (E-0.001); funding+gap
+  still unmodeled. K46 fwd 5: -0.456R -> -0.771R. Remove-best E-0.101R.
+- TUNING: no strategy change, evidence insufficient; measurement
+  continues as-is per owner 2026-12-21, ai_forecast pushes ZERO
+  (owner revert pending). K=48, no new mechanism today.
+- CONCEPT: DSR/multiple testing (ledger appended). Video 2:28
+  daily-2026-12-22/ + SRT + contact sheet, brightness 212-223,
+  transcribe-back unavailable (no ASR), declared.
