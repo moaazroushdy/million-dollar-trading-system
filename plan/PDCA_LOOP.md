@@ -1545,3 +1545,18 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   identical on frozen 2099, prefix md5 invariant; suite 10/14
   alerts=0, 4 steps OKX 403/RemoteDisconnected (retried, external),
   equity $96.68. K=48, no gate change.
+
+## Optimizer agreement summary (cycle 145, 2026-12-28)
+- journal_integrity ships agreement_summary in JSON/AR: regex
+  "N% Agreement" from key_reason, by verdict/regime/symbol, 24h,
+  >=70% / <40% shares. Diagnostic only, no alert/gate change.
+- Measured 2115: Agreement on 2053/2115 rows, ALL STAND ASIDE
+  (2053/2053), actionable WAIT/GO 0/48 — consensus for acting vs
+  standing aside is not comparable from the journal (blind spot).
+  SA median 58%, mean 56.51%, >=70% 16.71%, <40% 12.86%, 24h
+  median 66% (n=193). Regime medians: BULL_TREND 44% (n=523) vs
+  BEAR_TREND 68% (n=399), CHOP 61%, SIDEWAYS 59% — least
+  consensual standing aside in BULL, the K40 cell (hypothesis).
+  Selftest PASS, pre-existing fields identical on frozen 2115,
+  prefix md5 bf5b1ed8... invariant, suite 14/14 ALL_GREEN
+  alerts=0 (285.38s), equity $96.68. K=48, no gate change.
