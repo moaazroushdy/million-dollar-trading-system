@@ -532,6 +532,64 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "24h anchor = max journal ts_utc; diagnostic only, "
                  "no alert/gate/threshold change",
     }
+
+    # Cycle 146: actionable recency/drought. Counts + accrual clocks
+    # (cycles 137-140) hide current drought vs historical gaps: GO
+    # drought 187.75h and BULL actionable 37.25h stale while headline
+    # actionable looked 1.75h fresh via a SIDEWAYS WAIT. Diagnostic.
+    _ACT = {"WAIT", "TACTICAL GO", "GO"}
+    _closes = [parse_ts(r["candle_close_utc"]) for r in rows
+               if r.get("candle_close_utc")]
+    _anchor = max(_closes) if _closes else None
+    _act = sorted([r for r in rows if r.get("verdict") in _ACT
+                   and r.get("candle_close_utc")],
+                  key=lambda r: r["candle_close_utc"])
+    _act_no_close = sum(1 for r in rows if r.get("verdict") in _ACT
+                        and not r.get("candle_close_utc"))
+    def _rec(sub):
+        if not sub or _anchor is None:
+            return {"count": len(sub), "last_close_utc": None,
+                    "hours_since": None}
+        last = max(parse_ts(r["candle_close_utc"]) for r in sub)
+        return {"count": len(sub),
+                "last_close_utc": last.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "hours_since": round(
+                    (_anchor - last).total_seconds() / 3600.0, 2)}
+    _gaps = [(parse_ts(b["candle_close_utc"])
+              - parse_ts(a["candle_close_utc"])).total_seconds() / 3600.0
+             for a, b in zip(_act, _act[1:])]
+    _overall = _rec(_act)
+    _max_gap = round(max(_gaps), 2) if _gaps else None
+    actionable_recency = {
+        "anchor_close_utc": (_anchor.strftime("%Y-%m-%dT%H:%M:%SZ")
+                             if _anchor else None),
+        "actionable_rows": len(_act),
+        "actionable_without_close": _act_no_close,
+        "overall": _overall,
+        "wait": _rec([r for r in _act if r.get("verdict") == "WAIT"]),
+        "go": _rec([r for r in _act
+                    if r.get("verdict") in ("TACTICAL GO", "GO")]),
+        "by_symbol": {g: _rec([r for r in _act
+                               if str(r.get("symbol")) == g])
+                      for g in sorted({str(r.get("symbol"))
+                                       for r in _act})},
+        "by_regime": {g: _rec([r for r in _act
+                               if str(r.get("regime")) == g])
+                      for g in sorted({str(r.get("regime"))
+                                       for r in _act})},
+        "gap_hours": {"n": len(_gaps),
+                      "median": (round(statistics.median(_gaps), 2)
+                                 if _gaps else None),
+                      "max": _max_gap},
+        "drought_share_of_max_gap": (
+            round(_overall["hours_since"] / _max_gap, 4)
+            if _overall["hours_since"] is not None and _max_gap
+            else None),
+        "basis": "actionable = WAIT/TACTICAL GO/GO with "
+                 "candle_close_utc; anchor = max journal "
+                 "candle_close_utc; diagnostic only, no "
+                 "alert/gate/threshold change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -552,6 +610,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "caveats_summary": caveats_summary,
         "reason_summary": reason_summary,
         "agreement_summary": agreement_summary,
+        "actionable_recency": actionable_recency,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -875,6 +934,37 @@ def selftest():
     assert ag_none["rows_with_agreement"] == 0, ag_none
     assert ag_none["overall"]["median"] is None, ag_none
     assert ag_none["share_ge70_pct"] is None, ag_none
+
+    # Cycle 146: actionable_recency mixed / none.
+    rows15 = [
+        dict(base, verdict="TACTICAL GO", direction="SHORT", entry=100.0,
+             stop=101.0, target_tp1=99.0, target_tp2=98.0,
+             candle_close_utc="2026-01-02T12:00:00Z",
+             ts_utc="2026-01-02T12:01:00Z", regime="BEAR_TREND"),
+        dict(base, verdict="WAIT", direction="LONG", entry=100.0,
+             stop=99.0, target_tp1=101.0, target_tp2=102.0,
+             symbol="ETHUSDT",
+             candle_close_utc="2026-01-02T14:00:00Z",
+             ts_utc="2026-01-02T14:01:00Z", regime="BULL_TREND"),
+        dict(base, candle_close_utc="2026-01-02T15:00:00Z",
+             ts_utc="2026-01-02T15:01:00Z", regime="SIDEWAYS_RANGE"),
+    ]
+    ar15 = audit(rows15)["actionable_recency"]
+    assert ar15["actionable_rows"] == 2, ar15
+    assert ar15["overall"]["hours_since"] == 1.0, ar15
+    assert ar15["go"]["hours_since"] == 3.0, ar15
+    assert ar15["wait"]["hours_since"] == 1.0, ar15
+    assert ar15["by_symbol"]["ETHUSDT"]["count"] == 1, ar15
+    assert ar15["by_regime"]["BULL_TREND"]["hours_since"] == 1.0, ar15
+    assert ar15["gap_hours"] == {"n": 1, "median": 2.0, "max": 2.0}, ar15
+    assert ar15["drought_share_of_max_gap"] == 0.5, ar15
+    ar_none = audit([dict(base, candle_close_utc="2026-01-02T15:00:00Z",
+                          ts_utc="2026-01-02T15:01:00Z")]
+                    )["actionable_recency"]
+    assert ar_none["actionable_rows"] == 0, ar_none
+    assert ar_none["overall"]["hours_since"] is None, ar_none
+    assert ar_none["gap_hours"]["max"] is None, ar_none
+    assert ar_none["drought_share_of_max_gap"] is None, ar_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -928,6 +1018,7 @@ def main():
                           if v['stand_aside_rows'])
               + f"؛ من غير سبب معروف {out['reason_summary']['stand_aside_without_blocker']} — تشخيص بس، مفيش تغيير بوابة",
               f"- اتفاق المحرك (agreement_summary): صفوف بيها Agreement {out['agreement_summary']['rows_with_agreement']}/{out['agreement_summary']['rows']}، وسيط {out['agreement_summary']['overall']['median']}%، >=70% نسبتها {out['agreement_summary']['share_ge70_pct']}%، <40% نسبتها {out['agreement_summary']['share_lt40_pct']}%؛ قابل للتنفيذ WAIT/GO بيه Agreement: {out['agreement_summary']['by_verdict']['WAIT']['with_agreement'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['with_agreement'] + out['agreement_summary']['by_verdict']['GO']['with_agreement']}/{out['agreement_summary']['by_verdict']['WAIT']['rows'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['rows'] + out['agreement_summary']['by_verdict']['GO']['rows']} — تشخيص بس، مفيش تغيير بوابة",
+              f"- حداثة القابل للتنفيذ (actionable_recency): WAIT/GO {out['actionable_recency']['actionable_rows']}، آخره من {out['actionable_recency']['overall']['hours_since']} ساعة، GO آخره من {out['actionable_recency']['go']['hours_since']} ساعة، BULL_TREND آخر قابل للتنفيذ من {(out['actionable_recency']['by_regime'].get('BULL_TREND') or {}).get('hours_since')} ساعة؛ فجوات تاريخية وسيط {out['actionable_recency']['gap_hours']['median']} ساعة / أقصى {out['actionable_recency']['gap_hours']['max']} ساعة — تشخيص بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
