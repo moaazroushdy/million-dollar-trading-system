@@ -1560,3 +1560,13 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   Selftest PASS, pre-existing fields identical on frozen 2115,
   prefix md5 bf5b1ed8... invariant, suite 14/14 ALL_GREEN
   alerts=0 (285.38s), equity $96.68. K=48, no gate change.
+
+## Actionable recency (cycle 146, 2026-12-29)
+- journal_integrity.py ships actionable_recency (WAIT/TACTICAL
+  GO/GO with candle_close, anchor = max close): overall/WAIT/GO +
+  per-symbol/per-regime count, last close, hours_since; historical
+  gap median/max; drought share of max gap. Diagnostic only.
+- First reading (2131 verdicts): actionable 49 last 1.75h, GO
+  drought 187.75h, BULL actionable 37.25h stale, gaps median
+  0.5h max 45.25h. Selftest PASS, suite 14/14 ALL_GREEN
+  alerts=0, equity $96.68. K=48, no gate change.
