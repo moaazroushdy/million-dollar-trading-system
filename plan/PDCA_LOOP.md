@@ -1527,3 +1527,21 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   new K + epoch reset, owner decision, not taken. Selftest PASS,
   pre-existing fields identical on frozen 2083, suite 14/14
   ALL_GREEN alerts=0 (245.96s), equity $96.68. K=48, no gate change.
+
+## STAND ASIDE reason summary (cycle 144, 2026-12-28)
+- journal_integrity ships reason_summary in JSON/AR: fixed blocker
+  tokens substring-counted in key_reason (row may carry >1), share
+  of STAND ASIDE, WAIT counts, 24h, per-regime top blocker.
+  Diagnostic only, no alert/gate change.
+- Measured 2099: STAND ASIDE 2037 (97.05%), 0 unknown blocker;
+  NO_ELIGIBLE_CANDIDATES_OR_BUDGET 1630 (80.02%, 187/191 last
+  24h), BELOW_MIN_NET_LCB 407 (19.98%), CRITIC_VETO 316 (15.51%),
+  GEMINI_HAZARD_VETO 26; WAIT = TIMING_PIVOT_FAIL 43/45 +
+  DEGRADED_ENGINE_TIMEOUT 2. NO_ELIGIBLE is top in every regime
+  but only 359/704 in SIDEWAYS_RANGE vs 504/523 BULL, 390/399
+  BEAR — candidate generation/budget is the first supply
+  bottleneck, LCB second. Threshold change = new K/epoch, owner
+  decision, not taken. Selftest PASS, pre-existing fields
+  identical on frozen 2099, prefix md5 invariant; suite 10/14
+  alerts=0, 4 steps OKX 403/RemoteDisconnected (retried, external),
+  equity $96.68. K=48, no gate change.
