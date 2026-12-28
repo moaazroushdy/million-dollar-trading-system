@@ -387,6 +387,58 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "for that slot, both symbols required; pre-existing "
                  "slot rows excluded; diagnostic only",
     }
+    # Cycle 143: data_caveats was journalled on every row but never
+    # quantified — the whole forward sample can be judged on degraded
+    # derivatives / synthetic basis invisibly. Token flags by
+    # substring; actionable subset answers whether WAIT/GO verdicts
+    # were decided on degraded inputs. Diagnostic only, no alert.
+    _TOKENS = {"funding_present": "funding present",
+               "derivatives_empty": "empty (degraded derivatives)",
+               "taker_neutral": "taker ratio neutral",
+               "basis_synthetic_zero": "basis synthetic zero",
+               "binance_geo_blocked": "binance geo-blocked"}
+    def _cav(r):
+        return str(r.get("data_caveats") or "")
+    def _has(r, tok):
+        return tok in _cav(r).lower()
+    cav_rows = [r for r in rows if _cav(r).strip()]
+    strings = Counter(_cav(r) for r in cav_rows)
+    def _share(n, d):
+        return round(100.0 * n / d, 2) if d else None
+    actionable = [r for r in rows
+                  if r.get("verdict") in ("WAIT", "GO", "TACTICAL GO")]
+    act_deg = sum(1 for r in actionable
+                  if _has(r, _TOKENS["derivatives_empty"]))
+    rows_24h = [r for r in rows if r.get("ts_utc")
+                and _in_24h(parse_ts(r["ts_utc"]))]
+    deg_24h = sum(1 for r in rows_24h
+                  if _has(r, _TOKENS["derivatives_empty"]))
+    deg_ts = sorted(r["ts_utc"] for r in rows
+                    if r.get("ts_utc")
+                    and _has(r, _TOKENS["derivatives_empty"]))
+    caveats_summary = {
+        "rows": len(rows),
+        "rows_with_caveats": len(cav_rows),
+        "distinct_caveat_strings": len(strings),
+        "top_string_rows": max(strings.values()) if strings else 0,
+        "tokens": {k: {"rows": sum(1 for r in cav_rows if _has(r, v)),
+                       "share_pct_of_caveat_rows": _share(
+                           sum(1 for r in cav_rows if _has(r, v)),
+                           len(cav_rows))}
+                   for k, v in _TOKENS.items()},
+        "actionable_rows": len(actionable),
+        "actionable_derivatives_empty": act_deg,
+        "actionable_derivatives_empty_share_pct": _share(
+            act_deg, len(actionable)),
+        "rows_24h": len(rows_24h),
+        "derivatives_empty_24h": deg_24h,
+        "derivatives_empty_share_24h_pct": _share(deg_24h, len(rows_24h)),
+        "first_derivatives_empty_utc": deg_ts[0] if deg_ts else None,
+        "last_derivatives_empty_utc": deg_ts[-1] if deg_ts else None,
+        "basis": "token = case-insensitive substring of data_caveats; "
+                 "actionable = WAIT/GO/TACTICAL GO; 24h anchor = max "
+                 "journal ts_utc; diagnostic only, no alert/gate change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -404,6 +456,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "window_24h": window_24h, "tail": tail,
         "post_fix": post_fix, "failure_summary": failure_summary,
         "failure_recovery": failure_recovery,
+        "caveats_summary": caveats_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -623,6 +676,46 @@ def selftest():
     assert fr11["backfilled_slots"] == 0, fr11
     assert fr11["unbackfilled_slots"] == 1, fr11
     assert fr11["backfill_lag_min_median"] is None, fr11
+
+    # Cycle 143: caveats_summary all-degraded / mixed / none.
+    deg_cav = ("OKX public (Binance geo-blocked 451); funding present; "
+               "OI/long-short/taker/orderbook/liquidations empty "
+               "(degraded derivatives); taker ratio neutral 0.5; "
+               "basis synthetic zero")
+    rows12 = [
+        dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:01:00Z", data_caveats=deg_cav),
+        dict(base, verdict="WAIT", direction="LONG", entry=100.0,
+             stop=99.0, target_tp1=101.0, target_tp2=102.0,
+             candle_close_utc="2026-01-02T10:15:00Z",
+             ts_utc="2026-01-02T10:16:00Z", data_caveats=deg_cav),
+        dict(base, candle_close_utc="2026-01-02T10:30:00Z",
+             ts_utc="2026-01-02T10:31:00Z",
+             data_caveats="funding present; derivatives complete"),
+        dict(base, candle_close_utc="2026-01-02T10:45:00Z",
+             ts_utc="2026-01-02T10:46:00Z"),
+    ]
+    cs12 = audit(rows12)["caveats_summary"]
+    assert cs12["rows"] == 4 and cs12["rows_with_caveats"] == 3, cs12
+    assert cs12["distinct_caveat_strings"] == 2, cs12
+    assert cs12["top_string_rows"] == 2, cs12
+    assert cs12["tokens"]["derivatives_empty"]["rows"] == 2, cs12
+    assert cs12["tokens"]["funding_present"]["rows"] == 3, cs12
+    assert cs12["tokens"]["basis_synthetic_zero"]["rows"] == 2, cs12
+    assert cs12["actionable_rows"] == 1, cs12
+    assert cs12["actionable_derivatives_empty"] == 1, cs12
+    assert cs12["actionable_derivatives_empty_share_pct"] == 100.0, cs12
+    assert cs12["derivatives_empty_24h"] == 2, cs12
+    assert cs12["first_derivatives_empty_utc"] == \
+        "2026-01-02T10:01:00Z", cs12
+    cs_none = audit([dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+                          ts_utc="2026-01-02T10:01:00Z")]
+                    )["caveats_summary"]
+    assert cs_none["rows_with_caveats"] == 0, cs_none
+    assert cs_none["tokens"]["derivatives_empty"][
+        "share_pct_of_caveat_rows"] is None, cs_none
+    assert cs_none["actionable_derivatives_empty_share_pct"] is None
+    assert cs_none["first_derivatives_empty_utc"] is None, cs_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -666,6 +759,10 @@ def main():
               f"- مخالفات اتساق: {out['consistency_violation_count']}، صفوف متدهورة معروفة (FAILURE/DEGRADED): {out['degraded_rows']}",
               f"- أحداث FAILURE: {out['failure_summary']['events']} حدث ({out['failure_summary']['rows']} صف، الحادثة بتتسجل زوج)، آخرها {out['failure_summary']['last_failure_utc']} (من {out['failure_summary']['hours_since_last_failure']} ساعة)، آخر 24 ساعة: {out['failure_summary']['events_24h']} حدث، أنواع الخطأ: {out['failure_summary']['error_classes']}",
               f"- تعافي FAILURE: رجع {out['failure_recovery']['recovered_events']}/{out['failure_recovery']['events']} حدث (وسيط {out['failure_recovery']['recovery_min_median']}د / أقصى {out['failure_recovery']['recovery_min_max']}د / آخر {out['failure_recovery']['recovery_min_last']}د)، خانات اتعوّضت {out['failure_recovery']['backfilled_slots']}/{out['failure_recovery']['events']} بتأخير وسيط {out['failure_recovery']['backfill_lag_min_median']}د / أقصى {out['failure_recovery']['backfill_lag_min_max']}د",
+              f"- تحذيرات البيانات (data_caveats): صفوف بيها تحذير {out['caveats_summary']['rows_with_caveats']}/{out['caveats_summary']['rows']}، "
+              f"مشتقات فاضية/متدهورة {out['caveats_summary']['tokens']['derivatives_empty']['rows']} ({out['caveats_summary']['tokens']['derivatives_empty']['share_pct_of_caveat_rows']}%)، "
+              f"منها أحكام قابلة للتنفيذ WAIT/GO: {out['caveats_summary']['actionable_derivatives_empty']}/{out['caveats_summary']['actionable_rows']} ({out['caveats_summary']['actionable_derivatives_empty_share_pct']}%)، "
+              f"آخر 24 ساعة {out['caveats_summary']['derivatives_empty_24h']}/{out['caveats_summary']['rows_24h']} ({out['caveats_summary']['derivatives_empty_share_24h_pct']}%) — تشخيص بس، توصيل المشتقات الحقيقية قرار المالك (بيصفّر الإيبوك)",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
