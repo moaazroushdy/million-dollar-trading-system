@@ -439,6 +439,52 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "actionable = WAIT/GO/TACTICAL GO; 24h anchor = max "
                  "journal ts_utc; diagnostic only, no alert/gate change",
     }
+    # Cycle 144: key_reason blocker tokens journalled per row but
+    # never aggregated — why ~97% STAND ASIDE (no eligible
+    # candidates vs below-LCB vs veto) was unmeasured, so the
+    # supply diagnosis could not name its dominant blocker.
+    # Substring counts; a row may carry >1 token. Diagnostic only.
+    _BLOCKERS = ["NO_ELIGIBLE_CANDIDATES_OR_BUDGET",
+                 "BELOW_MIN_NET_LCB", "CRITIC_VETO",
+                 "GEMINI_HAZARD_VETO", "TIMING_PIVOT_FAIL",
+                 "DEGRADED_ENGINE_TIMEOUT"]
+    def _kr(r):
+        return str(r.get("key_reason") or "")
+    sa_rows = [r for r in rows if r.get("verdict") == "STAND ASIDE"]
+    wait_rows = [r for r in rows if r.get("verdict") == "WAIT"]
+    sa_24h = [r for r in rows_24h if r.get("verdict") == "STAND ASIDE"]
+    def _tok(rows_, tok):
+        return sum(1 for r in rows_ if tok in _kr(r))
+    regime_sa = {}
+    for reg in sorted({str(r.get("regime")) for r in sa_rows}):
+        sub = [r for r in sa_rows if str(r.get("regime")) == reg]
+        counts = {t: _tok(sub, t) for t in _BLOCKERS}
+        top = max(counts, key=counts.get) if sub else None
+        regime_sa[reg] = {"stand_aside": len(sub),
+                          "top_blocker": top if counts.get(top) else None,
+                          "top_blocker_rows": counts.get(top, 0)}
+    reason_summary = {
+        "rows": len(rows), "stand_aside_rows": len(sa_rows),
+        "stand_aside_share_pct": _share(len(sa_rows), len(rows)),
+        "blockers": {t: {
+            "stand_aside_rows": _tok(sa_rows, t),
+            "share_pct_of_stand_aside": _share(_tok(sa_rows, t),
+                                               len(sa_rows)),
+            "wait_rows": _tok(wait_rows, t),
+            "stand_aside_rows_24h": _tok(sa_24h, t)}
+            for t in _BLOCKERS},
+        "stand_aside_with_blocker": sum(
+            1 for r in sa_rows if any(t in _kr(r) for t in _BLOCKERS)),
+        "stand_aside_without_blocker": sum(
+            1 for r in sa_rows
+            if not any(t in _kr(r) for t in _BLOCKERS)),
+        "stand_aside_rows_24h": len(sa_24h),
+        "by_regime": regime_sa,
+        "basis": "blocker = fixed token substring of key_reason; "
+                 "row may carry >1 token so shares need not sum to "
+                 "100; 24h anchor = max journal ts_utc; diagnostic "
+                 "only, no alert/gate change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -457,6 +503,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "post_fix": post_fix, "failure_summary": failure_summary,
         "failure_recovery": failure_recovery,
         "caveats_summary": caveats_summary,
+        "reason_summary": reason_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -716,6 +763,41 @@ def selftest():
         "share_pct_of_caveat_rows"] is None, cs_none
     assert cs_none["actionable_derivatives_empty_share_pct"] is None
     assert cs_none["first_derivatives_empty_utc"] is None, cs_none
+    # Cycle 144: reason_summary mixed / none.
+    rows13 = [
+        dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:01:00Z", regime="BULL_TREND",
+             key_reason="[X STAND ASIDE] NO_ELIGIBLE_CANDIDATES_OR_BUDGET"),
+        dict(base, candle_close_utc="2026-01-02T10:15:00Z",
+             ts_utc="2026-01-02T10:16:00Z", regime="BULL_TREND",
+             key_reason="[X STAND ASIDE] CRITIC_VETO; BELOW_MIN_NET_LCB"),
+        dict(base, candle_close_utc="2026-01-02T10:30:00Z",
+             ts_utc="2026-01-02T10:31:00Z", regime="BEAR_TREND",
+             key_reason="[X STAND ASIDE] something else"),
+        dict(base, verdict="WAIT", direction="LONG", entry=100.0,
+             stop=99.0, target_tp1=101.0, target_tp2=102.0,
+             candle_close_utc="2026-01-02T10:45:00Z",
+             ts_utc="2026-01-02T10:46:00Z", regime="BULL_TREND",
+             key_reason="TIMING_PIVOT_FAIL clearance=0.0 ATR"),
+    ]
+    rs13 = audit(rows13)["reason_summary"]
+    assert rs13["stand_aside_rows"] == 3, rs13
+    assert rs13["stand_aside_share_pct"] == 75.0, rs13
+    assert rs13["blockers"]["NO_ELIGIBLE_CANDIDATES_OR_BUDGET"][
+        "stand_aside_rows"] == 1, rs13
+    assert rs13["blockers"]["CRITIC_VETO"][
+        "share_pct_of_stand_aside"] == 33.33, rs13
+    assert rs13["blockers"]["TIMING_PIVOT_FAIL"]["wait_rows"] == 1, rs13
+    assert rs13["stand_aside_with_blocker"] == 2, rs13
+    assert rs13["stand_aside_without_blocker"] == 1, rs13
+    assert rs13["by_regime"]["BULL_TREND"]["stand_aside"] == 2, rs13
+    assert rs13["by_regime"]["BEAR_TREND"]["top_blocker"] is None, rs13
+    rs_none = audit([dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+                          ts_utc="2026-01-02T10:01:00Z")]
+                    )["reason_summary"]
+    assert rs_none["stand_aside_without_blocker"] == 1, rs_none
+    assert rs_none["blockers"]["CRITIC_VETO"][
+        "share_pct_of_stand_aside"] == 0.0, rs_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -763,6 +845,11 @@ def main():
               f"مشتقات فاضية/متدهورة {out['caveats_summary']['tokens']['derivatives_empty']['rows']} ({out['caveats_summary']['tokens']['derivatives_empty']['share_pct_of_caveat_rows']}%)، "
               f"منها أحكام قابلة للتنفيذ WAIT/GO: {out['caveats_summary']['actionable_derivatives_empty']}/{out['caveats_summary']['actionable_rows']} ({out['caveats_summary']['actionable_derivatives_empty_share_pct']}%)، "
               f"آخر 24 ساعة {out['caveats_summary']['derivatives_empty_24h']}/{out['caveats_summary']['rows_24h']} ({out['caveats_summary']['derivatives_empty_share_24h_pct']}%) — تشخيص بس، توصيل المشتقات الحقيقية قرار المالك (بيصفّر الإيبوك)",
+              f"- أسباب STAND ASIDE (reason_summary): {out['reason_summary']['stand_aside_rows']}/{out['reason_summary']['rows']} ({out['reason_summary']['stand_aside_share_pct']}%) — "
+              + "، ".join(f"{t} {v['stand_aside_rows']} ({v['share_pct_of_stand_aside']}%)"
+                          for t, v in out['reason_summary']['blockers'].items()
+                          if v['stand_aside_rows'])
+              + f"؛ من غير سبب معروف {out['reason_summary']['stand_aside_without_blocker']} — تشخيص بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
