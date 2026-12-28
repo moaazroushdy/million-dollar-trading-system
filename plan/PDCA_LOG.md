@@ -1239,3 +1239,1645 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - CONCEPT: DSR/multiple testing (ledger appended). Video 2:28
   daily-2026-12-22/ + SRT + contact sheet, brightness 212-223,
   transcribe-back unavailable (no ASR), declared.
+
+## Cycle 65 — 2026-12-22 04:54 EET (lag clears-after, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 70.98s;
+  807 verdicts (779/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K46 blocked 5 E -0.0912R, passed 1 -1.121R;
+  K48 fwd 256 unlocked 0. Turtle v17 background: 0/200, 0 open.
+  Something better? YES — active post-fix lag p95 alert 11.5m (11
+  rows >10m) carried clears_after=null (field computed only from
+  pre-fix legacy rows, legacy=0).
+- PLAN frozen first (PDCA_CYCLE65_PREFLIGHT.md). DO: simulate
+  sliding 24h window (15m anchors, future lag = post-fix median)
+  for clears-after; expose post_fix_high_lag_rows_in_24h; fixture
+  clears last+105m exact, legacy/clean unchanged, selftest PASS.
+- Live: high_lag 11, clears 2026-12-22T14:00Z if no new >10m lags;
+  alerts unchanged, signals/equity md5 invariant across edit run.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.4. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE65_REPORT.md.
+
+## Cycle 66 — 2026-12-22 06:54 EET (coverage clears-after, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 69.13s;
+  823 verdicts (795/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K46 blocked 5 E -0.0912R, passed 1 -1.121R;
+  K48 fwd 272 unlocked 0. Turtle v17 background: 0/200, 0 open.
+  Something better? YES — coverage alert count-only, no slot/exit.
+- PLAN frozen first (PDCA_CYCLE66_PREFLIGHT.md). DO: post_fix
+  missing_slot_closes + coverage_alert_clears_after_utc (max missing
+  +24h); check_status forwards, alert text carries clear time.
+- Fixture exact (gap close+24h, clean null/[]); live missing
+  2026-12-21T14:45Z both, clears 2026-12-22T14:45Z, alerts=2
+  unchanged, signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.5. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE66_REPORT.md.
+
+## Cycle 67 — 2026-12-22 08:54 EET (lag alert text, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 74.57s;
+  839 verdicts (811/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K48 fwd 288 unlocked 0. Turtle v17 background:
+  0/200, 0 open. Something better? YES — lag alert bare "runner
+  regression", no clears-after/count.
+- PLAN frozen first (PDCA_CYCLE67_PREFLIGHT.md). DO: lag alert text
+  carries high-lag rows + clears-after; regression wording removed.
+- Fixture PASS 2/2; live suite 14/14 71.72s alerts=2 (lag clears
+  2026-12-22T14:00Z, coverage 14:45Z), signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.6. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE67_REPORT.md.
+
+## Cycle 68 — 2026-12-22 10:54 EET (v17 bars_held display, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 75.83s;
+  855 verdicts (827/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K46 blocked closed 5; K48 fwd 304 unlocked 0.
+  Turtle v17 background: FIRST entry NEAR SHORT 2.095 @08:00Z stop
+  2.2270, closed 0/200 open 1, STATUS bars_held=-1. Better? YES.
+- PLAN frozen first (PDCA_CYCLE68_PREFLIGHT.md). DO: bars_held_display
+  clamp >=0 in MTM only; selftest STATUS entry-bar check.
+- Selftest 17/17, real state/journal md5 invariant; live suite 14/14
+  68.59s alerts=2 (lag clears 14:00Z, coverage 14:45Z), bars_held=0,
+  signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.7. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE68_REPORT.md.
+
+## Cycle 69 — 2026-12-22 12:54 EET (funnel bucket reconciliation, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 79.91s;
+  871 verdicts (843/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K46 blocked closed 5 E=-0.0912R; K48 fwd 320
+  unlocked 0. Turtle v17 background: NEAR SHORT 2.095 open,
+  unreal -0.0151 pod-R, closed 0/200. Better? YES — funnel AR line
+  hid missing telemetry (UNKNOWN 4 verdicts, 0 pos + 0 zero printed).
+- PLAN frozen first (PDCA_CYCLE69_PREFLIGHT.md). DO:
+  format_regime_line prints missing telemetry; selftest reconciliation.
+- Selftest 8/8; live UNKNOWN missing 4, all regimes reconcile; suite
+  14/14 71.06s alerts=2 (lag clears 14:00Z, coverage 14:45Z),
+  signals md5 invariant, equity values invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v6.8. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE69_REPORT.md.
+
+## Cycle 70 — 2026-12-22 14:54 EET (degraded WAIT excluded, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 GREEN_WITH_ALERTS 78.35s;
+  887 verdicts (859/3/23/2), equity $96.68, 3 closed 0 open, no new
+  GO. K40 bull 0/200; K46 blocked closed 5 E=-0.0912R; K48 fwd 336
+  unlocked 0. Turtle v17 background: NEAR SHORT 2.095 open, stop
+  2.2270, closed 0/200. Better? YES — degraded abstain WAITs counted
+  as counterfactual episodes.
+- PLAN frozen first (PDCA_CYCLE70_PREFLIGHT.md). DO:
+  is_gate_blocked_wait gates episodes/simulation; invalid separate.
+- Selftest 8/8; live WAIT 23 = 21 blocked/8 episodes + 2 invalid,
+  cf sums unchanged +2.147/+0.469; suite 14/14 71.34s alerts=2
+  (lag clears 14:00Z, coverage 14:45Z), signals md5 invariant,
+  equity values invariant ($96.68; updated_utc rewrite only).
+- ACT: adopted, PDCA_LOOP + GEMINI v6.9. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc still unfilled
+  template, no verified write path (as cycles 58-69).
+  Report PDCA_CYCLE70_REPORT.md.
+
+## Cycle 71 — 2026-12-22 16:54 EET (refocus labels, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: suite 14/14 ALL_GREEN 76.73s alerts=0
+  (incident residue aged out lag 14:00Z / coverage 14:45Z); 903 verdicts
+  (875/3/23/2), equity $96.68, 3 closed 0 open, no new GO. K40 bull
+  0/200; K46 blocked closed 5 E=-0.0912R; K48 fwd 352 unlocked 0.
+  Turtle v17 background: NEAR SHORT 2.095 open, closed 0/200.
+  Something better? YES — check_status still labelled v17 primary.
+- PLAN frozen first (PDCA_CYCLE71_PREFLIGHT.md). DO: render_md() pure,
+  equity labelled MaFin-original, v17 background-only (refocus
+  2026-12-20), JSON stage_b_role="v17_background".
+- Selftest 6/6; live labels corrected, alerts []; suite 14/14
+  ALL_GREEN 71.79s, signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.0. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template,
+  no verified write path (as cycles 58-70). Report PDCA_CYCLE71_REPORT.md.
+
+## Cycle 72 — 2026-12-22 18:54 EET (refocus key rename, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 919 verdicts (891/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. Turtle v17 background: NEAR SHORT 2.095
+  open, closed 0/200. Better? YES — runners key still "v17_primary".
+- PLAN frozen first (PDCA_CYCLE72_PREFLIGHT.md). DO: rename to
+  v17_background, 5 sites, no external consumer (grep).
+- Selftest 8/8; suite 14/14 ALL_GREEN 75.0s alerts=0 (rows-behind 16
+  cleared), signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.1. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE72_REPORT.md.
+
+## Cycle 73 — 2026-12-22 20:54 EET (funnel binding denominators, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 935 verdicts (907/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. K40 0/200; K46 blocked 5 E=-0.0912R;
+  K48 fwd 384 unlocked 0. Turtle v17 background: NEAR SHORT 2.095 open,
+  unreal -0.0833 pod-R, closed 0/200. Better? YES — funnel binding
+  mentions unlabelled: 122 verdicts carry BELOW_MIN_NET_LCB+CRITIC_VETO
+  both, SIDEWAYS 431 mentions/318 verdicts.
+- PLAN frozen first (PDCA_CYCLE73_PREFLIGHT.md). DO: mentions/multi/
+  candidates_total denominators in JSON + AR line; counts unchanged.
+- Selftest 12/12; binding counts byte-identical pre/post; suite 14/14
+  ALL_GREEN 80.19s alerts=0, signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.2. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE73_REPORT.md.
+
+## Cycle 74 — 2026-12-22 22:54 EET (supply ETA basis, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 951 verdicts (923/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. K40 0/200; K46 blocked 5 E=-0.0912R;
+  K48 fwd 400 unlocked 0. Turtle v17 background: NEAR SHORT 2.095 open,
+  unreal -0.0833 pod-R, closed 0/200. Better? YES — journal ETA 2.79y
+  from 1 blocked bull episode; passed bull = 0, gate ETA undefined.
+- PLAN frozen first (PDCA_CYCLE74_PREFLIGHT.md). DO: passed-rate +
+  passed-ETA (None at 0) + ceiling basis label in JSON/AR.
+- Selftest 8/8; pre-existing keys identical; suite 14/14 ALL_GREEN
+  87.21s alerts=0, signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.3. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE74_REPORT.md.
+
+## Cycle 75 — 2026-12-23 00:54 EET (funnel sides, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 967 verdicts (939/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. K40 0/200; K46 blocked 5 E=-0.0912R;
+  K48 fwd 416 unlocked 0. Turtle v17 background: NEAR SHORT 2.095 open,
+  closed 0/200. Better? YES — funnel AR printed sources, not sides:
+  BULL candidates LONG 12/SHORT 3, SIDEWAYS SHORT 161/LONG 25, JSON-only.
+- PLAN frozen first (PDCA_CYCLE75_PREFLIGHT.md). DO: sides in
+  format_regime_line + selftest reconciliation asserts.
+- Selftest 15/15; funnel JSON regimes byte-identical; suite 14/14
+  ALL_GREEN 95.43s alerts=0, signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.4. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE75_REPORT.md.
+
+## Cycle 76 — 2026-12-23 02:54 EET (funnel binding names, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original first: 983 verdicts (955/3/23/2), equity $96.68,
+  3 closed 0 open, no new GO. K40 0/200; K48 fwd 432 unlocked 0.
+  Turtle v17 background: NEAR SHORT closed STOP -1.0241 pod-R,
+  Stage B 1/200 open 0. Better? YES — funnel AR printed binding
+  totals, not names: BULL NO_ELIGIBLE 175/185 vs CRITIC_VETO 5.
+- PLAN frozen first (PDCA_CYCLE76_PREFLIGHT.md). DO: binding dict in
+  format_regime_line + selftest reconciliation asserts.
+- Selftest 18/18; funnel JSON regimes byte-identical; suite 14/14
+  ALL_GREEN 86.85s alerts=0, signals md5 invariant, equity $96.68.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.5. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE76_REPORT.md.
+
+## Daily review 2026-12-23 04:00 EET (MaFin-original first, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK: 991 verdicts (963/23/3/2), equity $96.68, 3 closed 0 open; last 24h 192/192 STAND ASIDE, no GO/WAIT/close. Integrity 100% coverage, lag p95 1.47m, alerts none. K40 0/200; K46 blocked 5 E=-0.0912R; K48 fwd 432 unlocked 0. Turtle v17 background: Stage B 1/200, open 0.
+- TAKEN/MISSED: none taken, no clear missed (0 new WAIT episodes; 192 abstentions, supply is binding not a missed gate).
+- BACKTEST: decomposition of 79.2% run from optimizer_summary_20261202_212811.json — BEAR 7/7 +5.90R = 80.2% of +7.36R; ex-BEAR +1.46R/17 E+0.086; SIDEWAYS 9/13 wins yet -0.21R; QP n=62 calibrated in-window so OOS PF 5.04 not blind; CI95 low +0.008. Diagnostic, no new K.
+- CONCEPT: lookahead leakage (ledger appended). TUNING: no strategy change, evidence insufficient; ai_forecast pushes ZERO (owner revert pending).
+- VIDEO: daily-2026-12-23/MaFin_Daily_2026-12-23.mp4 2:24 1920x1080 brightness 212-223, golden voice, captions pill, SFX ledger, PAPER/UNPROVEN; transcribe-back unavailable (no ASR), declared.
+- GitHub push not done: custom.github doc unfilled template, gh not logged in — no verified write path (as cycles 58-76). Report plan/DAILY_REVIEW_2026-12-23_AR.md.
+
+## Cycle 77 — 2026-12-23 04:54 EET (Jayce HTF bias lock audit, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 999 verdicts (971/23/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. Turtle v17 background: Stage B 1/200.
+- Finding: jayce n=997 BASE 502 bearish/495 bullish, 1H+4H bearish
+  997/997 => vote locked bearish, LONGs counter-Jayce by construction;
+  K40 supply HTF-gated. Genuine-trend possible (BTC -21% bundle month),
+  not a proven bug, no strategy change.
+- PLAN frozen first (PDCA_CYCLE77_PREFLIGHT.md). DO: bias_audit in
+  candidate_funnel + AR line. Selftest 24/24, regimes identical,
+  suite 14/14 ALL_GREEN alerts=0, equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.6. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). Report PDCA_CYCLE77_REPORT.md.
+
+## Cycle 78 — 2026-12-23 06:54 EET (gemini mode x generation, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1015 verdicts (987/23/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. Turtle v17 background: Stage B 1/200.
+- Finding: generation is mode-gated — WATCH 65/65 cand_pos, RANGE
+  99/194, TREND 21/363 (BULL+TREND 10/167), NO_EDGE 10/327. K40
+  starvation = trend sources not firing, not trend undetected.
+- PLAN frozen first (PDCA_CYCLE78_PREFLIGHT.md). DO: gemini_mode_cand
+  cross-tab in candidate_funnel JSON/AR. Selftest 28/28, pre-existing
+  regime fields identical, suite 14/14 ALL_GREEN alerts=0 (102.09s),
+  signals md5 invariant, equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.7. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE78_REPORT.md.
+
+## Cycle 79 — 2026-12-23 08:54 EET (source x mode, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1031 verdicts (1003/23/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. Turtle v17 background: Stage B 1/200.
+- Finding: WATCH squeeze 77/66, RANGE squeeze 112/203, TREND
+  trend_pullback 17 + pro_jayce 13 + squeeze 4 /369; BULL+TREND 15
+  candidates total. Trend sources exist, firing rate ~0.08/verdict.
+- PLAN frozen first (PDCA_CYCLE79_PREFLIGHT.md). DO: gemini_mode_sources
+  cross-tab in candidate_funnel JSON/AR. Selftest 32/32, pre-existing
+  fields identical, suite 14/14 ALL_GREEN alerts=0 (151.0s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.8. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE79_REPORT.md.
+
+## Cycle 80 — 2026-12-23 10:54 EET (symbol dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1047 verdicts (1019/23/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. Turtle v17 background: Stage B 1/200.
+- Finding: BULL BTC 65 verdicts/0 candidates vs ETH 136/15 (all BULL
+  supply ETH); trend sources fire only on ETH all-history.
+- PLAN frozen first (PDCA_CYCLE80_PREFLIGHT.md). DO: symbols cross-tab
+  in candidate_funnel JSON/AR. Selftest 36/36, pre-existing fields
+  identical, suite 14/14 ALL_GREEN alerts=0 (110.36s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v7.9. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE80_REPORT.md.
+
+## Cycle 81 — 2026-12-23 12:54 EET (verdict outcome dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1063 verdicts (1032/26/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 80 incl. 3 new SIDEWAYS
+  WAITs (blocked TACTICAL GO, TIMING_PIVOT_FAIL), first WAITs since
+  2026-12-21. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: funnel counted verdicts/regime, not outcome/timing_gate —
+  blocked GOs + conversion invisible. BULL 196/5/0, FAIL 24/PASS 1.
+- PLAN frozen first (PDCA_CYCLE81_PREFLIGHT.md). DO: verdict_outcomes +
+  timing_gate in candidate_funnel JSON/AR. Selftest 40/40, pre-existing
+  fields identical (1063 rows), suite 14/14 ALL_GREEN alerts=0 (109.27s),
+  equity invariant. WAIT counterfactual 24/10 episodes, closed 21,
+  sums unchanged — new 3 provisional.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.0. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE81_REPORT.md.
+
+## Cycle 82 — 2026-12-23 14:54 EET (recency dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1079 verdicts (1047/27/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 81 incl. 1 new SIDEWAYS
+  WAIT (2026-12-23T11:46Z). Turtle v17 background: Stage B 1/200, open 0.
+- Finding: funnel all-history hid staleness — BULL last cand_pos
+  2026-12-20T06:47Z (~3.2d), last WAIT/GO 2026-12-19; SIDEWAYS live.
+- PLAN frozen first (PDCA_CYCLE82_PREFLIGHT.md). DO: last_verdict /
+  last_cand_pos / last_wait_or_go UTC per regime in candidate_funnel
+  JSON/AR. Selftest 45/45, pre-existing fields identical (1079 rows),
+  suite 14/14 ALL_GREEN alerts=0 (112.49s), md5 + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.1. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE82_REPORT.md.
+
+## Cycle 83 — 2026-12-23 16:54 EET (verdict direction dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1095 verdicts (1063/27/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 82, all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: funnel had candidate sides, no verdict direction — BULL
+  NEUTRAL 196/LONG 5/SHORT 0; SIDEWAYS SHORT 12, BEAR 10, CHOP 1;
+  zero LONG actionable outside BULL.
+- PLAN frozen first (PDCA_CYCLE83_PREFLIGHT.md). DO: verdict_directions
+  per regime in candidate_funnel JSON/AR. Selftest 49/49, pre-existing
+  fields identical (1095 rows), suite 14/14 ALL_GREEN alerts=0
+  (107.42s), md5 + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.2. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE83_REPORT.md.
+
+## Cycle 84 — 2026-12-23 18:54 EET (symbol outcome dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1111 verdicts (1078/28/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 83 incl. 1 new ETH BEAR
+  WAIT SHORT (2026-12-23T15:46Z). Turtle v17 background: Stage B 1/200,
+  open 0. Integrity rows-behind alert cleared by suite order.
+- Finding: funnel symbols had no outcomes — ETH 24 WAIT/2 GO vs BTC
+  4/1; BULL BTC 0 actionable/65, BEAR BTC 0/122; 26/31 WAIT+GO ETH.
+- PLAN frozen first (PDCA_CYCLE84_PREFLIGHT.md). DO: symbols[].outcomes
+  per regime in candidate_funnel JSON/AR. Selftest 53/53, pre-existing
+  fields identical (1111 rows), suite 14/14 ALL_GREEN alerts=0
+  (121.93s), md5 + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.3. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE84_REPORT.md.
+
+## Cycle 85 — 2026-12-23 20:54 EET (regime persistence dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1127 verdicts (1094/28/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 84, all STAND ASIDE;
+  ETH BULL 17:00-18:30Z zero candidates. Turtle v17 background:
+  Stage B 1/200, open 0.
+- Finding: funnel had no regime persistence — gap-aware ETH BULL
+  22 runs median 4 bars/max 26, BTC BULL 11/median 6, SIDEWAYS
+  median 9-10. K40 cell flickers ~1h bursts.
+- PLAN frozen first (PDCA_CYCLE85_PREFLIGHT.md). DO: regime_runs
+  per regime per symbol in candidate_funnel JSON/AR, gap !=15m
+  breaks run. Selftest 57/57, pre-existing fields identical on
+  frozen 1127 rows, suite 14/14 ALL_GREEN alerts=0 (121.66s),
+  md5 + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.4. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE85_REPORT.md.
+
+## Cycle 86 — 2026-12-23 22:54 EET (run-position dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1143 verdicts (1110/28/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 85, all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL cand_pos only in run bars 1-4 (5/33, 5/71), zero at
+  bar 5+ (0/104); SIDEWAYS opposite (9+ 135/221). Bull supply decays
+  inside a run; persistence alone predicted the reverse.
+- PLAN frozen first (PDCA_CYCLE86_PREFLIGHT.md). DO: run_position_cand
+  buckets per regime in candidate_funnel JSON/AR, shared _run_scan.
+  Selftest 63/63, pre-existing fields identical on frozen 1127 rows,
+  suite 14/14 ALL_GREEN alerts=0 (132.36s), md5 + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.5. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE86_REPORT.md.
+
+## Cycle 87 — 2026-12-24 00:54 EET (run-origin dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1159 verdicts (1126/28/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200. +16 since cycle 86, all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL cand_pos 6/77 gap-restarted runs, 3/21 from BEAR,
+  1/61 from CHOP, 0/55 from SIDEWAYS; all 5 BULL WAITs gap-restart.
+  Cycle 86 early burst is partly a journal-gap artifact.
+- PLAN frozen first (PDCA_CYCLE87_PREFLIGHT.md). DO: run_origin_cand
+  per regime in candidate_funnel JSON/AR, origin in shared _run_scan.
+  Selftest 69/69, pre-existing fields identical on frozen 1159 rows,
+  suite 14/14 ALL_GREEN alerts=0 (156.31s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.6. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE87_REPORT.md.
+
+## Cycle 88 — 2026-12-24 02:54 EET (origin x position cross, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1175 verdicts (1140/30/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200, K46 blocked 9 episodes (closed 8/200,
+  E=-0.0084R, new BTC SIDEWAYS WAIT episode provisional), K48
+  unlocked 0. +16 since cycle 87 incl. 2 BTC WAIT SHORT. Turtle v17
+  background: Stage B 1/200, open 0.
+- Finding: BULL bar-1 cand_pos from real transitions (BEAR 2/8, CHOP
+  1/11, gap 2/9); bars 2-4 = 4/22 gap-restart vs 1/10 BEAR, 0 else;
+  all 5 BULL WAITs gap-restart. Bar-1 = transition effect,
+  persistence = gap artifact.
+- PLAN frozen first (PDCA_CYCLE88_PREFLIGHT.md). DO:
+  run_origin_position_cand per regime in candidate_funnel JSON/AR,
+  reconciling to both marginals. Selftest 75/75, pre-existing fields
+  identical on frozen 1175 rows, suite 14/14 ALL_GREEN alerts=0
+  (126.93s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.7. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE88_REPORT.md.
+
+## Daily review 2026-12-24 04:00 EET (MaFin-original headline, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: 1183 verdicts (1148/30/3/2), equity $96.68, 3 closed 0 open, K40 0/200 (blocked fwd 18), K46 blocked closed 8/200 E=-0.0084R PF0.98, K48 fwd 624 unlocked 0, integrity 100% alerts none. Turtle v17 background: Stage B 1/200, open 0.
+- Last 24h: 192 verdicts = 185 STAND ASIDE + 7 WAIT (all SHORT, TIMING_PIVOT_FAIL clearance -1.10..-1.78 ATR); regimes SIDEWAYS 113/BULL 37/BEAR 22/CHOP 20. Taken: none explicitly.
+- Missed (pre-declared): 4 WAIT episodes, 3 closed counterfactual +0.389R (ETH SIDE +1.181, BTC SIDE +0.294, ETH BEAR -1.086), 1 pending; counterfactual not profit, n=3 no gate defect evidence; abstentions 185.
+- Backtest: regime cells recomputed from phase2_records_final12_opt.json (17,520 records, 160 active): all -9.75R E-0.061 PF0.77; BULL +4.73R/65 PF1.33, BEAR -12.43R/59 PF0.40, SIDEWAYS -1.11R/32, CHOP -0.94R/4; extra friction 1.5x BULL +2.81R, all -14.31R. Mined diagnostic, edge NOT proven.
+- Tuning: no strategy change, evidence insufficient; K=48, ai_forecast pushes ZERO (owner revert pending).
+- Concept: Regime (ledger appended). Video + report in goals/mafin-pdca-continuous-system/files/daily-2026-12-24/.
+- GitHub push not done: custom.github doc unfilled template, gh not logged in.
+
+## Cycle 89 — 2026-12-24 04:54 EET (preceding-gap dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1191 verdicts at suite read (1156/30/3/2),
+  equity $96.68, 3 closed 0 open, K40 0/200, K46 blocked closed
+  8/200 E=-0.0084R, K48 fwd 640 unlocked 0. +16 since cycle 88,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL contiguous15 runs 136 verdicts/4 cand_pos/0 WAIT vs
+  gap30 (one missing slot) 94/6/5, same-regime restart 77/6/5 —
+  all 5 BULL WAITs + 6/10 cand_pos in single-missing-slot restart
+  runs; transition-after-gap BULL (17) generated nothing; no BULL
+  run after >30m gap. SIDEWAYS contiguous15 407/198/13 control.
+- PLAN frozen first (PDCA_CYCLE89_PREFLIGHT.md). DO:
+  run_preceding_gap_cand per regime in candidate_funnel JSON/AR,
+  bucket fixed at run start in shared _run_scan. Selftest 84/84,
+  pre-existing fields identical on frozen 1191 rows, suite 14/14
+  ALL_GREEN alerts=0 (130.9s), md5 prefix + equity values invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.8. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE89_REPORT.md.
+
+## Cycle 90 — 2026-12-24 06:54 EET (gap x position cross, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1207 verdicts (1172/30/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200 (blocked fwd 18), K46 blocked closed
+  8/200 E=-0.0084R, K48 fwd 656 unlocked 0. +16 since cycle 89,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL gap30 bars 1-4 = 40 verdicts/6 cand_pos/5 WAIT vs
+  gap30 bars 5+ = 54/0/0, contiguous15 bars 1-4 = 71/4/0 — all
+  gap30 bull supply in first 4 bars after the missing slot;
+  SIDEWAYS gap30 live at every position (40/23).
+- PLAN frozen first (PDCA_CYCLE90_PREFLIGHT.md). DO:
+  run_gap_position_cand per regime in candidate_funnel JSON/AR,
+  reconciling to both marginals. Selftest 90/90, pre-existing
+  fields identical on frozen 1207 rows, suite 14/14 ALL_GREEN
+  alerts=0 (181.62s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v8.9. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE90_REPORT.md.
+
+## Cycle 91 — 2026-12-24 08:54 EET (registration dimension, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1223 verdicts (1188/30/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200 (blocked fwd 18), K46 blocked closed
+  8/200 E=-0.0084R, K48 fwd 672 unlocked 0. +16 since cycle 90,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL registration pre_schema 101/9 cand_pos/5 WAIT vs
+  live 143/2/0 vs backfilled 1/0/0 — gap30 bull supply is
+  pre-schema-era rows, not backfilled; live-era BULL generation
+  near zero, SIDEWAYS live control 207/420.
+- PLAN frozen first (PDCA_CYCLE91_PREFLIGHT.md). DO:
+  registration_cand per regime in candidate_funnel JSON/AR,
+  reconciling to verdicts/cand_pos/WAIT+GO. Selftest 96/96,
+  pre-existing fields identical on frozen 1223 rows, suite 14/14
+  ALL_GREEN alerts=0 (126.9s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.0. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE91_REPORT.md.
+
+## Cycle 92 — 2026-12-24 10:54 EET (registration x binding, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1239 verdicts (1201/33/3/2), equity $96.68,
+  3 closed 0 open, K40 0/200 (blocked fwd 21), K46 blocked closed
+  9/200 E=+0.1118R PF1.30, K48 fwd 688 unlocked 0. +16 since cycle
+  91, all BULL, incl. first 3 live-era BULL WAITs (ETH LONG, all
+  pivot-fail). Turtle v17 background: Stage B 1/200, open 0.
+- Finding: live BULL NO_ELIGIBLE 150/159 (94%) vs live SIDEWAYS
+  213/420 (51%) + CRITIC 151/LCB 194 — BULL dies at generation in
+  both registration eras, SIDEWAYS at selection.
+- PLAN frozen first (PDCA_CYCLE92_PREFLIGHT.md). DO:
+  registration_binding per regime in candidate_funnel JSON/AR,
+  reconciling to binding dict. Selftest 100/100, pre-existing fields
+  identical on frozen 1239 rows, suite 14/14 ALL_GREEN alerts=0
+  (142.49s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.1. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE92_REPORT.md.
+
+## Cycle 93 — 2026-12-24 12:54 EET (registration x source, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1255 verdicts (1213/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R PF1.30, K48 fwd 704 unlocked 0. +16 since
+  cycle 92, +4 WAIT all live ETH BULL LONG pivot-fail. Turtle v17
+  background: Stage B 1/200, open 0.
+- Finding: live BULL sources trend_pullback 15/pro_jayce 8/squeeze 2
+  (17 cand_pos/175) vs pre_schema 7/5/2 — trend sources fire live
+  now; wall moved to pivot gate (7/7 live BULL WAITs pivot-fail,
+  clearance -0.18..-1.41 ATR, 0 passed).
+- PLAN frozen first (PDCA_CYCLE93_PREFLIGHT.md). DO:
+  registration_sources per regime in candidate_funnel JSON/AR,
+  reconciling to sources dict. Selftest 104/104, pre-existing fields
+  identical on frozen 1255 rows, suite 14/14 ALL_GREEN alerts=0
+  (139.59s), md5 prefix + equity invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.2. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE93_REPORT.md.
+
+## Cycle 94 — 2026-12-24 14:54 EET (registration x timing/clearance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1271 verdicts (1229/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200, K46 blocked closed 9/200
+  E=+0.1118R PF1.30, K48 fwd 720 unlocked 0. +16 since cycle 93,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: live BULL 7 WAIT all pivot-fail, measured clearance
+  -1.407..-0.184 ATR median -0.803; pre_schema BULL 3/5 clearance
+  exactly 0.0 pivot_source=None (placeholder) — pooled median 0.0
+  was contaminated.
+- PLAN frozen first (PDCA_CYCLE94_PREFLIGHT.md). DO:
+  registration_timing per regime in candidate_funnel JSON/AR,
+  timing counts reconciling to timing_gate dict, clearance stats
+  over measured rows only. Selftest 108/108, pre-existing fields
+  identical on frozen 1271 rows, suite 14/14 ALL_GREEN alerts=0
+  (144.43s), signals/equity md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.3. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE94_REPORT.md.
+
+## Cycle 95 — 2026-12-24 16:54 EET (symbol x timing/clearance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1287 verdicts (1245/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200, K46 blocked closed 9/200
+  E=+0.1118R, K48 fwd 736 unlocked 0. +16 since cycle 94, all
+  STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: pivot-gate encounters in trend regimes are ETH-only —
+  BULL ETH 12 FAIL (9 measured -1.407..-0.184, median -0.923; 3
+  placeholders), BTC 0; BEAR ETH 9 FAIL + 1 PASS, BTC 0. BTC meets
+  the gate only outside trend (SIDEWAYS 4 FAIL, CHOP 1 FAIL).
+- PLAN frozen first (PDCA_CYCLE95_PREFLIGHT.md). DO: symbol_timing
+  per regime in candidate_funnel JSON/AR, timing counts reconciling
+  to timing_gate, clearance stats over measured rows only.
+  Selftest 112/112, pre-existing fields identical on frozen 1287
+  rows, suite 14/14 ALL_GREEN alerts=0 (159.79s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.4. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE95_REPORT.md.
+
+## Cycle 96 — 2026-12-24 18:54 EET (stop_atr x timing_flags, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1303 verdicts (1261/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R, K48 fwd 752 unlocked 0. +16 since cycle
+  95, all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 22/35 WAITs carry STOP_ATR_OUTLIER stacked on
+  TIMING_PIVOT_FAIL, all wide stops (min 2.574, none tight) —
+  BULL outlier 4 median 2.819 vs clean 8 median 1.685; SIDEWAYS
+  13/13 measured WAIT stops outliers median 3.317. Flag was
+  counted nowhere in the funnel.
+- PLAN frozen first (PDCA_CYCLE96_PREFLIGHT.md). DO:
+  stop_atr_flags per regime in candidate_funnel JSON/AR over
+  numeric-stop_atr rows, bucket rows reconciling to those rows.
+  Selftest 116/116, pre-existing fields identical on frozen 1303
+  rows, suite 14/14 ALL_GREEN alerts=0 (153.84s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.5. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE96_REPORT.md.
+
+## Cycle 97 — 2026-12-24 20:54 EET (clearance x stop quadrants, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1319 verdicts (1277/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R, K48 fwd 768 unlocked 0. +16 since cycle
+  96, all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 33 measured directional rows = both_bad 19 /
+  clearance_only 13 / stop_only 0 / neither 1 — stop wall never
+  binds alone; fixing clearance leaves 19/33 wide-stop. BULL 9 =
+  both 1 + clearance_only 8; SIDEWAYS 13 = both 13; corr -0.543.
+- PLAN frozen first (PDCA_CYCLE97_PREFLIGHT.md). DO:
+  clearance_stop_quadrants per regime in candidate_funnel JSON/AR
+  over measured rows only, quadrants summing to measured_n.
+  Selftest 120/120, pre-existing fields identical on frozen 1319
+  rows, suite 14/14 ALL_GREEN alerts=0 (145.72s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.6. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE97_REPORT.md.
+
+## Cycle 98 — 2026-12-24 22:54 EET (clearance margin bands, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1335 verdicts (1293/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200, K46 blocked closed 9/200
+  E=+0.1118R, K48 unlocked 0. +16 since cycle 97, all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 33 measured rows, distance to pass d=0.25-clearance:
+  pass 1 / near (d<=0.5) 3 / mid (d<=1.5) 14 / far 15 — only 4/33
+  within 0.5 ATR of passing; pivot wall is FAR, not near-miss.
+  BULL 9 = 0/1/6/2; SIDEWAYS 13 = 0/0/3/10.
+- PLAN frozen first (PDCA_CYCLE98_PREFLIGHT.md). DO:
+  clearance_margin_bands per regime in candidate_funnel JSON/AR
+  over measured rows only, bands summing to measured_n.
+  Selftest 124/124, pre-existing fields identical on frozen 1335
+  rows, suite 14/14 ALL_GREEN alerts=0 (150.69s), md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.7. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE98_REPORT.md.
+
+## Cycle 99 — 2026-12-25 00:54 EET (stop margin bands, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1351 verdicts (1309/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 98, all
+  STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 33 measured rows, stop distance to 0.8-2.5 ATR interval
+  pass 14 / near 7 / mid 9 / far 3 pooled, but BULL 9 = 8/1/0/0,
+  BEAR 10 = 6/4/0/0, SIDEWAYS 13 = 0/2/9/2 — trend clearance-only
+  blocked, sideways double-walled far.
+- PLAN frozen first (PDCA_CYCLE99_PREFLIGHT.md). DO:
+  stop_margin_bands per regime in candidate_funnel JSON/AR over
+  measured rows only, bands summing to measured_n.
+  Selftest 128/128, pre-existing fields identical on frozen 1351
+  rows, suite 14/14 ALL_GREEN alerts=0 (217.81s), prefix md5 invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.8. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE99_REPORT.md.
+
+## Cycle 100 — 2026-12-25 02:54 EET (binding wall, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1367 verdicts (1325/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 99,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 33 measured rows, clearance distance > stop distance
+  in 31, stop-binding 1 (BULL), 1 pass both; SIDEWAYS 13/13
+  clearance-bound — stop wall never binding at current distances.
+- PLAN frozen first (PDCA_CYCLE100_PREFLIGHT.md). DO: binding_wall
+  per regime in candidate_funnel JSON/AR over measured rows only,
+  buckets summing to measured_n. Selftest 132/132, pre-existing
+  fields identical on frozen 1367 rows, suite 14/14 ALL_GREEN
+  alerts=0 (151.77s), prefix md5 9d4906a6... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v9.9. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE100_REPORT.md.
+
+## Daily review 2026-12-25 04:00 EET (MaFin-original headline, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK: 1375 verdicts (1333/37/3/2), equity $96.68, 3 closed 0 open.
+  Last 24h: 192 = 185 STAND ASIDE + 7 WAIT (all ETH LONG BULL,
+  one episode); regimes BULL 121/SIDE 27/BEAR 25/CHOP 19;
+  BTC +4.95%, ETH +2.21% in window. Integrity 24h 100%, lag p95
+  1.78m, alerts none. K40 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E+0.1118R PF1.30, K48 fwd 816 unlocked 0.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Taken: none explicitly (GO 0, new closes 0). Missed: 1 episode,
+  cf CLOSED_TP2 +1.073R (counterfactual, not profit); clearance
+  -1.41..-0.18 vs +0.25 needed, agreement 30-31%, Jayce bearish —
+  block ex-ante consistent. Yesterday's pending BTC cf expired
+  no-fill.
+- Backtest (original MaFin, Phase 2 BULL robustness): +4.731R/65
+  E+0.073 PF1.33; remove top3 +0.828R, top5 -1.341R; bootstrap
+  CI95 E [-0.100,+0.241], P(E<=0)=20.4%; halves +0.927/32,
+  +3.804/33. Promising and fragile; mined diagnostic, edge NOT
+  proven. No new K.
+- Tuning: no strategy change, evidence insufficient; measurement
+  as-is per owner 2026-12-21, ai_forecast pushes ZERO (owner
+  revert pending). Concept: Donchian breakout (ledger appended).
+- Video: daily-2026-12-25/MaFin_Daily_2026-12-25.mp4 3:18
+  1920x1080 bright (212-223), SRT + contact sheet; transcribe-back
+  unavailable (no ASR), owner ear is gate. GitHub push not done:
+  custom.github unfilled template, gh not logged in.
+
+## Cycle 101 — 2026-12-25 04:54 EET (joint distance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1383 verdicts (1341/37/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 25), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 100,
+  all STAND ASIDE. Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 33 measured rows, joint distance to both-pass
+  min/med/max 0.0/1.423/5.498 ATR, 1 pass + 3 near; BULL 9 min
+  0.451 median 1.173 — no near-unlock bull supply; SIDEWAYS 13
+  min 1.393 median 2.153, zero near.
+- PLAN frozen first (PDCA_CYCLE101_PREFLIGHT.md). DO: joint_distance
+  per regime in candidate_funnel JSON/AR over measured rows only,
+  bands summing to measured_n. Selftest 136/136, pre-existing fields
+  identical on frozen 1383 rows, suite 14/14 ALL_GREEN alerts=0
+  (149.44s), prefix md5 62080045... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.0. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE101_REPORT.md.
+
+## Cycle 102 — 2026-12-25 06:54 EET (episode-first joint distance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1399 verdicts (1356/38/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 26), K46 blocked
+  closed 9/200 E=+0.1118R (11 episodes, 1 provisional), K48
+  unlocked 0. +16 since cycle 101 incl. 1 new SIDEWAYS WAIT.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: 34 measured rows = 14 episodes; episode-first joint
+  distance pooled median 2.024 ATR vs row-level 1.461; BULL 9
+  rows = 2 episodes both far (min 1.519) — row-level near was a
+  repeat inside an episode, no near-unlock bull supply.
+- PLAN frozen first (PDCA_CYCLE102_PREFLIGHT.md). DO:
+  joint_distance_episode per regime in candidate_funnel JSON/AR,
+  4h chain symbol+direction within regime, bands sum to episodes.
+  Selftest 142/142, pre-existing fields identical on frozen 1399
+  rows, suite 14/14 ALL_GREEN alerts=0 (158.13s), prefix md5
+  d6c141d3... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.1. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE102_REPORT.md.
+
+## Cycle 103 — 2026-12-25 08:54 EET (episode-best joint distance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1415 verdicts (1372/38/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 26), K46 blocked
+  closed 9/200 E=+0.1118R (11 episodes, 1 provisional), K48
+  unlocked 0. +16 since cycle 102, all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL 2 episodes best median 0.812 vs first 1.588
+  (both improved, min 0.451, 0 pass); BEAR best median 0.453
+  incl. 0.0 pass; SIDEWAYS 8 best median 2.415 vs first 2.514
+  (median improvement 0.099, 0 near) — trend episodes improve
+  inside the chain, sideways barely moves.
+- PLAN frozen first (PDCA_CYCLE103_PREFLIGHT.md). DO:
+  joint_distance_episode_best per regime in candidate_funnel
+  JSON/AR, bands sum to episodes. Selftest 146/146,
+  pre-existing fields identical on frozen 1415 rows, suite
+  14/14 ALL_GREEN alerts=0 (387.11s, funnel slowest 145.08s),
+  prefix md5 dda15040... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.2. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE103_REPORT.md.
+
+## Cycle 104 — 2026-12-25 10:54 EET (episode-last joint distance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1431 verdicts (1388/38/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 26), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 103,
+  all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BEAR 3 episodes best median 0.453 incl. 0.0 pass but
+  last median 1.500, decayed 2/3, median giveback 1.417 ATR;
+  BULL last median 1.113 vs best 0.812; SIDEWAYS last 2.568 vs
+  best 2.415, decayed 1/8 — no episode ends pass/near, trend
+  closeness transient.
+- PLAN frozen first (PDCA_CYCLE104_PREFLIGHT.md). DO:
+  joint_distance_episode_last per regime in candidate_funnel
+  JSON/AR, bands sum to episodes. Selftest 150/150,
+  pre-existing fields identical on frozen 1431 rows, suite
+  14/14 ALL_GREEN alerts=0 (158.55s), prefix md5
+  000e9330... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.3. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE104_REPORT.md.
+
+## Cycle 105 — 2026-12-25 12:54 EET (episode timing, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1447 verdicts (1404/38/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 26), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 104,
+  all STAND ASIDE.
+  Turtle v17 background: Stage B 1/200, open 0.
+- Finding: BULL 2 episodes both best at measured row 2 (median
+  time-to-best 0.241h) vs median duration 1.866h; BEAR 3 episodes
+  median best row 2 / 0.244h vs 1.244h; SIDEWAYS 8 episodes median
+  1.5 rows — trend closeness is early-chain, deeper = decay.
+- PLAN frozen first (PDCA_CYCLE105_PREFLIGHT.md). DO:
+  joint_episode_timing per regime in candidate_funnel JSON/AR,
+  episodes reconcile to joint_distance_episode. Selftest 154/154,
+  pre-existing fields identical on frozen 1447 rows, suite
+  14/14 ALL_GREEN alerts=0 (161.22s), prefix md5 8aa1bcbf...
+  invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.4. K=48, paper only, edge NOT
+  proven. MaFin untouched, ai_forecast pushes ZERO (owner revert
+  pending). GitHub push not done: custom.github doc unfilled template.
+  Report PDCA_CYCLE105_REPORT.md.
+
+## Cycle 106 — 2026-12-25 14:54 EET (open-episode flag, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1463 verdicts (1415/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked 0. +16 since cycle 105
+  incl. 5 NEW ETH BULL_TREND LONG WAITs. Turtle v17 background:
+  Stage B 1/200 closed, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: new WAITs = 3rd BULL episode (14 measured/3 eps),
+  joint 2.218 -> 1.938 ATR still far, best = last row, episode
+  still OPEN (3.5h to chain-close) — cycles 102-105 stats for
+  it are provisional, best-at-last not yet vs cycle 105.
+- PLAN frozen first (PDCA_CYCLE106_PREFLIGHT.md). DO:
+  joint_episode_open per regime in candidate_funnel JSON/AR,
+  anchor max ts_utc, open iff anchor-last < 4h, buckets sum
+  to episodes. Selftest 158/158, pre-existing fields identical
+  on frozen 1463 rows, suite 14/14 ALL_GREEN alerts=0
+  (154.09s), prefix md5 300348e2... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.5. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE106_REPORT.md.
+
+## Cycle 107 — 2026-12-25 16:54 EET (closed-only episode stats, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1479 verdicts (1431/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 9/200 E=+0.1118R, K48 unlocked episodes 1. +16 since
+  cycle 106, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: pooled first/best/last medians mix the still-open 3rd
+  BULL episode (soonest close 1.5h) with final ones. Closed-only
+  BULL (2 eps): first 1.588 / best 0.812 / last 1.113 ATR,
+  giveback 0.301, best_at_last 1/2; BEAR best 0.453 last 1.500;
+  SIDEWAYS best 2.415 last 2.568.
+- PLAN frozen first (PDCA_CYCLE107_PREFLIGHT.md). DO:
+  joint_episode_closed_stats per regime in candidate_funnel
+  JSON/AR, closed reconciles to joint_episode_open. Selftest
+  162/162, pre-existing fields identical on frozen 1479 rows,
+  suite 14/14 ALL_GREEN alerts=0 (159.17s), prefix md5
+  e2a912cf... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.6. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE107_REPORT.md.
+
+## Cycle 108 — 2026-12-25 18:54 EET (closed-only timing, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1495 verdicts (1447/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  episode-first closed 10/200 E=-0.0154R (regenerated; supersedes
+  9/200 +0.1118R headline), K48 unlocked episodes 1. +16 since
+  cycle 107, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BULL episode open in 106-107 closed (0 open anywhere);
+  final BULL closed best_median 1.173 (was 0.812 provisional-era),
+  giveback 0.0, best_at_last 2/3; timing was still pooled-only.
+- PLAN frozen first (PDCA_CYCLE108_PREFLIGHT.md). DO:
+  joint_episode_closed_timing per regime in candidate_funnel
+  JSON/AR, closed reconciles to open+closed_stats. BULL closed
+  timing: 5 rows/1.0h, best row 2/0.249h. Selftest 166/166,
+  pre-existing fields identical on frozen 1495 rows, suite
+  14/14 ALL_GREEN alerts=0 (157.92s), prefix md5 50885935...
+  invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.7. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE108_REPORT.md.
+
+## Cycle 109 — 2026-12-25 20:54 EET (episode symbol mix, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1511 verdicts (1463/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 108, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: trend episodes single-symbol — BULL 3/3 ETH (14 rows),
+  BEAR 3/3 ETH (10 rows), BTC trend episodes 0; SIDEWAYS 8 =
+  ETH 6 / BTC 2. Pooled episode medians hid ETH-only trend supply.
+- PLAN frozen first (PDCA_CYCLE109_PREFLIGHT.md). DO:
+  joint_episode_symbol_mix per regime in candidate_funnel
+  JSON/AR, sums reconcile to episode/row/closed totals.
+  Selftest 170/170, pre-existing fields identical on frozen
+  1511 rows, suite 14/14 ALL_GREEN alerts=0 (168.86s), prefix
+  md5 01afa004... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.8. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE109_REPORT.md.
+
+## Cycle 110 — 2026-12-25 22:54 EET (episode arrival gaps, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1527 verdicts (1479/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 109, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: trend episode arrival is bursty — BULL gaps
+  123.743h/27.999h (median 75.871h), BEAR median 30.491h,
+  SIDEWAYS 8 eps median 11.749h. Mean-rate ETA hides droughts.
+- PLAN frozen first (PDCA_CYCLE110_PREFLIGHT.md). DO:
+  joint_episode_gap per regime in candidate_funnel JSON/AR,
+  known+unknown reconciles to episodes. Selftest 174/174,
+  pre-existing fields identical on frozen 1527 rows,
+  suite 14/14 ALL_GREEN alerts=0 (215.8s), prefix md5
+  22a62343... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v10.9. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE110_REPORT.md.
+
+## Cycle 111 — 2026-12-26 00:54 EET (episode direction mix, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1543 verdicts (1495/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 110, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: measured episodes single-direction every regime —
+  BULL 3/3 LONG (14 rows), BEAR 3/3 SHORT (10), SIDEWAYS 8/8
+  SHORT (14), CHOP 1/1 SHORT; zero counter-trend episodes.
+- PLAN frozen first (PDCA_CYCLE111_PREFLIGHT.md). DO:
+  joint_episode_direction_mix per regime in candidate_funnel
+  JSON/AR, sums reconcile to episode/row/closed totals.
+  Selftest 178/178, pre-existing fields identical on frozen
+  1543 rows, suite 14/14 ALL_GREEN alerts=0 (174.32s), prefix
+  md5 126b452e... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.0. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE111_REPORT.md.
+
+## Cycle 112 — 2026-12-26 02:54 EET (episode row concentration, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1559 verdicts (1511/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 111, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: one episode = half trend rows — BULL 7/5/2 top 0.5
+  effective 2.513/3, BEAR 5/4/1 top 0.5 effective 2.381/3,
+  SIDEWAYS top 0.286 effective 6.125/8.
+- PLAN frozen first (PDCA_CYCLE112_PREFLIGHT.md). DO:
+  joint_episode_row_concentration per regime in candidate_funnel
+  JSON/AR, sums reconcile to episode/row totals.
+  Selftest 182/182, pre-existing fields identical on frozen
+  1559 rows, suite 14/14 ALL_GREEN alerts=0 (171.84s), prefix
+  md5 c145d51c... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.1. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE112_REPORT.md.
+
+## Daily review 2026-12-26 04:00 EET (MaFin-original headline, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: 1567 verdicts (1519/43/3/2), equity $96.68, 3 closed 0 open, last24h 192=186 STAND ASIDE+6 WAIT, BTC +0.93% ETH +1.43%, K40 0/200 blocked fwd 31, K46 blocked closed 10/200 E=-0.0154R PF0.97 passed 1 -1.121R, K48 fwd 1008 unlocked eps 1, integrity 100%/24h no alerts. Turtle v17 background: Stage B 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Taken: none (GO 0, closes 0). Missed (pre-declared): ETH SHORT sideways ep cf PENDING_ENTRY; ETH LONG bull ep (5 signals) cf CLOSED_STOP -1.160R episode-first — gate avoided a counterfactual loss, not profit; K46 E flipped +0.1118 -> -0.0154 on one episode = sample fragility.
+- Backtest: stop-distance ATR buckets, Phase2 final12 opt 160 active median 1.91 ATR; 1.5-2.0: 85, -2.567R E-0.030 PF0.88; >=2.0: 73, -6.102R E-0.084 PF0.70; BULL 1.5-2.0: 42 +5.063R E+0.121 PF1.64 vs >=2.0: 22 -0.332R E-0.015. Mined diagnostic, NO threshold adopted, no new K.
+- Tuning: no strategy change, evidence insufficient; measurement as-is per owner 2026-12-21, ai_forecast pushes ZERO (owner revert pending).
+- Concept: ATR stops (ledger appended). Video daily-2026-12-26. GitHub push not done: custom.github unfilled template, gh unauthenticated.
+
+## Cycle 113 — 2026-12-26 04:54 EET (episode best position, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1575 verdicts (1527/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 112, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: normalized best position median 1.0 BULL (best_at_end
+  2/3) and SIDEWAYS (3/4), 0.542 BEAR — closeness peaks at
+  episode end; cycle-105 row-2 early-chain was short-episode
+  artifact.
+- PLAN frozen first (PDCA_CYCLE113_PREFLIGHT.md). DO:
+  joint_episode_best_position per regime in candidate_funnel
+  JSON/AR, multi+singleton reconcile to episodes.
+  Selftest 186/186, pre-existing fields identical on frozen
+  1575 rows, suite 14/14 ALL_GREEN alerts=0 (212.4s), prefix
+  md5 292f84d2... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.2. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE113_REPORT.md.
+
+## Cycle 114 — 2026-12-26 06:54 EET (episode tail after best, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1591 verdicts (1543/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 113, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: multi-row tails after best BULL 0/5/0 rows (median 0,
+  zero-tail 2/3), SIDEWAYS 2/0/0/0 (3/4), BEAR 2/1 (median 1.5
+  rows/0.751h, zero-tail 0/2) — bear closeness always decays
+  in-episode; bull/sideways usually end at their best.
+- PLAN frozen first (PDCA_CYCLE114_PREFLIGHT.md). DO:
+  joint_episode_tail_after_best per regime in candidate_funnel
+  JSON/AR, multi+singleton reconcile to episodes.
+  Selftest 190/190, pre-existing fields identical on frozen
+  1591 rows, suite 14/14 ALL_GREEN alerts=0 (183.79s), prefix
+  md5 9d9c1584... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.3. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE114_REPORT.md.
+
+## Cycle 115 — 2026-12-26 08:54 EET (episode approach rate, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1607 verdicts (1559/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 114, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: approach rate median BULL_TREND 1.486 ATR/h
+  (improvement 0.346 ATR in 0.249h, 3/3 improved), BEAR 0.873,
+  SIDEWAYS 0.745 — bull approach fast but stops short; K40 wall
+  is starting distance, not speed.
+- PLAN frozen first (PDCA_CYCLE115_PREFLIGHT.md). DO:
+  joint_episode_approach_rate per regime in candidate_funnel
+  JSON/AR, multi+singleton reconcile to episodes.
+  Selftest 194/194, pre-existing fields identical on frozen
+  1607 rows, suite 14/14 ALL_GREEN alerts=0 (230.48s), prefix
+  md5 8b812500... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.4. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE115_REPORT.md.
+
+## Cycle 116 — 2026-12-26 10:54 EET (approach components, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1623 verdicts (1575/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 115, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: all 9 improved episodes clearance-driven (BULL 3/3,
+  BEAR 2/2, SIDEWAYS 4/4), stop-driven 0; median stop delta
+  0.0/-0.044/-0.273 ATR — stop wall never helps approach.
+  Binding clearance 15/15 at first, 13 clearance/1 stop/1 tie
+  at best.
+- PLAN frozen first (PDCA_CYCLE116_PREFLIGHT.md). DO:
+  joint_episode_approach_components per regime in
+  candidate_funnel JSON/AR, driven/binding reconcile.
+  Selftest 198/198, pre-existing fields identical on frozen
+  1623 rows, suite 14/14 ALL_GREEN alerts=0 (189.03s), prefix
+  md5 23eb981b... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.5. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE116_REPORT.md.
+
+## Cycle 117 — 2026-12-26 12:54 EET (episode path, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1639 verdicts (1591/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 116, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: trend approach is choppy (BULL multi 1 monotonic/2
+  choppy, median 3 improvement/1 worsening steps; BEAR 0/2),
+  sideways monotonic (3/1, median 1/0) — a trend near print is
+  a transient dip, not a steady approach end.
+- PLAN frozen first (PDCA_CYCLE117_PREFLIGHT.md). DO:
+  joint_episode_path per regime in candidate_funnel JSON/AR,
+  monotonic+choppy+never_improved reconcile to multi.
+  Selftest 202/202, pre-existing fields identical on frozen
+  1639 rows, suite 14/14 ALL_GREEN alerts=0 (232.65s), prefix
+  md5 60fbc895... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.6. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE117_REPORT.md.
+
+## Cycle 118 — 2026-12-26 14:54 EET (path efficiency, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1655 verdicts (1607/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 117, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: path efficiency net/gross — BEAR median -0.509
+  (gross 2.133, net -1.090, net_worse 2/2), BULL 0.330 (gross
+  0.848, net +0.346, churn 2/3), SIDEWAYS 1.000 (efficient 3/4)
+  — trend movement mostly churn, sideways pure progress.
+- PLAN frozen first (PDCA_CYCLE118_PREFLIGHT.md). DO:
+  joint_episode_path_efficiency per regime in candidate_funnel
+  JSON/AR, efficient/churn/net_worse reconcile.
+  Selftest 206/206, pre-existing fields identical on frozen
+  1655 rows, suite 14/14 ALL_GREEN alerts=0 (185.15s), prefix
+  md5 b53d232c... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.7. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE118_REPORT.md.
+
+## Cycle 119 — 2026-12-26 16:54 EET (step asymmetry, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1671 verdicts (1623/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 118, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BEAR improvement movement 0.522 vs worsening 1.612
+  ATR, largest single worsening 1.586, worsening-dominant 2/2 —
+  one reversal erases ~3x the gain; BULL improvement-dominant
+  3/3 (0.564 vs 0.284); SIDEWAYS 3/4, worsening median 0.
+- PLAN frozen first (PDCA_CYCLE119_PREFLIGHT.md). DO:
+  joint_episode_step_asymmetry per regime in candidate_funnel
+  JSON/AR, dominant+balanced reconcile to multi.
+  Selftest 210/210, pre-existing fields identical on frozen
+  1671 rows, suite 14/14 ALL_GREEN alerts=0 (188.74s), prefix
+  md5 9d7c8a8f... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.8. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE119_REPORT.md.
+
+## Cycle 120 — 2026-12-26 18:54 EET (step concentration, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1687 verdicts (1639/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 119, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: SIDEWAYS improvement share median 1.000 single-jump
+  4/4; BULL 0.701 (2/3), worsening 0.785 (2/2); BEAR 0.640 /
+  worsening 0.982, single-jump 2/2 both sides — movement is
+  mostly one jump each way, not a gradual approach.
+- PLAN frozen first (PDCA_CYCLE120_PREFLIGHT.md). DO:
+  joint_episode_step_concentration per regime in candidate_funnel
+  JSON/AR, single-jump <= side episodes <= multi reconcile.
+  Selftest 214/214, pre-existing fields identical on frozen
+  1687 rows, suite 14/14 ALL_GREEN alerts=0 (185.94s), prefix
+  md5 92305394... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v11.9. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE120_REPORT.md.
+
+## Cycle 121 — 2026-12-26 20:54 EET
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1703 verdicts (1655/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 120, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: SIDEWAYS largest-drop frac median 1.000 early 0/4;
+  BULL drop 0.750 early 1/3 vs rise 0.375 early 2/2; BEAR drop
+  0.542 / rise 0.833 — improvement jumps land late, bull
+  worsening jumps early.
+- PLAN frozen first (PDCA_CYCLE121_PREFLIGHT.md). DO:
+  joint_episode_jump_timing per regime in candidate_funnel
+  JSON/AR, early <= side episodes <= multi reconcile.
+  Selftest 218/218, pre-existing fields identical on frozen
+  1703 rows, suite 14/14 ALL_GREEN alerts=0 (199.25s), prefix
+  md5 badb78e4... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.0. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE121_REPORT.md.
+
+## Cycle 122 — 2026-12-26 22:54 EET (post-jump follow-through, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1719 verdicts (1671/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 121, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BEAR drop giveback share median 4.536 held 0/2 — bear
+  closeness jump gives back ~4.5x itself; BULL giveback -0.029
+  held 1/2, rise recovery 1.172 recovered 2/2; SIDEWAYS
+  drop-follow 0/4 (jump always last step).
+- PLAN frozen first (PDCA_CYCLE122_PREFLIGHT.md). DO:
+  joint_episode_post_jump per regime in candidate_funnel
+  JSON/AR, follow/held reconcile under side episodes.
+  Selftest 222/222, pre-existing fields identical on frozen
+  1719 rows, suite 14/14 ALL_GREEN alerts=0 (227.53s), prefix
+  md5 15739cf9... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.1. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE122_REPORT.md.
+
+## Cycle 123 — 2026-12-27 00:54 EET (dwell near best, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1735 verdicts (1687/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 122, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BULL dwell median 2 rows share 0.400, dwell>=2 2/3 —
+  bull closeness has a ~2-row window; BEAR single-print 2/2;
+  SIDEWAYS dwell 1.5 share 0.500.
+- PLAN frozen first (PDCA_CYCLE123_PREFLIGHT.md). DO:
+  joint_episode_dwell per regime in candidate_funnel JSON/AR,
+  single_print+dwell_ge2=multi reconcile. Selftest 226/226,
+  pre-existing fields identical on frozen 1735 rows, suite
+  14/14 ALL_GREEN alerts=0 (219.11s), prefix md5 c0918f4d...
+  invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.2. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE123_REPORT.md.
+
+## Cycle 124 — 2026-12-27 02:54 EET (dwell window, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1751 verdicts (1703/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 123, all STAND ASIDE. Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BULL dwell window first 0.750 last 1.000 at-end 2/3
+  contiguous 3/3 — late single still-open window; BEAR
+  first=last 0.542 at-end 0/2; SIDEWAYS first 0.500 last 1.000
+  contiguous 4/4; no fragmentation anywhere.
+- PLAN frozen first (PDCA_CYCLE124_PREFLIGHT.md). DO:
+  joint_episode_dwell_window per regime in candidate_funnel
+  JSON/AR, fragmented+contiguous=multi reconcile. Selftest
+  230/230, pre-existing fields identical on frozen 1751 rows,
+  suite 14/14 ALL_GREEN alerts=0 (232.45s), prefix md5
+  aa6f0701... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.3. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE124_REPORT.md.
+
+## Daily review — 2026-12-27 04:00 EET (funding stress, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: 1759 verdicts (1711/43/3/2), equity $96.68, 3 closed 0 open, last 24h 192 all STAND ASIDE (SIDEWAYS 108), BTC -1.44% ETH -0.65%, K40 0/200 blocked fwd 31, K46 blocked closed 10/200 E=-0.0154R, K48 fwd 1200 unlocked 1, integrity 100% alerts=0. Turtle v17 background: Stage B 1/200, open 1 ETH LONG.
+- Taken: none. Missed by pre-declared criteria: none (WAIT=0, no counterfactual episodes; no hindsight picks). Abstentions 192.
+- Backtest: funding-cost stress on Phase2 filled trades (90 filled of 160 active, -9.751R, median hold 4h). Adverse 0.01%/8h drag 0.370R total; BULL filled 40 +4.731R drag 0.163R, at extreme 0.10%/8h still +3.101R, breakeven adverse 0.29%/8h. Hypothetical model (real funding sign/timing not in data), mined sample — not edge proof, no threshold adopted.
+- Tuning: no strategy change, evidence insufficient; measurement continues as-is (owner 2026-12-21), ai_forecast pushes ZERO (owner revert pending). K=48, paper only.
+- Concept: Funding (ledger appended). Video MaFin_Daily_2026-12-27.mp4 3:10 1920x1080 bright 212.5-222.7, SRT+contact sheet, transcribe-back unavailable (no ASR). GitHub push not done: custom.github unfilled template. Report DAILY_REVIEW_2026-12-27_AR.md.
+
+## Cycle 125 — 2026-12-27 04:54 EET (dwell reaction budget, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1767 verdicts (1719/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 124, all STAND ASIDE, all SIDEWAYS_RANGE. Turtle v17
+  background: Stage B closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BULL median reaction rows 0, zero-reaction 2/3 (window
+  closes on last row, no bar left to act); SIDEWAYS zero-reaction
+  3/4; BEAR reaction 1.5 rows 2/2 but exit decay 1.586 ATR.
+- PLAN frozen first (PDCA_CYCLE125_PREFLIGHT.md). DO:
+  joint_episode_dwell_reaction per regime in candidate_funnel
+  JSON/AR, zero_reaction+reaction_ge1=multi reconcile. Selftest
+  234/234, pre-existing fields identical on frozen 1767 rows,
+  suite 14/14 ALL_GREEN alerts=0 (228.67s), prefix md5
+  0a783157... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.4. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE125_REPORT.md.
+
+## Cycle 126 — 2026-12-27 06:54 EET (dwell depth, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1783 verdicts (1735/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 125, all STAND ASIDE, all SIDEWAYS_RANGE. Turtle v17
+  background: Stage B closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: BULL dwell shallow 2/3, median excess 0.071 ATR,
+  near-best share 0.5 — window marginal, not at best; SIDEWAYS
+  excess 0.049 deep 2/4; BEAR excess 0 deep 2/2 but single-print
+  dwell, depth trivially perfect.
+- PLAN frozen first (PDCA_CYCLE126_PREFLIGHT.md). DO:
+  joint_episode_dwell_depth per regime in candidate_funnel
+  JSON/AR, deep+shallow=multi reconcile. Selftest 238/238,
+  pre-existing fields identical on frozen 1783 rows, suite
+  14/14 ALL_GREEN alerts=0 (273.83s), prefix md5
+  ac0566f9... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.5. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE126_REPORT.md.
+
+## Cycle 127 — 2026-12-27 08:54 EET (dwell trajectory, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1799 verdicts (1751/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 126, all STAND ASIDE, all SIDEWAYS_RANGE. Turtle v17
+  background: Stage B closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: SIDEWAYS dwell excess tightens 0.099->0.0 (delta -0.099,
+  tightening 2/4, loosening 0/4); BULL delta 0.0 split 1/1/1;
+  BEAR flat 2/2 single-dwell.
+- PLAN frozen first (PDCA_CYCLE127_PREFLIGHT.md). DO:
+  joint_episode_dwell_trajectory per regime in candidate_funnel
+  JSON/AR, tightening+loosening+flat=multi reconcile. Selftest
+  242/242, pre-existing fields identical on frozen 1799 rows, suite
+  14/14 ALL_GREEN alerts=0 (218.15s), prefix md5
+  f336493e... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.6. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE127_REPORT.md.
+
+## Cycle 128 — 2026-12-27 10:54 EET (dwell path efficiency, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1815 verdicts (1767/43/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 31), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +16 since
+  cycle 127, all STAND ASIDE (BULL 8/SIDEWAYS 7/CHOP 1). Turtle v17
+  background: Stage B closed 1/200, open 1, cum -1.0241 pod-R.
+- Finding: dwell path efficiency median 1.0 every regime,
+  monotonic 3/3 BULL, 4/4 SIDEWAYS, 2/2 BEAR (single-dwell),
+  choppy 0 — no window ever round-tripped; median total
+  variation BULL 0.143 vs SIDEWAYS 0.099 ATR.
+- PLAN frozen first (PDCA_CYCLE128_PREFLIGHT.md). DO:
+  joint_episode_dwell_path per regime in candidate_funnel
+  JSON/AR, monotonic+mixed+choppy=multi reconcile. Selftest
+  246/246, pre-existing fields identical on frozen 1815 rows,
+  suite 14/14 ALL_GREEN alerts=0 (194.46s), prefix md5
+  917311c7... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.7. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE128_REPORT.md.
+
+## Cycle 129 — 2026-12-27 12:54 EET (dwell persistence, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1831 verdicts (1782/44/3/2), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 10/200 E=-0.0154R (n=13, 1 provisional), K48 unlocked
+  episodes 1. +16 since cycle 128 (15 STAND ASIDE + 1 WAIT ETH
+  BULL LONG clearance -0.6156 ATR). Turtle v17 background: Stage B
+  closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: dwell persistence BULL 0.667 (2/3), SIDEWAYS 0.667
+  (2/3), BEAR 0.0 (0/2 single-print always exits); entry rate
+  SIDEWAYS 0.667 vs BULL 0.375, BEAR 0.4 — sideways windows
+  reopen in-episode, bull mostly do not. Small n, diagnostic.
+- PLAN frozen first (PDCA_CYCLE129_PREFLIGHT.md). DO:
+  joint_episode_dwell_persistence per regime in candidate_funnel
+  JSON/AR, transition counts reconcile. Selftest 250/250,
+  pre-existing fields identical on frozen 1831 rows, suite
+  14/14 ALL_GREEN alerts=0 (245.29s), prefix md5 c4cb7f74...
+  invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.8. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE129_REPORT.md.
+
+## Cycle 130 — 2026-12-27 14:54 EET (dwell runs, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1849 verdicts (1798/44/3/4), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 10/200 E=-0.0154R, K48 unlocked episodes 1. +18 since
+  cycle 129 (16 STAND ASIDE + 2 FAILURE). Turtle v17 background:
+  Stage B closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: dwell runs BULL median length 2 (2/3 >=2), SIDEWAYS 1.5
+  (2/4), BEAR 1.0 (0/2); exactly one run per episode everywhere —
+  windows never reopen as a second run. Small n, diagnostic.
+- PLAN frozen first (PDCA_CYCLE130_PREFLIGHT.md). DO:
+  joint_episode_dwell_runs per regime in candidate_funnel JSON/AR.
+  Selftest 254/254, pre-existing fields identical on frozen 1849
+  rows, prefix md5 ad240109... invariant. Crasher fix:
+  FAILURE rows without candle_close_utc crashed journal_integrity
+  + supply_pacing; both now skip close metrics for them. Suite
+  14/14 ALL_GREEN alerts=0 (194.73s) after fix.
+- ACT: adopted, PDCA_LOOP + GEMINI v12.9. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE130_REPORT.md.
+
+## Cycle 131 — 2026-12-27 16:54 EET (dwell hazard, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1865 verdicts (1814/44/3/4), equity $96.68,
+  3 closed 0 open, K40 passed 0/200, K46 blocked closed 10/200
+  E=-0.0154R, K48 unlocked episodes 1. +16 STAND ASIDE since 130.
+  Turtle v17 background: Stage B closed 1/200, open 1 ETH LONG,
+  cum -1.0241 pod-R.
+- Finding: dwell hazard age1 BULL 0.0 (0/3, censored 2/3),
+  SIDEWAYS 0.0 (0/4, censored 3/4), BEAR 1.0 (2/2, censored 0/2);
+  age2 hazard 0.5 both bull/sideways. Small n, diagnostic.
+- PLAN frozen first (PDCA_CYCLE131_PREFLIGHT.md). DO:
+  joint_episode_dwell_hazard per regime in candidate_funnel
+  JSON/AR, censoring separated, exits reconcile. Selftest
+  258/258, pre-existing fields identical on frozen 1865 rows,
+  suite 14/14 ALL_GREEN alerts=0 (245.46s), prefix md5
+  db8793d8... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.0. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE131_REPORT.md.
+
+## Cycle 132 — 2026-12-27 18:54 EET (dwell survival, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1883 verdicts (1830/44/3/6), equity $96.68,
+  3 closed 0 open, K40 passed 0/200, K46 blocked closed 11/200
+  E=-0.1193R (was 10/200 E=-0.0154R — new negative blocked
+  closure), K48 unlocked episodes 1. +18 since 131 (16 STAND
+  ASIDE + 2 FAILURE). Turtle v17 background: Stage B closed
+  1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: Kaplan-Meier dwell survival BULL S(1)=1.0 S(2)=0.5
+  restricted mean 2.0 rows, SIDEWAYS same (censored 3/4), BEAR
+  S(1)=0.0 restricted mean 1.0 (single-print). Small n, diagnostic.
+- PLAN frozen first (PDCA_CYCLE132_PREFLIGHT.md). DO:
+  joint_episode_dwell_survival per regime in candidate_funnel
+  JSON/AR, censoring separated, S reconciles. Selftest 262/262,
+  pre-existing fields identical on frozen 1883 rows, suite 14/14
+  ALL_GREEN alerts=0 (215.5s), signals md5 45a9ace1... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.1. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE132_REPORT.md.
+
+## Cycle 133 — 2026-12-27 20:54 EET (dwell survival CI, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1901 verdicts (1846/44/3/8), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 11/200 E=-0.1193R, K48 unlocked episodes 1. +18 since
+  cycle 132 (16 STAND ASIDE + 2 FAILURE). Turtle v17 background:
+  Stage B closed 1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: Greenwood CI on cycle 132 survival — BULL S(2)=0.5
+  SE 0.354 CI95 [0,1] width 1.0 (3 runs); SIDEWAYS identical
+  (4 runs); BEAR S(1)=0 CI [0,0] degenerate. Point estimate
+  carries zero information at current n; no budget from it.
+- PLAN frozen first (PDCA_CYCLE133_PREFLIGHT.md). DO:
+  joint_episode_dwell_survival_ci per regime in candidate_funnel
+  JSON/AR. Selftest 266/266, pre-existing fields identical on
+  frozen 1901 rows, suite 14/14 ALL_GREEN alerts=0 (244.15s),
+  signals md5 f3d29c58... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.2. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE133_REPORT.md.
+
+## Cycle 134 — 2026-12-27 22:54 EET (dwell survival precision, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1917 verdicts (1862/44/3/8), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 11/200 E=-0.1193R, K48 unlocked episodes 1. +16 STAND
+  ASIDE since cycle 133. Turtle v17 background: Stage B closed
+  1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: target CI95 width 0.5 needs est. 24 dwell runs BULL
+  (3 now, +21) and 31 SIDEWAYS (4 now, +27) at unclamped width
+  1.388, SE ~1/sqrt(runs); BEAR degenerate None. Survival cannot
+  size a budget until ~8x bull runs accrue.
+- PLAN frozen first (PDCA_CYCLE134_PREFLIGHT.md). DO:
+  joint_episode_dwell_survival_precision per regime in
+  candidate_funnel JSON/AR. Selftest 270/270, pre-existing fields
+  identical on frozen 1917 rows, suite 14/14 ALL_GREEN alerts=0
+  (235.44s), signals prefix md5 59a61f2f... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.3. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE134_REPORT.md.
+
+## Cycle 135 — 2026-12-28 00:54 EET (dwell precision ETA, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1933 verdicts (1878/44/3/8), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 11/200 E=-0.1193R, K48 unlocked episodes 1. +16 STAND
+  ASIDE since cycle 134. Turtle v17 background: Stage B closed
+  1/200, open 1 ETH LONG, cum -1.0241 pod-R.
+- Finding: cycle 134 accrual target has a clock — BULL_TREND
+  0.341 dwell runs/day (5.545/1000 verdicts), +21 runs => ETA
+  61.6d / 3,787 regime verdicts; SIDEWAYS_RANGE 0.481/day,
+  +27 => ETA 56.1d / 4,624 verdicts; BEAR degenerate ETA None.
+  Survival unusable for budget sizing for ~2 months at current
+  supply (observed rate, not a forecast).
+- PLAN frozen first (PDCA_CYCLE135_PREFLIGHT.md). DO:
+  joint_episode_dwell_precision_eta per regime in candidate_funnel
+  JSON/AR. Selftest 274/274, pre-existing fields identical on
+  frozen 1933 rows, suite 14/14 ALL_GREEN alerts=0 (259.32s),
+  signals prefix md5 19c1f3e3... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.4. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE135_REPORT.md.
+
+## Cycle 136 — 2026-12-28 02:54 EET (dwell ETA CI, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1949 verdicts (1894/44/3/8), equity $96.68,
+  3 closed 0 open, K40 passed 0/200 (blocked fwd 32), K46 blocked
+  closed 11/200 E=-0.1193R, K48 unlocked episodes 1. +16 STAND
+  ASIDE since cycle 135. Turtle v17 background: Stage B closed
+  1/200, open 1, cum -1.0241 pod-R.
+- Finding: cycle 135 point ETA is ~14x uncertain — BULL_TREND
+  rate 0.338/day Garwood CI95 [0.070, 0.987], ETA 62.2d CI95
+  [21.3, 301.6]d; SIDEWAYS_RANGE 0.476/day [0.130, 1.220],
+  ETA 56.7d [22.1, 208.0]d; BEAR ETA CI None. Plan on the
+  interval, not the point.
+- PLAN frozen first (PDCA_CYCLE136_PREFLIGHT.md). DO:
+  joint_episode_dwell_precision_eta_ci per regime in
+  candidate_funnel JSON/AR. Selftest 278/278, pre-existing fields
+  identical on frozen 1949 rows, suite 14/14 ALL_GREEN alerts=0
+  (216.49s), signals prefix md5 46c813b0... invariant.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.5. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE136_REPORT.md.
+
+## Daily review 2026-12-28 04:00 EET (slippage/gap stress, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: 1957 verdicts (1902/44/3/8), equity $96.68, 3 closed 0 open; last 24h 191 STAND ASIDE + 1 WAIT, regimes BULL 84/SIDE 55/BEAR 30/CHOP 23, BTC -0.67% ETH -0.81%. K40 0/200 (blocked fwd 32), K46 blocked closed 11/200 E=-0.1193R, K48 fwd 1394 unlocked 1. Integrity 24h 100% both, current_alerts none. Turtle v17 background: Stage B 1/200, open 1, cum -1.0241 pod-R.
+- Taken: none (GO 0, closes 0). Missed (pre-declared): ETH LONG WAIT 2026-12-27 09:30Z pivot clearance -0.6156 ATR, counterfactual CLOSED_STOP -1.158R — gate saved a loss; one episode, not proof. Abstentions 191.
+- Backtest: slippage/gap stress on Phase 2 executed 90 (-9.751R, friction already 9.127R). BULL cell 40 +4.731R: slip 5bps/side -> +2.151R, 10bps -> -0.429R, breakeven 9.2bps/side; gap 25bps on 13 stops -1.728R; combined 5+25 -> +0.423R E+0.011. LONG flips at 5bps. Hypothetical model, mined sample, edge NOT proven. No new K.
+- Tuning: no strategy change, evidence insufficient; measurement as-is per owner 2026-12-21, ai_forecast pushes ZERO (owner revert pending).
+- Concept: slippage/gap fills (ledger appended). Video + report in goals/mafin-pdca-continuous-system/files/daily-2026-12-28/. GitHub push not done: custom.github unfilled template.
+
+## Cycle 137 — 2026-12-28 04:54 EET (K46 accrual clock, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1965 verdicts (1909/45/3/8), equity $96.68,
+  3 closed 0 open, alerts []. +8 since daily freeze: 7 STAND ASIDE
+  + 1 WAIT ETH SHORT BEAR 02:30Z pivot clearance -0.4754 ATR
+  (K46 blocked episode 14, PENDING_ENTRY provisional). K40 0/200,
+  K46 blocked closed 11/200 E=-0.1193R, K48 unlocked 1.
+  Turtle v17 background: Stage B closed 1/200, open 1 ETH LONG
+  unreal -0.2174 pod-R, cum -1.0241 pod-R.
+- Finding: K46 gate distance finally has a clock — 11 closed in
+  7.573d = 1.453/day Garwood CI95 [0.725, 2.599]; remaining 189
+  => ETA 130.1d CI95 [72.7, 260.7]d same-mix, not a forecast.
+  Pivot-gate verdict unreadable before ~mid-Mar 2027 even at CI
+  upper rate.
+- PLAN frozen first (PDCA_CYCLE137_PREFLIGHT.md). DO:
+  gate.accrual_clock in k46_pivot_shadow JSON/AR/stdout, Garwood
+  reused via candidate_funnel poisson_rate_eta_ci wrapper.
+  Selftest k46 12/12, funnel 278/278, pre-existing fields
+  identical except new provisional episode, signals prefix-1965
+  md5 e5903fed... invariant, suite 14/14 ALL_GREEN alerts=0
+  (248.36s).
+- ACT: adopted, PDCA_LOOP + GEMINI v13.6. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE137_REPORT.md.
+
+## Cycle 138 — 2026-12-28 06:54 EET preflight, closed 08:54 run (K40 accrual clock, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 1981 verdicts at freeze (1925/45/3/8),
+  1997 at verification (+16 STAND ASIDE), equity $96.68, 3 closed
+  0 open, integrity current_alerts [] 24h 100% both. K40 bull
+  closed 0/200 (candidates 0, bull blocked 13), K46 blocked
+  closed 11/200 E=-0.1193R, K48 unlocked 1. Turtle v17
+  background: Stage B closed 1/200, open 1 ETH LONG unreal
+  -0.3141 pod-R, cum -1.0241 pod-R.
+- Finding: K40 gate distance finally has a clock — 0 closed in
+  7.823d = 0.0/day Garwood CI95 [0.0, 0.472]; ETA point None,
+  fastest plausible 424.1d (~14 months) at CI upper rate, upper
+  None. Binding constraint is candidate supply (0 bull forward
+  candidates), not sample quality; only supply-changing owner
+  decisions (universe/derivatives, epoch reset) move it.
+- PLAN frozen first (PDCA_CYCLE138_PREFLIGHT.md); DO landed in
+  06:54 run, verification/closure completed 08:54 run.
+  gate.accrual_clock in k40_bull_cell JSON/AR/stdout, Garwood
+  reused via candidate_funnel poisson_rate_eta_ci. Selftest k40
+  11/11, signals prefix-1981 md5 2de8fbbe... invariant, suite
+  14/14 ALL_GREEN alerts=0 (289.45s).
+- ACT: adopted, PDCA_LOOP + GEMINI v13.7. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE138_REPORT.md.
+
+## Cycle 139 — 2026-12-28 10:54 EET (K48 accrual clocks, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2013 verdicts (1957/45/3/8), equity $96.68,
+  3 closed 0 open, integrity current_alerts [] 24h 100% both.
+  K40 bull closed 0/200 ETA None CI95 [428.7, None]d. K46 blocked
+  closed 12/200 E=-0.0005R (moved from 11/-0.1193R), ETA 122.6d.
+  K48 unlocked 1, bull-long 1. Turtle v17 background: Stage B
+  closed 2/200 (2nd closed), open 0, cum -1.5425 pod-R.
+- Finding: K48 review 1/20 at 0.132/day => ETA 143.9d CI95
+  [25.8, 5683.2]d (14d trigger fires first); K49 supply 1/5 =>
+  ETA 30.3d CI95 [5.4, 1196.5]d. n=1 point ETAs near-uninformative.
+- PLAN frozen first (PDCA_CYCLE139_PREFLIGHT.md); DO:
+  review_clock + k49_supply_clock in k48_bias_shadow JSON/AR/stdout,
+  Garwood via candidate_funnel poisson_rate_eta_ci. Selftest 17/17,
+  pre-existing fields identical, prefix-2013 md5 invariant,
+  suite 14/14 ALL_GREEN alerts=0 (234.01s).
+- ACT: adopted, PDCA_LOOP + GEMINI v13.8. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE139_REPORT.md.
+
+## Cycle 140 — 2026-12-28 12:54 EET (MaFin Stage B accrual clock, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2029 verdicts at freeze (1973/45/3/8),
+  2031 by suite end, equity $96.68, 3 closed 0 open, integrity
+  current_alerts [] 24h 100% both. K40 0/200, K46 blocked closed
+  12/200 E=-0.0005R, K48 unlocked 1. Turtle v17 background:
+  Stage B closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: MaFin-original headline Stage B gate finally has a
+  clock — 3/200 closed in 10.688d = 0.281/day CI95 [0.058,0.820],
+  remaining 197 => ETA 701.8d CI95 [240.1, 3403.2]d; last close
+  2026-12-21, drought 7.185d. GO supply binds; only owner
+  supply decisions (universe/derivatives, epoch reset) move it.
+- PLAN frozen first (PDCA_CYCLE140_PREFLIGHT.md); DO:
+  stage_b_clock in equity_tracker JSON/AR/stdout, Garwood via
+  candidate_funnel poisson_rate_eta_ci. Selftest 9/9,
+  pre-existing fields identical, prefix-2029 md5 invariant,
+  suite 14/14 ALL_GREEN alerts=0 (262.33s). One transient OKX
+  timeout, retry clean.
+- ACT: adopted, PDCA_LOOP + GEMINI v13.9. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE140_REPORT.md.
+
+## Cycle 141 — 2026-12-28 14:54 EET (FAILURE event summary, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2047 verdicts (1989/45/3/10), equity $96.68,
+  3 closed 0 open. NEW 2 FAILURE 2026-12-28T11:15:31Z
+  (RemoteDisconnected + HTTPError 403), slots backfilled lag 17.4m.
+  K40 0/200, K46 blocked closed 12/200 E=-0.0005R, K48 unlocked 1.
+  Turtle v17 background: Stage B closed 2/200, open 0, cum
+  -1.5425 pod-R.
+- Finding: 10 FAILURE rows = 5 events (pairs), 24h 3 events/6 rows,
+  HTTPError 6/10 all-history, 5/6 in 24h — OKX 403 cluster hidden
+  behind 100% backfilled coverage; integrity had no event/recency/
+  error-class surface.
+- PLAN frozen first (PDCA_CYCLE141_PREFLIGHT.md); DO:
+  failure_summary in journal_integrity JSON/AR, events <=120s,
+  anchor max ts_utc, diagnostic only no new alert. Selftest PASS,
+  pre-existing fields identical on frozen 2047, prefix md5
+  e780a5b9... invariant, suite 14/14 ALL_GREEN alerts=0 (306.95s).
+- ACT: adopted, PDCA_LOOP + GEMINI v14.0. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). GitHub push not done: custom.github unfilled
+  template. Report PDCA_CYCLE141_REPORT.md.
+
+## Cycle 142 — 2026-12-28 16:54 EET (FAILURE recovery cost, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2065 verdicts (2005/45/3/12), equity $96.68,
+  3 closed 0 open. NEW 2 FAILURE 2026-12-28T13:15:28Z (HTTPError 403
+  + RemoteDisconnected), 2nd event today, 4 events/8 rows in 24h,
+  slots backfilled 13:31:52Z. K40 0/200, K46 blocked closed
+  12/200 E=-0.0005R, K48 unlocked 1. Turtle v17 background: Stage B
+  closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: failure_recovery 6/6 recovered, median 15.91m / max
+  23.72m / last 15.76m; 6/6 slots backfilled, lag median 17.13m /
+  max 39.98m / last 16.87m. OKX 403 cost ~1 slot/event, ~4 slots/day
+  at risk at current cadence; coverage hid it.
+- PLAN frozen first (PDCA_CYCLE142_PREFLIGHT.md); DO:
+  failure_recovery in journal_integrity JSON/AR, both symbols
+  required, pre-existing slot rows excluded, diagnostic only.
+  Selftest PASS, pre-existing fields identical on frozen 2065,
+  prefix md5 ad4f42ba... invariant, suite 14/14 ALL_GREEN alerts=0
+  (363.99s).
+- ACT: adopted, PDCA_LOOP + GEMINI v14.1. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO (owner
+  revert pending). Report PDCA_CYCLE142_REPORT.md.

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIGNALS = os.path.join(HERE, "signals.jsonl")
-KNOWN_VERDICTS = {"STAND ASIDE", "WAIT", "TACTICAL GO", "GO"}
+KNOWN_VERDICTS = {"STAND ASIDE", "WAIT", "TACTICAL GO", "GO", "FAILURE"}
 KNOWN_DIRS = {"LONG", "SHORT", "NEUTRAL"}
 # Cycle 41: boundary-alignment fix live-verified 2026-12-19 ~13:00Z
 # (cycle 34). Rows closing at/before this are pre-fix legacy; the
@@ -26,10 +26,11 @@ def parse_ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def audit(rows, fix_ts=FIX_TS):
+def audit(rows, fix_ts=FIX_TS, now=None):
     alerts, per_symbol = [], {}
     lags, neg_lag, off_boundary, out_of_order = [], 0, 0, 0
     violations = []
+    degraded_rows = 0
     prev_ts = None
     seen = Counter()
     timing_schema = 0
@@ -37,6 +38,19 @@ def audit(rows, fix_ts=FIX_TS):
     bounds = {}
     for i, r in enumerate(rows):
         sym, verdict = r.get("symbol"), r.get("verdict")
+        if not r.get("candle_close_utc"):
+            # Cycle 130: FAILURE rows may lack candle_close_utc
+            # (2026-12-27 403/disconnect); count degraded, skip
+            # close-based metrics instead of crashing the suite.
+            if verdict == "FAILURE":
+                degraded_rows += 1
+            else:
+                violations.append(f"row{i} missing candle_close_utc")
+            ts0 = parse_ts(r["ts_utc"])
+            if prev_ts is not None and ts0 < prev_ts:
+                out_of_order += 1
+            prev_ts = ts0
+            continue
         close = parse_ts(r["candle_close_utc"])
         ts = parse_ts(r["ts_utc"])
         seen[(sym, r["candle_close_utc"])] += 1
@@ -54,19 +68,44 @@ def audit(rows, fix_ts=FIX_TS):
         prev_ts = ts
         if "pivot_clearance_atr" in r:
             timing_schema += 1
+        # Cycle 63: FAILURE rows and DEGRADED_* WAIT rows are intentional
+        # runner schemas (null direction/price/levels = abstain, no signal
+        # fabricated). Counting them as consistency violations fired a
+        # permanent current alert masking real corruption. They are
+        # counted visibly as degraded_rows; unexpected nulls (WAIT missing
+        # levels without the DEGRADED marker) stay violations, as does a
+        # degraded row carrying an entry.
+        degraded = verdict == "FAILURE" or (
+            verdict == "WAIT"
+            and str(r.get("key_reason") or "").startswith("DEGRADED_"))
+        if degraded:
+            degraded_rows += 1
+            if r.get("entry") is not None:
+                violations.append(f"row{i} degraded {verdict} with entry {r['entry']}")
         if verdict not in KNOWN_VERDICTS:
             violations.append(f"row{i} unknown verdict {verdict!r}")
-        if r.get("direction") not in KNOWN_DIRS:
+        if not degraded and r.get("direction") not in KNOWN_DIRS:
             violations.append(f"row{i} unknown direction {r.get('direction')!r}")
-        if not r.get("price") or r["price"] <= 0:
+        if not degraded and (not r.get("price") or r["price"] <= 0):
             violations.append(f"row{i} bad price {r.get('price')!r}")
-        if verdict in ("WAIT", "TACTICAL GO", "GO"):
+        if not degraded and verdict in ("WAIT", "TACTICAL GO", "GO"):
             for f in ("entry", "stop", "target_tp1", "target_tp2"):
                 if r.get(f) is None:
                     violations.append(f"row{i} {verdict} missing {f}")
         if verdict == "STAND ASIDE" and r.get("entry") is not None:
             violations.append(f"row{i} STAND ASIDE with entry {r['entry']}")
     duplicates = {f"{s} {c}": n for (s, c), n in seen.items() if n > 1}
+    # Cycle 61: a duplicate slot is actionable only with >=2 non-FAILURE
+    # verdict rows (real double verdict, double-counts stats). FAILURE +
+    # backfilled verdict is a benign repair pair (2026-12-21T15:15Z both
+    # symbols) and must not fire a permanent current alert.
+    nonfail = Counter((r.get("symbol"), r["candle_close_utc"]) for r in rows
+                      if r.get("verdict") != "FAILURE"
+                      and r.get("candle_close_utc"))
+    duplicates_actionable = {f"{s} {c}": n for (s, c), n in nonfail.items()
+                             if n > 1}
+    duplicates_repair_pairs = {k: n for k, n in duplicates.items()
+                               if k not in duplicates_actionable}
     for sym, (lo, hi) in sorted(bounds.items()):
         expected = int((hi - lo).total_seconds() // 900) + 1
         missing, t = [], lo
@@ -100,6 +139,8 @@ def audit(rows, fix_ts=FIX_TS):
         win_lo = hi_all - timedelta(hours=24)
         win_lags = []
         for r in rows:
+            if not r.get("candle_close_utc"):
+                continue
             close = parse_ts(r["candle_close_utc"])
             if win_lo < close <= hi_all:
                 win_lags.append((parse_ts(r["ts_utc"]) - close).total_seconds() / 60.0)
@@ -129,26 +170,70 @@ def audit(rows, fix_ts=FIX_TS):
         fix = parse_ts(fix_ts)
         pf_lo = max(win_lo, fix)
         expected_pf = int((hi_all - pf_lo).total_seconds() // 900)
-        pf_lags, legacy_closes = [], []
+        pf_lags, pf_pairs, legacy_closes = [], [], []
         for r in rows:
+            if not r.get("candle_close_utc"):
+                continue
             close = parse_ts(r["candle_close_utc"])
             if not (win_lo < close <= hi_all):
                 continue
             lag = (parse_ts(r["ts_utc"]) - close).total_seconds() / 60.0
             if close > fix:
                 pf_lags.append(lag)
+                pf_pairs.append((close, lag))
             elif lag > 10:
                 legacy_closes.append(close)
         per_sym_pf = {}
+        pf_missing_closes = []
         for sym in sorted(bounds):
             present = sum(1 for t in slots[sym] if pf_lo < t <= hi_all)
+            # Cycle 66: name the missing closes behind a coverage
+            # alert (was count-only; operator guessed the slot).
+            missing_pf = []
+            t = pf_lo + timedelta(minutes=15)
+            while t <= hi_all:
+                if t not in slots[sym]:
+                    missing_pf.append(t)
+                t += timedelta(minutes=15)
+            pf_missing_closes += missing_pf
             per_sym_pf[sym] = {
                 "expected_slots": expected_pf, "present_slots": present,
                 "missing_slots": expected_pf - present,
+                "missing_slot_closes": [m.strftime("%Y-%m-%dT%H:%MZ")
+                                        for m in missing_pf],
                 "coverage_pct": round(100.0 * present / expected_pf, 2)
                 if expected_pf else 0.0}
+        # Window is win_lo < close <= anchor: a missing close exits
+        # at anchor = close + 24h; coverage alert clears then.
+        cov_clears = (max(pf_missing_closes) + timedelta(hours=24)
+                      ).strftime("%Y-%m-%dT%H:%MZ") \
+            if pf_missing_closes else None
         ps = sorted(pf_lags)
         pp95 = ps[min(len(ps) - 1, math.ceil(0.95 * len(ps)) - 1)] if ps else None
+        # Cycle 65: clears-after for an ACTIVE post-fix p95 alert.
+        # Cycle 41 computed it only from pre-fix legacy rows, so a
+        # post-fix incident (2026-12-21) alerted with clears=null.
+        # Simulate the window sliding in 15m anchor steps assuming
+        # cadence continues (1 row/symbol/15m) and future lags equal
+        # the current post-fix median; first anchor with p95 <=10.
+        pf_high = sum(1 for lag in pf_lags if lag > 10)
+        clears = None
+        if pp95 is not None and pp95 > 10:
+            med = statistics.median(pf_lags)
+            if med <= 10:
+                for k in range(1, 97):
+                    anchor = hi_all + timedelta(minutes=15 * k)
+                    sim = [lag for close, lag in pf_pairs
+                           if close > anchor - timedelta(hours=24)]
+                    sim += [med] * (k * len(bounds))
+                    ss = sorted(sim)
+                    if ss[min(len(ss) - 1,
+                              math.ceil(0.95 * len(ss)) - 1)] <= 10:
+                        clears = anchor.strftime("%Y-%m-%dT%H:%MZ")
+                        break
+        elif legacy_closes:
+            clears = (max(legacy_closes)
+                      + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")
         post_fix = {
             "fix_ts": fix_ts, "per_symbol": per_sym_pf,
             "lag": {"median_min": round(statistics.median(pf_lags), 2) if pf_lags else None,
@@ -156,13 +241,39 @@ def audit(rows, fix_ts=FIX_TS):
                     "max_min": round(max(pf_lags), 2) if pf_lags else None,
                     "rows": len(pf_lags)},
             "legacy_high_lag_rows_in_24h": len(legacy_closes),
-            "lag_alert_clears_after_utc":
-                (max(legacy_closes) + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")
-                if legacy_closes else None,
+            "post_fix_high_lag_rows_in_24h": pf_high,
+            "lag_alert_clears_after_utc": clears,
+            "coverage_alert_clears_after_utc": cov_clears,
         }
+    # Cycle 59: tail staleness. window_24h anchors at max candle_close
+    # present, so a dead runner reads 100% forever. due_close =
+    # floor15(now-12m) (grace > lag p95); alert at >=2 missing due
+    # slots (1 = catch-up may still be in flight).
+    # now=None (fixtures): anchor due at last close, no tail gap.
+    # main() passes real utcnow.
+    if now is None:
+        now = (max(hi for _, hi in bounds.values()) + timedelta(minutes=12)
+               if bounds else datetime.now(timezone.utc))
+    due = now - timedelta(minutes=12)
+    due_close = due.replace(minute=(due.minute // 15) * 15, second=0,
+                            microsecond=0)
+    tail = {"due_close": due_close.strftime("%Y-%m-%dT%H:%MZ"),
+            "grace_min": 12, "per_symbol": {}}
+    for sym, (lo, hi) in sorted(bounds.items()):
+        missing_tail = max(0, int((due_close - hi).total_seconds() // 900)) \
+            if due_close > hi else 0
+        tail["per_symbol"][sym] = {
+            "last_close": hi.strftime("%Y-%m-%dT%H:%MZ"),
+            "missing_tail_slots": missing_tail,
+            "tail_lag_min": round((now - hi).total_seconds() / 60.0, 1)}
+        if missing_tail >= 2:
+            current_alerts.append(
+                f"TAIL_GAP {sym} missing_tail={missing_tail}")
     if duplicates:
         alerts.append(f"DUPLICATES {len(duplicates)}")
-        current_alerts.append(f"DUPLICATES {len(duplicates)}")
+    if duplicates_actionable:
+        current_alerts.append(
+            f"DUPLICATES_ACTIONABLE {len(duplicates_actionable)}")
     if lag_stats["p95_min"] is not None and lag_stats["p95_min"] > 10:
         alerts.append(f"LAG_P95 {lag_stats['p95_min']}m")
     if neg_lag:
@@ -172,19 +283,127 @@ def audit(rows, fix_ts=FIX_TS):
         alerts.append(f"CONSISTENCY {len(violations)}")
         current_alerts.append(f"CONSISTENCY {len(violations)}")
     alerts += [a for a in current_alerts if a not in alerts]
+    # Cycle 141: FAILURE incidents double-log as same-second pairs,
+    # so the verdicts/degraded counts read 2x incidents and hide
+    # recency + error class while backfill keeps coverage green.
+    # Event = FAILURE rows sorted by ts_utc, gap <=120s joins the
+    # previous event. Anchor = max ts_utc over all rows
+    # (deterministic); 24h window anchor-24h < ts <= anchor, event
+    # counted by its first row. Diagnostic only, no new alert.
+    fail_ts = sorted(parse_ts(r["ts_utc"]) for r in rows
+                     if r.get("verdict") == "FAILURE" and r.get("ts_utc"))
+    fail_rows = [r for r in rows if r.get("verdict") == "FAILURE"]
+    event_starts = []
+    for t in fail_ts:
+        if not event_starts or (t - event_starts[-1][1]).total_seconds() > 120:
+            event_starts.append([t, t])
+        else:
+            event_starts[-1][1] = t
+    anchor_ts = max((parse_ts(r["ts_utc"]) for r in rows
+                     if r.get("ts_utc")), default=None)
+
+    def _err_class(r):
+        err = str(r.get("error") or "").strip()
+        return err.split(":", 1)[0].strip() or "UNKNOWN_ERROR"
+
+    def _in_24h(t):
+        return anchor_ts is not None and \
+            anchor_ts - timedelta(hours=24) < t <= anchor_ts
+
+    failure_summary = {
+        "rows": len(fail_rows),
+        "events": len(event_starts),
+        "last_failure_utc": fail_ts[-1].strftime("%Y-%m-%dT%H:%M:%SZ")
+        if fail_ts else None,
+        "hours_since_last_failure": round(
+            (anchor_ts - fail_ts[-1]).total_seconds() / 3600.0, 2)
+        if fail_ts and anchor_ts else None,
+        "rows_24h": sum(1 for t in fail_ts if _in_24h(t)),
+        "events_24h": sum(1 for s, _ in event_starts if _in_24h(s)),
+        "error_classes": dict(Counter(_err_class(r) for r in fail_rows)),
+        "error_classes_24h": dict(Counter(
+            _err_class(r) for r in fail_rows
+            if r.get("ts_utc") and _in_24h(parse_ts(r["ts_utc"])))),
+        "basis": "event = FAILURE rows <=120s apart (incidents "
+                 "double-log as pairs); anchor = max journal ts_utc; "
+                 "24h event counted by first row; diagnostic only",
+    }
+    # Cycle 142: event counts hide their cost. Recovery = minutes
+    # from event start until BOTH symbols emit a non-FAILURE row
+    # after event end; backfill lag = minutes from the missed slot
+    # (floor15 of event start) until both symbols' earliest
+    # non-FAILURE rows for that slot land after event end.
+    # Pre-existing slot rows never count as backfill. Diagnostic
+    # only, no new alert.
+    ok_rows = [(parse_ts(r["ts_utc"]), r.get("symbol"),
+                r.get("candle_close_utc")) for r in rows
+               if r.get("verdict") != "FAILURE" and r.get("ts_utc")
+               and r.get("symbol") in ("BTCUSDT", "ETHUSDT")]
+    recovery_mins, backfill_lags = [], []
+    for ev_start, ev_end in event_starts:
+        first_ok = {}
+        for t, sym, _close in ok_rows:
+            if t > ev_end and (sym not in first_ok or t < first_ok[sym]):
+                first_ok[sym] = t
+        if len(first_ok) == 2:
+            recovery_mins.append(
+                (max(first_ok.values()) - ev_start).total_seconds() / 60.0)
+        slot = ev_start.replace(
+            minute=(ev_start.minute // 15) * 15, second=0, microsecond=0)
+        slot_str = slot.strftime("%Y-%m-%dT%H:%M:00Z")
+        first_fill = {}
+        for t, sym, close in ok_rows:
+            if close == slot_str and t > ev_end and \
+                    (sym not in first_fill or t < first_fill[sym]):
+                first_fill[sym] = t
+        if len(first_fill) == 2:
+            backfill_lags.append(
+                (max(first_fill.values()) - slot).total_seconds() / 60.0)
+
+    def _med_max_last(vals):
+        if not vals:
+            return None, None, None
+        return (round(statistics.median(vals), 2),
+                round(max(vals), 2), round(vals[-1], 2))
+
+    rec_med, rec_max, rec_last = _med_max_last(recovery_mins)
+    fill_med, fill_max, fill_last = _med_max_last(backfill_lags)
+    failure_recovery = {
+        "events": len(event_starts),
+        "recovered_events": len(recovery_mins),
+        "unrecovered_events": len(event_starts) - len(recovery_mins),
+        "recovery_min_median": rec_med,
+        "recovery_min_max": rec_max,
+        "recovery_min_last": rec_last,
+        "backfilled_slots": len(backfill_lags),
+        "unbackfilled_slots": len(event_starts) - len(backfill_lags),
+        "backfill_lag_min_median": fill_med,
+        "backfill_lag_min_max": fill_max,
+        "backfill_lag_min_last": fill_last,
+        "basis": "recovery = event start to later of first "
+                 "non-FAILURE BTCUSDT/ETHUSDT rows after event end; "
+                 "backfill lag = missed slot floor15(event start) "
+                 "to later of earliest post-event non-FAILURE rows "
+                 "for that slot, both symbols required; pre-existing "
+                 "slot rows excluded; diagnostic only",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
         "verdicts": dict(Counter(r.get("verdict") for r in rows)),
         "per_symbol": per_symbol, "duplicates": duplicates,
+        "duplicates_actionable": duplicates_actionable,
+        "duplicates_repair_pairs": duplicates_repair_pairs,
         "lag": lag_stats, "off_15m_boundary": off_boundary,
         "out_of_order_rows": out_of_order,
         "timing_schema_rows": timing_schema,
         "pre_timing_schema_rows": len(rows) - timing_schema,
+        "degraded_rows": degraded_rows,
         "consistency_violations": violations[:20],
         "consistency_violation_count": len(violations),
-        "window_24h": window_24h,
-        "post_fix": post_fix,
+        "window_24h": window_24h, "tail": tail,
+        "post_fix": post_fix, "failure_summary": failure_summary,
+        "failure_recovery": failure_recovery,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -205,8 +424,9 @@ def selftest():
     rows.append(bad)
     out = audit(rows)
     kinds = {a.split()[0] for a in out["alerts"]}
-    assert kinds == {"DUPLICATES", "LOW_COVERAGE", "LOW_COVERAGE_24H",
-                     "NEGATIVE_LAG", "CONSISTENCY"}, out["alerts"]
+    assert kinds == {"DUPLICATES", "DUPLICATES_ACTIONABLE", "LOW_COVERAGE",
+                     "LOW_COVERAGE_24H", "NEGATIVE_LAG", "CONSISTENCY"}, \
+        out["alerts"]
     assert out["per_symbol"]["BTCUSDT"]["missing_slots"] == 2
     assert out["consistency_violation_count"] == 3, out["consistency_violations"]
     # Cycle 34: ancient gaps + clean last 24h -> historical red, current clean.
@@ -244,6 +464,165 @@ def selftest():
     out4 = audit(rows3[8:], fix_ts="2026-01-03T12:00:00Z")
     assert out4["post_fix"]["legacy_high_lag_rows_in_24h"] == 0
     assert out4["post_fix"]["lag_alert_clears_after_utc"] is None
+    # Cycle 65: ACTIVE post-fix p95 alert must carry a clear time.
+    # 96 slots, oldest 11 lag 20m, rest 2m -> p95 20m; sliding sim
+    # (future lag = median 2m) clears when 7 high rows have exited:
+    # anchor = last close + 105m.
+    rows7 = []
+    t7 = datetime(2026, 1, 5, 0, 15, tzinfo=timezone.utc)
+    for i in range(96):
+        c = t7 + timedelta(minutes=15 * i)
+        rows7.append(dict(base, candle_close_utc=c.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          ts_utc=(c + timedelta(minutes=20 if i < 11 else 2)
+                                  ).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    out7 = audit(rows7, fix_ts="2026-01-03T12:00:00Z")
+    pf7 = out7["post_fix"]
+    assert pf7["lag"]["p95_min"] == 20.0, pf7
+    assert pf7["post_fix_high_lag_rows_in_24h"] == 11, pf7
+    assert pf7["legacy_high_lag_rows_in_24h"] == 0, pf7
+    last7 = t7 + timedelta(minutes=15 * 95)
+    assert pf7["lag_alert_clears_after_utc"] == \
+        (last7 + timedelta(minutes=105)).strftime("%Y-%m-%dT%H:%MZ"), pf7
+    # Cycle 66: coverage alert names the missing close + clear time.
+    assert pf7["coverage_alert_clears_after_utc"] is None, pf7
+    assert pf7["per_symbol"]["BTCUSDT"]["missing_slot_closes"] == [], pf7
+    gap = t7 + timedelta(minutes=15 * 50)
+    rows8 = [r for r in rows7
+             if r["candle_close_utc"] != gap.strftime("%Y-%m-%dT%H:%M:%SZ")]
+    pf8 = audit(rows8, fix_ts="2026-01-03T12:00:00Z")["post_fix"]
+    assert pf8["per_symbol"]["BTCUSDT"]["missing_slot_closes"] == \
+        [gap.strftime("%Y-%m-%dT%H:%MZ")], pf8
+    assert pf8["coverage_alert_clears_after_utc"] == \
+        (gap + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ"), pf8
+    # Cycle 59: tail gap, now injected. rows3 last close 22:00.
+    last = fix + timedelta(minutes=15 * 40)
+    for now_off, exp_missing, exp_alert in [(10, 0, False), (30, 1, False),
+                                            (45, 2, True), (90, 5, True)]:
+        o = audit(rows3, fix_ts="2026-01-03T12:00:00Z",
+                  now=last + timedelta(minutes=now_off))
+        mt = o["tail"]["per_symbol"]["BTCUSDT"]["missing_tail_slots"]
+        assert mt == exp_missing, (now_off, mt)
+        assert any(a.startswith("TAIL_GAP") for a in o["current_alerts"]) \
+            == exp_alert, (now_off, o["current_alerts"])
+    # Cycle 61: FAILURE + backfilled verdict = repair pair, not actionable;
+    # two non-FAILURE verdicts in one slot = actionable double verdict.
+    assert len(out["duplicates_actionable"]) == 1, out["duplicates_actionable"]
+    assert any(a.startswith("DUPLICATES_ACTIONABLE")
+               for a in out["current_alerts"]), out["current_alerts"]
+    rows5 = [dict(base, verdict="FAILURE", direction=None, price=None,
+                  candle_close_utc="2026-01-01T00:00:00Z",
+                  ts_utc="2026-01-01T00:11:00Z"),
+             dict(base, candle_close_utc="2026-01-01T00:00:00Z",
+                  ts_utc="2026-01-01T00:40:00Z")]
+    out5 = audit(rows5)
+    assert out5["duplicates_actionable"] == {}, out5["duplicates_actionable"]
+    assert len(out5["duplicates_repair_pairs"]) == 1, out5
+    assert not any(a.startswith("DUPLICATES")
+                   for a in out5["current_alerts"]), out5["current_alerts"]
+    # Cycle 63: FAILURE + DEGRADED_ WAIT are known degraded schemas, not
+    # consistency violations; unmarked WAIT missing levels still violates;
+    # degraded row carrying an entry still violates.
+    assert out5["degraded_rows"] == 1, out5
+    assert out5["consistency_violation_count"] == 0, out5["consistency_violations"]
+    rows6 = [dict(base, verdict="WAIT", direction=None,
+                  key_reason="DEGRADED_ENGINE_TIMEOUT abstain",
+                  candle_close_utc="2026-01-01T00:00:00Z",
+                  ts_utc="2026-01-01T00:11:00Z"),
+             dict(base, verdict="WAIT", direction=None,
+                  candle_close_utc="2026-01-01T00:15:00Z",
+                  ts_utc="2026-01-01T00:16:00Z"),
+             dict(base, verdict="FAILURE", direction=None, price=None,
+                  entry=100.0,
+                  candle_close_utc="2026-01-01T00:30:00Z",
+                  ts_utc="2026-01-01T00:31:00Z")]
+    out6 = audit(rows6)
+    assert out6["degraded_rows"] == 2, out6
+    # unmarked WAIT: direction + 4 missing levels = 5; FAILURE w/ entry = 1
+    assert out6["consistency_violation_count"] == 6, out6["consistency_violations"]
+    # Cycle 141: failure_summary grouping / 24h / error classes / none.
+    assert out2["failure_summary"]["rows"] == 0, out2["failure_summary"]
+    assert out2["failure_summary"]["events"] == 0
+    assert out2["failure_summary"]["last_failure_utc"] is None
+    assert out2["failure_summary"]["hours_since_last_failure"] is None
+    assert out2["failure_summary"]["error_classes"] == {}
+    rows9 = [dict(base, candle_close_utc="2026-01-01T00:00:00Z",
+                  ts_utc="2026-01-01T00:01:00Z"),
+             {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+              "ts_utc": "2026-01-02T10:00:00Z",
+              "error": "HTTPError: HTTP Error 403: Forbidden "},
+             {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+              "ts_utc": "2026-01-02T10:00:01Z",
+              "error": "RemoteDisconnected: closed "},
+             {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+              "ts_utc": "2026-01-03T11:00:00Z"},
+             dict(base, candle_close_utc="2026-01-03T12:00:00Z",
+                  ts_utc="2026-01-03T12:01:00Z")]
+    fs9 = audit(rows9)["failure_summary"]
+    assert fs9["rows"] == 3 and fs9["events"] == 2, fs9
+    assert fs9["last_failure_utc"] == "2026-01-03T11:00:00Z", fs9
+    assert fs9["hours_since_last_failure"] == 1.02, fs9
+    # anchor 2026-01-03T12:01Z: only the 01-03 failure inside 24h.
+    assert fs9["rows_24h"] == 1 and fs9["events_24h"] == 1, fs9
+    assert fs9["error_classes"] == {"HTTPError": 1,
+                                    "RemoteDisconnected": 1,
+                                    "UNKNOWN_ERROR": 1}, fs9
+    assert fs9["error_classes_24h"] == {"UNKNOWN_ERROR": 1}, fs9
+    # Cycle 142: failure_recovery recovered+backfilled / unrecovered
+    # tail / pre-existing slot row excluded / none.
+    assert out2["failure_recovery"]["events"] == 0
+    assert out2["failure_recovery"]["recovery_min_median"] is None
+    assert out2["failure_recovery"]["backfill_lag_min_max"] is None
+    eth = dict(base, symbol="ETHUSDT")
+    rows10 = [
+        # pre-existing rows for the 10:00 slot, before the failure
+        dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:00:30Z"),
+        dict(eth, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:00:31Z"),
+        {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+         "ts_utc": "2026-01-02T10:00:40Z", "error": "HTTPError: 403"},
+        {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+         "ts_utc": "2026-01-02T10:00:41Z", "error": "HTTPError: 403"},
+        # backfill for missed 10:00 slot lands 10:17 (lag 17m);
+        # recovery completes then too (16.33m from 10:00:40)
+        dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:17:00Z"),
+        dict(eth, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:16:00Z"),
+        # tail failure, never recovered/backfilled
+        {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+         "ts_utc": "2026-01-02T12:00:10Z", "error": "HTTPError: 403"},
+    ]
+    fr10 = audit(rows10)["failure_recovery"]
+    assert fr10["events"] == 2, fr10
+    assert fr10["recovered_events"] == 1, fr10
+    assert fr10["unrecovered_events"] == 1, fr10
+    assert fr10["recovery_min_median"] == 16.33, fr10
+    assert fr10["recovery_min_max"] == 16.33, fr10
+    assert fr10["recovery_min_last"] == 16.33, fr10
+    assert fr10["backfilled_slots"] == 1, fr10
+    assert fr10["unbackfilled_slots"] == 1, fr10
+    assert fr10["backfill_lag_min_median"] == 17.0, fr10
+    # pre-existing-only slot: failure after both symbols already
+    # wrote the slot, no post-event rows => not backfilled.
+    rows11 = [
+        dict(base, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:01:00Z"),
+        dict(eth, candle_close_utc="2026-01-02T10:00:00Z",
+             ts_utc="2026-01-02T10:01:01Z"),
+        {"symbol": "BTCUSDT+ETHUSDT", "verdict": "FAILURE",
+         "ts_utc": "2026-01-02T10:05:00Z", "error": "HTTPError: 403"},
+        dict(base, candle_close_utc="2026-01-02T10:15:00Z",
+             ts_utc="2026-01-02T10:16:00Z"),
+        dict(eth, candle_close_utc="2026-01-02T10:15:00Z",
+             ts_utc="2026-01-02T10:16:30Z"),
+    ]
+    fr11 = audit(rows11)["failure_recovery"]
+    assert fr11["recovered_events"] == 1, fr11
+    assert fr11["recovery_min_last"] == 11.5, fr11
+    assert fr11["backfilled_slots"] == 0, fr11
+    assert fr11["unbackfilled_slots"] == 1, fr11
+    assert fr11["backfill_lag_min_median"] is None, fr11
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -253,7 +632,7 @@ def main():
     if "--selftest" in sys.argv:
         selftest(); return
     rows = [json.loads(l) for l in open(SIGNALS) if l.strip()]
-    out = audit(rows)
+    out = audit(rows, now=datetime.now(timezone.utc))
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY.json"), "w") as f:
         json.dump(out, f, indent=1)
     lines = ["# سلامة الجورنال — Journal Integrity (paper/unproven)", "",
@@ -277,9 +656,16 @@ def main():
                      f"صفوف قديمة عالية التأخير داخل 24 ساعة: {pf['legacy_high_lag_rows_in_24h']}"
                      + (f"، تنبيه التأخير يخرج من النافذة بعد {pf['lag_alert_clears_after_utc']}"
                         if pf["lag_alert_clears_after_utc"] else ""))
+    tl = out.get("tail") or {}
+    for sym, v in (tl.get("per_symbol") or {}).items():
+        lines.append(f"- ذيل {sym}: آخر إغلاق {v['last_close']}، مستحق "
+                     f"{tl.get('due_close')}، خانات ذيل ناقصة "
+                     f"{v['missing_tail_slots']}، عمر الذيل {v['tail_lag_min']}د")
     lines += [f"- تكرارات: {len(out['duplicates'])}",
               f"- تأخير التسجيل (كل التاريخ): وسيط {out['lag']['median_min']}د / p95 {out['lag']['p95_min']}د / أقصى {out['lag']['max_min']}د",
-              f"- مخالفات اتساق: {out['consistency_violation_count']}",
+              f"- مخالفات اتساق: {out['consistency_violation_count']}، صفوف متدهورة معروفة (FAILURE/DEGRADED): {out['degraded_rows']}",
+              f"- أحداث FAILURE: {out['failure_summary']['events']} حدث ({out['failure_summary']['rows']} صف، الحادثة بتتسجل زوج)، آخرها {out['failure_summary']['last_failure_utc']} (من {out['failure_summary']['hours_since_last_failure']} ساعة)، آخر 24 ساعة: {out['failure_summary']['events_24h']} حدث، أنواع الخطأ: {out['failure_summary']['error_classes']}",
+              f"- تعافي FAILURE: رجع {out['failure_recovery']['recovered_events']}/{out['failure_recovery']['events']} حدث (وسيط {out['failure_recovery']['recovery_min_median']}د / أقصى {out['failure_recovery']['recovery_min_max']}د / آخر {out['failure_recovery']['recovery_min_last']}د)، خانات اتعوّضت {out['failure_recovery']['backfilled_slots']}/{out['failure_recovery']['events']} بتأخير وسيط {out['failure_recovery']['backfill_lag_min_median']}د / أقصى {out['failure_recovery']['backfill_lag_min_max']}د",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
