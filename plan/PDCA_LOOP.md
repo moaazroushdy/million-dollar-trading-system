@@ -1509,3 +1509,21 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   PASS, pre-existing fields identical on frozen 2065 rows, suite
   14/14 ALL_GREEN alerts=0 (363.99s), equity $96.68. K=48, no gate
   change.
+
+## Data-caveats summary (cycle 143, 2026-12-28)
+- journal_integrity ships caveats_summary in JSON/AR: rows with
+  data_caveats, distinct strings, token flags (funding_present /
+  derivatives_empty / taker_neutral / basis_synthetic_zero /
+  binance_geo_blocked) with shares, actionable (WAIT/GO) degraded
+  count/share, 24h degraded share, first/last degraded ts.
+  Diagnostic only, no alert/gate change.
+- Measured 2083: 2083/2083 rows carry the SAME caveat string —
+  derivatives empty, taker neutral 0.5, basis synthetic zero on
+  100% of rows, including 48/48 actionable (45 WAIT + 3 TACTICAL
+  GO) and 202/202 in last 24h, since 2026-12-17T18:37Z. The entire
+  MaFin-original forward sample was judged on degraded derivatives;
+  funding is the only live derivatives input. Wiring real feeds
+  (available per cycle 52 audit) changes candidate population =
+  new K + epoch reset, owner decision, not taken. Selftest PASS,
+  pre-existing fields identical on frozen 2083, suite 14/14
+  ALL_GREEN alerts=0 (245.96s), equity $96.68. K=48, no gate change.
