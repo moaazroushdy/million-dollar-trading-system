@@ -7,7 +7,7 @@ alerts kept, current health separated so a fixed runner stops
 permanently firing red).
 Outputs JOURNAL_INTEGRITY.json + JOURNAL_INTEGRITY_AR.md beside this file.
 """
-import json, math, os, statistics, sys
+import json, math, os, re, statistics, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -485,6 +485,53 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "100; 24h anchor = max journal ts_utc; diagnostic "
                  "only, no alert/gate change",
     }
+    # Cycle 145: optimizer "N% Agreement" journalled in key_reason
+    # but never aggregated; it exists only on STAND ASIDE rows, so
+    # engine consensus cannot be compared vs actionable rows, and
+    # its regime split (K40 cell is BULL) was unmeasured. Diagnostic.
+    _AGREE = re.compile(r"(\d+(?:\.\d+)?)% Agreement")
+    def _agree(r):
+        m = _AGREE.search(_kr(r))
+        return float(m.group(1)) if m else None
+    def _stats(vals):
+        if not vals:
+            return {"n": 0, "median": None, "mean": None,
+                    "min": None, "max": None}
+        return {"n": len(vals),
+                "median": round(statistics.median(vals), 2),
+                "mean": round(statistics.mean(vals), 2),
+                "min": min(vals), "max": max(vals)}
+    agree_by_verdict = {}
+    for v in ["STAND ASIDE", "WAIT", "TACTICAL GO", "GO", "FAILURE"]:
+        sub = [r for r in rows if r.get("verdict") == v]
+        vals = [a for a in (_agree(r) for r in sub) if a is not None]
+        agree_by_verdict[v] = {"rows": len(sub),
+                               "with_agreement": len(vals),
+                               **_stats(vals)}
+    all_vals = [a for a in (_agree(r) for r in rows) if a is not None]
+    vals_24h = [a for a in (_agree(r) for r in rows_24h)
+                if a is not None]
+    def _group(key):
+        out_g = {}
+        for g in sorted({str(r.get(key)) for r in rows}):
+            vals = [a for r in rows if str(r.get(key)) == g
+                    for a in [_agree(r)] if a is not None]
+            if vals:
+                out_g[g] = _stats(vals)
+        return out_g
+    agreement_summary = {
+        "rows": len(rows), "rows_with_agreement": len(all_vals),
+        "by_verdict": agree_by_verdict, "overall": _stats(all_vals),
+        "share_ge70_pct": _share(
+            sum(1 for a in all_vals if a >= 70), len(all_vals)),
+        "share_lt40_pct": _share(
+            sum(1 for a in all_vals if a < 40), len(all_vals)),
+        "last_24h": _stats(vals_24h),
+        "by_regime": _group("regime"), "by_symbol": _group("symbol"),
+        "basis": "agreement = regex 'N% Agreement' in key_reason; "
+                 "24h anchor = max journal ts_utc; diagnostic only, "
+                 "no alert/gate/threshold change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -504,6 +551,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "failure_recovery": failure_recovery,
         "caveats_summary": caveats_summary,
         "reason_summary": reason_summary,
+        "agreement_summary": agreement_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -798,6 +846,35 @@ def selftest():
     assert rs_none["stand_aside_without_blocker"] == 1, rs_none
     assert rs_none["blockers"]["CRITIC_VETO"][
         "share_pct_of_stand_aside"] == 0.0, rs_none
+    # Cycle 145: agreement_summary mixed / none.
+    rows14 = [
+        dict(base, candle_close_utc="2026-01-02T11:00:00Z",
+             ts_utc="2026-01-02T11:01:00Z", regime="BULL_TREND",
+             key_reason="[X STAND ASIDE \u00b7 40% Agreement] CRITIC_VETO"),
+        dict(base, candle_close_utc="2026-01-02T11:15:00Z",
+             ts_utc="2026-01-02T11:16:00Z", regime="BEAR_TREND",
+             symbol="ETHUSDT",
+             key_reason="[X STAND ASIDE \u00b7 80% Agreement] CRITIC_VETO"),
+        dict(base, verdict="WAIT", direction="LONG", entry=100.0,
+             stop=99.0, target_tp1=101.0, target_tp2=102.0,
+             candle_close_utc="2026-01-02T11:30:00Z",
+             ts_utc="2026-01-02T11:31:00Z", regime="BULL_TREND",
+             key_reason="TIMING_PIVOT_FAIL"),
+    ]
+    ag14 = audit(rows14)["agreement_summary"]
+    assert ag14["rows_with_agreement"] == 2, ag14
+    assert ag14["by_verdict"]["STAND ASIDE"]["median"] == 60.0, ag14
+    assert ag14["by_verdict"]["WAIT"]["with_agreement"] == 0, ag14
+    assert ag14["share_ge70_pct"] == 50.0, ag14
+    assert ag14["share_lt40_pct"] == 0.0, ag14
+    assert ag14["by_regime"]["BULL_TREND"]["median"] == 40.0, ag14
+    assert ag14["by_symbol"]["ETHUSDT"]["median"] == 80.0, ag14
+    ag_none = audit([dict(base, candle_close_utc="2026-01-02T11:00:00Z",
+                          ts_utc="2026-01-02T11:01:00Z")]
+                    )["agreement_summary"]
+    assert ag_none["rows_with_agreement"] == 0, ag_none
+    assert ag_none["overall"]["median"] is None, ag_none
+    assert ag_none["share_ge70_pct"] is None, ag_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -850,6 +927,7 @@ def main():
                           for t, v in out['reason_summary']['blockers'].items()
                           if v['stand_aside_rows'])
               + f"؛ من غير سبب معروف {out['reason_summary']['stand_aside_without_blocker']} — تشخيص بس، مفيش تغيير بوابة",
+              f"- اتفاق المحرك (agreement_summary): صفوف بيها Agreement {out['agreement_summary']['rows_with_agreement']}/{out['agreement_summary']['rows']}، وسيط {out['agreement_summary']['overall']['median']}%، >=70% نسبتها {out['agreement_summary']['share_ge70_pct']}%، <40% نسبتها {out['agreement_summary']['share_lt40_pct']}%؛ قابل للتنفيذ WAIT/GO بيه Agreement: {out['agreement_summary']['by_verdict']['WAIT']['with_agreement'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['with_agreement'] + out['agreement_summary']['by_verdict']['GO']['with_agreement']}/{out['agreement_summary']['by_verdict']['WAIT']['rows'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['rows'] + out['agreement_summary']['by_verdict']['GO']['rows']} — تشخيص بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
