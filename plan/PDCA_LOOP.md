@@ -1666,3 +1666,19 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   decision, not taken. Selftest PASS, pre-existing identical on
   frozen 2243, suite 14/14 ALL_GREEN alerts=0 (348.88s), equity
   $96.68. K=48, no gate change.
+
+## Entry-zone summary (cycle 154, 2026-12-29)
+- journal_integrity.py ships entry_zone_summary (actionable
+  WAIT/GO with entry/ATR/parseable zone: width ATR/%/R medians,
+  entry_pos, midpoint offset, fill_cost_r vs journalled entry,
+  width bands; overall/by verdict/by regime/by symbol/by
+  direction). Diagnostic only.
+- First reading (2259 verdicts, 46/50): width median 0.2264 ATR
+  (0.1626-0.3244), entry on low edge 46/46 (entry_pos 0.0,
+  never the midpoint paper fills use). Midpoint fill cost LONG
+  +0.0722R vs SHORT -0.0273R — convention taxes K40 LONG cell
+  ~2.6x the SHORT subsidy (BULL width_r 0.1444 vs SIDEWAYS
+  0.0545). Fill/zone change = new K + forward test, owner
+  decision, not taken. Selftest PASS, pre-existing identical on
+  frozen 2259, suite 14/14 ALL_GREEN alerts=0 (290.25s), equity
+  $96.68. K=48, no gate change.
