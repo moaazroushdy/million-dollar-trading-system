@@ -1581,3 +1581,15 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   39.25h stale. K40 LONG supply = drought behind GO drought.
   Selftest PASS, suite 14/14 ALL_GREEN alerts=0, equity $96.68.
   K=48, no gate change.
+
+## Actionable session mix (cycle 148, 2026-12-29)
+- journal_integrity.py ships session_summary (per UTC hour + 6h
+  buckets rows/actionable/rate/share, top-2 hours, zero hours,
+  GO hours, LONG per bucket). Diagnostic only.
+- First reading (2163 verdicts): 10-11 UTC = 16/50 actionable
+  (32%, rate 9.20%); 18-23 UTC = 3/50 (6%, rate 0.53%, LONG 0)
+  despite most rows; 06-11 holds 11/18 LONG. MINED pattern
+  (24 bins, n=50) = hypothesis only; session gate = new K +
+  forward test, owner decision, not taken. Selftest PASS,
+  suite 14/14 ALL_GREEN alerts=0 (275.47s), equity $96.68.
+  K=48, no gate change.
