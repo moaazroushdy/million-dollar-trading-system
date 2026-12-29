@@ -3087,3 +3087,27 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP + GEMINI v15.0. K=48, paper only, edge
   NOT proven. MaFin untouched, ai_forecast pushes ZERO.
   Report PDCA_CYCLE151_REPORT.md.
+- GitHub push DONE cycle 151: 6 cycle files via custom.github
+  Contents API (last commit 235ca9eb) to
+  moaazroushdy/million-dollar-trading-system.
+
+## Cycle 152 — 2026-12-29 12:54 EET (entry distance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2227 verdicts (2163/47/3/14), equity
+  $96.68, 3 closed 0 open. K40 0/200, K46 blocked closed 13/200
+  E=-0.0874R, K48 forward 1664 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: entry distance bimodal/regime-templated (46/50):
+  bands <0.5 ATR 29, 0.5-1 zero, 1-2 12, >=2 5; BULL 18/18
+  pullback 0.2133-0.2767 ATR median 0.2394, BEAR at/near price
+  max 0.1081, SIDEWAYS 16/16 chase median 1.5718 ATR, BTC 7/7
+  chase median 2.0466 — chase supply = sideways/short supply
+  (hypothesis, small n).
+- PLAN frozen first (PDCA_CYCLE152_PREFLIGHT.md); DO:
+  entry_distance_summary in journal_integrity JSON/AR, diagnostic
+  only. Selftest PASS, pre-existing identical on frozen 2227,
+  prefix md5 5c69bdf9... invariant, suite 14/14 ALL_GREEN
+  alerts=0 (309.63s).
+- ACT: adopted, PDCA_LOOP + GEMINI v15.1. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO.
+  Report PDCA_CYCLE152_REPORT.md.
