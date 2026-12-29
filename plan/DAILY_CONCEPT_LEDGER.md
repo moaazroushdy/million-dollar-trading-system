@@ -8,3 +8,10 @@ Curriculum: expectancy vs win rate → payoff asymmetry → DSR/multiple testing
 | 2026-12-20 | Expectancy vs win rate | v17 wins 25.3% yet E=+0.389R (payoff 5.29) — judge by E×sample, not win count; top-3 removal E=-0.075 is the fragility. |
 | 2026-12-21 | Payoff asymmetry | Blocked episodes win 83.3% yet avgWin +0.482R vs avgLoss -1.130R (payoff 0.427, breakeven win 70.1%) — one loss erases 2.3 wins; ask how much, not how often. |
 | 2026-12-22 | DSR / multiple testing | K=48 trials: WAIT 8 episodes E+0.059R → remove best E-0.101R, 1.5x costs E~0 — best-of-many looks like genius by chance; count every trial. |
+| 2026-12-23 | Lookahead leakage | QP calibrated on 62 samples inside the 79.2% test window (OOS PF 5.04 not blind); BEAR cell 7 trades = 80.2% of +7.36R — ask if info existed at decision time. |
+| 2026-12-24 | Regime | Same MaFin rules: BULL +4.73R/65 PF1.33, BEAR -12.43R/59 PF0.40, SIDEWAYS -1.11R/32 — judge a rule inside its market state, never in a blended average. |
+| 2026-12-25 | Donchian breakout | ETH LONG episode blocked below pivot (clearance -1.41..-0.18, need +0.25) cf +1.073R — breakout entry pays late-entry/missed starts to avoid buying every failed attempt; ask if the break actually happened. |
+| 2026-12-26 | ATR stops | Phase2 BULL stop 1.5-2 ATR +5.063R/42 PF1.64 vs >=2 ATR -0.332R/22 — wider stop was not safer in R (target moves too); size=risk/stop keeps $ risk fixed. Mined, no threshold adopted. |
+| 2026-12-27 | Funding | Median hold 4h: adverse 0.01%/8h drags BULL cell only 0.163R of +4.731R, breakeven 0.29%/8h — crowding rent scales with hold time. |
+| 2026-12-28 | Slippage / gap fills | BULL cell +4.731R breakeven 9.2bps/side; 5bps slip + 25bps gap leaves +0.423R — R drag = slippage / stop distance, narrow stops amplify it. |
+| 2026-12-29 | Position sizing / R | BULL cell 1% risk $104.68/DD4.4% vs fixed $100 size $101.30/DD9.9%; stops 0.65-4.17% = fixed size risks 6.4x trade-to-trade — size=risk/stop, sizing amplifies edge, never creates it. |
