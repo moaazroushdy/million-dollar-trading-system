@@ -1061,6 +1061,82 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "descriptive only, no alert/gate/threshold/entry/"
                  "fill change",
     }
+    # Cycle 155: plan-geometry consistency audit (stop/TP sides,
+    # TP order, entry inside zone, journalled rr_tp2 vs recomputed).
+    # Cycles 151-154 priced the legs; inconsistency here would
+    # corrupt every downstream R. Descriptive only; any geometry
+    # fix = new K + forward test, owner decision.
+    def _georow(r):
+        if r.get("verdict") not in ("WAIT", "TACTICAL GO", "GO"):
+            return None
+        sign = {"LONG": 1, "SHORT": -1}.get(r.get("direction"))
+        e, s = r.get("entry"), r.get("stop")
+        t1, t2 = r.get("target_tp1"), r.get("target_tp2")
+        if not sign or not all(isinstance(x, (int, float)) and x > 0
+                               for x in (e, s, t1, t2)):
+            return None
+        stop_d = sign * (e - s)
+        tp1_d = sign * (t1 - e)
+        tp2_d = sign * (t2 - e)
+        rr_rec = tp2_d / stop_d if stop_d > 0 else None
+        rr_j = r.get("rr_tp2")
+        rr_diff = (rr_j - rr_rec if rr_rec is not None
+                   and isinstance(rr_j, (int, float)) else None)
+        nums = re.findall(r"[\d,]+\.?\d*", str(r.get("entry_zone") or ""))
+        in_zone = None
+        if len(nums) >= 2:
+            lo, hi = sorted(float(x.replace(",", "")) for x in nums[:2])
+            if hi > lo:
+                in_zone = lo <= e <= hi
+        return {"stop_side_ok": stop_d > 0, "tp1_side_ok": tp1_d > 0,
+                "tp2_side_ok": tp2_d > 0,
+                "tp_order_ok": 0 < tp1_d < tp2_d,
+                "all_ok": stop_d > 0 and 0 < tp1_d < tp2_d,
+                "rr_diff": rr_diff,
+                "rr_match": (abs(rr_diff) <= 0.01
+                             if rr_diff is not None else None),
+                "entry_in_zone": in_zone}
+    def _geostats(sub):
+        vals = [v for v in (_georow(r) for r in sub) if v is not None]
+        def _cnt(key):
+            xs = [v[key] for v in vals if v[key] is not None]
+            return {"ok": sum(1 for x in xs if x), "n": len(xs)}
+        diffs = [v["rr_diff"] for v in vals if v["rr_diff"] is not None]
+        return {"rows": len(sub), "with_geometry": len(vals),
+                "stop_side": _cnt("stop_side_ok"),
+                "tp1_side": _cnt("tp1_side_ok"),
+                "tp2_side": _cnt("tp2_side_ok"),
+                "tp_order": _cnt("tp_order_ok"),
+                "all_ok": _cnt("all_ok"),
+                "rr_match": _cnt("rr_match"),
+                "entry_in_zone": _cnt("entry_in_zone"),
+                "rr_diff_median": (round(statistics.median(diffs), 4)
+                                   if diffs else None),
+                "rr_diff_min": round(min(diffs), 4) if diffs else None,
+                "rr_diff_max": round(max(diffs), 4) if diffs else None}
+    def _geogroup(key):
+        act = [r for r in rows if r.get("verdict")
+               in ("WAIT", "TACTICAL GO", "GO")]
+        return {g: _geostats([r for r in act if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in act
+                                 if r.get(key) is not None})}
+    plan_geometry_summary = {
+        "overall": _geostats(_act),
+        "by_verdict": _geogroup("verdict"),
+        "by_regime": _geogroup("regime"),
+        "by_symbol": _geogroup("symbol"),
+        "by_direction": _geogroup("direction"),
+        "basis": "actionable WAIT/GO, direction LONG/SHORT, numeric "
+                 "entry/stop/target_tp1/target_tp2>0; sign +1 LONG "
+                 "-1 SHORT; stop_d=sign*(entry-stop), tp1_d="
+                 "sign*(tp1-entry), tp2_d=sign*(tp2-entry); checks "
+                 "stop_d>0, tp1_d>0, tp2_d>0, 0<tp1_d<tp2_d; "
+                 "rr_recomputed=tp2_d/stop_d, rr_diff=rr_tp2-"
+                 "rr_recomputed, rr_match=|rr_diff|<=0.01; "
+                 "entry_in_zone lo<=entry<=hi when zone parseable; "
+                 "descriptive only, no alert/gate/threshold/plan "
+                 "change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -1090,6 +1166,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "entry_distance_summary": entry_distance_summary,
         "target_distance_summary": target_distance_summary,
         "entry_zone_summary": entry_zone_summary,
+        "plan_geometry_summary": plan_geometry_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1654,6 +1731,42 @@ def selftest():
     assert ez_none["overall"]["rows"] == 0, ez_none
     assert ez_none["overall"]["width_atr_median"] is None, ez_none
     assert ez_none["bands_width_atr"]["ge_0p5"] == 0, ez_none
+    # Cycle 155: plan_geometry_summary mixed / none.
+    rows22 = [
+        dict(base, symbol="BTCUSDT", regime="BULL_TREND", verdict="WAIT",
+             direction="LONG", price=99.0, entry=100.0, stop=98.0,
+             target_tp1=101.0, target_tp2=103.0, rr_tp2=1.5,
+             entry_zone="$100.00 - $101.00",
+             candle_close_utc="2026-01-02T21:00:00Z",
+             ts_utc="2026-01-02T21:01:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND", verdict="WAIT",
+             direction="SHORT", price=100.0, entry=100.0, stop=102.0,
+             target_tp1=99.0, target_tp2=98.0, rr_tp2=1.2,
+             entry_zone="$99.00 - $99.50",
+             candle_close_utc="2026-01-02T21:15:00Z",
+             ts_utc="2026-01-02T21:16:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+             verdict="TACTICAL GO", direction="SHORT", price=100.0,
+             entry=100.0, stop=99.0, target_tp1=101.0,
+             target_tp2=97.0, rr_tp2=None, entry_zone="--",
+             candle_close_utc="2026-01-02T21:30:00Z",
+             ts_utc="2026-01-02T21:31:00Z")]
+    pg22 = audit(rows22)["plan_geometry_summary"]
+    assert pg22["overall"]["rows"] == 3, pg22
+    assert pg22["overall"]["with_geometry"] == 3, pg22
+    assert pg22["overall"]["all_ok"] == {"ok": 2, "n": 3}, pg22
+    assert pg22["overall"]["stop_side"] == {"ok": 2, "n": 3}, pg22
+    assert pg22["overall"]["tp_order"] == {"ok": 2, "n": 3}, pg22
+    assert pg22["overall"]["rr_match"] == {"ok": 1, "n": 2}, pg22
+    assert pg22["overall"]["entry_in_zone"] == {"ok": 1, "n": 2}, pg22
+    assert pg22["overall"]["rr_diff_median"] == 0.1, pg22
+    assert pg22["by_direction"]["LONG"]["all_ok"]["ok"] == 1, pg22
+    pg_none = audit([dict(base, candle_close_utc="2026-01-02T21:45:00Z",
+                          ts_utc="2026-01-02T21:46:00Z")]
+                    )["plan_geometry_summary"]
+    assert pg_none["overall"]["rows"] == 0, pg_none
+    assert pg_none["overall"]["rr_diff_median"] is None, pg_none
+    assert pg_none["overall"]["all_ok"] == {"ok": 0, "n": 0}, pg_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1716,6 +1829,7 @@ def main():
               f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
               f"- مسافة الأهداف (target_distance_summary): خطط WAIT/GO بيها entry/ATR/هدف {out['target_distance_summary']['overall']['with_target_distance']}/{out['target_distance_summary']['overall']['rows']}، وسيط مسافة TP1 {out['target_distance_summary']['overall']['tp1_dist_atr_median']} ATR وTP2 {out['target_distance_summary']['overall']['tp2_dist_atr_median']} ATR ({out['target_distance_summary']['overall']['tp2_dist_pct_median']}% من الدخول، أدنى {out['target_distance_summary']['overall']['tp2_dist_atr_min']} / أقصى {out['target_distance_summary']['overall']['tp2_dist_atr_max']} ATR)؛ TP1 بياخد وسيط {out['target_distance_summary']['overall']['tp1_share_of_tp2_median']} من مسافة TP2، والسفر الكلي من سعر الإشارة لـ TP2 وسيط {out['target_distance_summary']['overall']['travel_to_tp2_atr_median']} ATR؛ نطاقات TP2 {out['target_distance_summary']['bands_tp2_dist_atr']} — وصف بس، مفيش تغيير بوابة/هدف",
               f"- زون الدخول (entry_zone_summary): خطط WAIT/GO بيها entry/ATR/زون قابلة للقراءة {out['entry_zone_summary']['overall']['with_entry_zone']}/{out['entry_zone_summary']['overall']['rows']}، وسيط عرض الزون {out['entry_zone_summary']['overall']['width_atr_median']} ATR ({out['entry_zone_summary']['overall']['width_pct_median']}% من الدخول، أدنى {out['entry_zone_summary']['overall']['width_atr_min']} / أقصى {out['entry_zone_summary']['overall']['width_atr_max']} ATR)؛ موضع الدخول جوه الزون وسيط {out['entry_zone_summary']['overall']['entry_pos_median']} (0 = الحافة السفلى)؛ عرض الزون بـR وسيط {out['entry_zone_summary']['overall']['width_r_median']}R وتكلفة ملء المنتصف مقابل سعر الدخول المسجل وسيط {out['entry_zone_summary']['overall']['fill_cost_r_median']}R (موجب = الملء أسوأ)؛ نطاقات العرض {out['entry_zone_summary']['bands_width_atr']} — وصف بس، مفيش تغيير بوابة/دخول/ملء",
+              f"- اتساق هندسة الخطة (plan_geometry_summary): خطط WAIT/GO بيها هندسة كاملة {out['plan_geometry_summary']['overall']['with_geometry']}/{out['plan_geometry_summary']['overall']['rows']}، كل الفحوصات سليمة {out['plan_geometry_summary']['overall']['all_ok']['ok']}/{out['plan_geometry_summary']['overall']['all_ok']['n']} (ستوب في الجهة الصح {out['plan_geometry_summary']['overall']['stop_side']['ok']}/{out['plan_geometry_summary']['overall']['stop_side']['n']}، ترتيب TP1 قبل TP2 {out['plan_geometry_summary']['overall']['tp_order']['ok']}/{out['plan_geometry_summary']['overall']['tp_order']['n']})؛ rr_tp2 المسجل بيطابق المحسوب {out['plan_geometry_summary']['overall']['rr_match']['ok']}/{out['plan_geometry_summary']['overall']['rr_match']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_median']}، أدنى {out['plan_geometry_summary']['overall']['rr_diff_min']} / أقصى {out['plan_geometry_summary']['overall']['rr_diff_max']})؛ الدخول جوه الزون {out['plan_geometry_summary']['overall']['entry_in_zone']['ok']}/{out['plan_geometry_summary']['overall']['entry_in_zone']['n']} — وصف بس، مفيش تغيير بوابة/خطة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
