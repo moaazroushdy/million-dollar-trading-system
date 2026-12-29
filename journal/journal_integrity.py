@@ -987,6 +987,80 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "|tp2-price|/atr14_15m; descriptive only, no "
                  "alert/gate/threshold/target change",
     }
+
+    # Cycle 154: entry-zone summary (zone width ATR/%/R, entry
+    # position inside zone, midpoint-fill cost vs journalled entry
+    # in R). Planned R uses entry; equity_tracker fills at zone
+    # midpoint, so fill geometry differs by direction.
+    # Descriptive only; fill/zone change = new K + forward test.
+    def _zonerow(r):
+        e, a = r.get("entry"), r.get("atr14_15m")
+        if r.get("verdict") not in ("WAIT", "TACTICAL GO", "GO") \
+                or not isinstance(e, (int, float)) \
+                or not isinstance(a, (int, float)) or e <= 0 or a <= 0:
+            return None
+        nums = re.findall(r"[\d,]+\.?\d*", str(r.get("entry_zone") or ""))
+        if len(nums) < 2:
+            return None
+        lo, hi = sorted(float(x.replace(",", "")) for x in nums[:2])
+        if hi <= lo:
+            return None
+        width, mid = hi - lo, (lo + hi) / 2.0
+        stop = r.get("stop")
+        sd = abs(e - stop) if isinstance(stop, (int, float)) else 0
+        sign = {"LONG": 1, "SHORT": -1}.get(r.get("direction"))
+        return {"width_atr": width / a,
+                "width_pct": width / e * 100.0,
+                "entry_pos": (e - lo) / width,
+                "mid_offset_atr": (mid - e) / a,
+                "width_r": width / sd if sd > 0 else None,
+                "fill_cost_r": (sign * (mid - e) / sd
+                                if sd > 0 and sign else None)}
+    def _zonestats(sub):
+        vals = [v for v in (_zonerow(r) for r in sub) if v is not None]
+        def _med(key):
+            xs = [v[key] for v in vals if v[key] is not None]
+            return round(statistics.median(xs), 4) if xs else None
+        was = [v["width_atr"] for v in vals]
+        return {"rows": len(sub), "with_entry_zone": len(vals),
+                "width_atr_median": _med("width_atr"),
+                "width_atr_min": round(min(was), 4) if was else None,
+                "width_atr_max": round(max(was), 4) if was else None,
+                "width_pct_median": _med("width_pct"),
+                "entry_pos_median": _med("entry_pos"),
+                "mid_offset_atr_median": _med("mid_offset_atr"),
+                "width_r_median": _med("width_r"),
+                "fill_cost_r_median": _med("fill_cost_r")}
+    def _zonegroup(key):
+        act = [r for r in rows if r.get("verdict")
+               in ("WAIT", "TACTICAL GO", "GO")]
+        return {g: _zonestats([r for r in act if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in act
+                                 if r.get(key) is not None})}
+    _was = [v["width_atr"] for v in (_zonerow(r) for r in _act)
+            if v is not None]
+    entry_zone_summary = {
+        "overall": _zonestats(_act),
+        "by_verdict": _zonegroup("verdict"),
+        "by_regime": _zonegroup("regime"),
+        "by_symbol": _zonegroup("symbol"),
+        "by_direction": _zonegroup("direction"),
+        "bands_width_atr": {
+            "lt_0p1": sum(1 for v in _was if v < 0.1),
+            "0p1_to_0p25": sum(1 for v in _was if 0.1 <= v < 0.25),
+            "0p25_to_0p5": sum(1 for v in _was if 0.25 <= v < 0.5),
+            "ge_0p5": sum(1 for v in _was if v >= 0.5)},
+        "basis": "actionable WAIT/GO with numeric entry>0, "
+                 "atr14_15m>0, entry_zone parseable lo<hi; "
+                 "width_atr=(hi-lo)/atr14_15m; width_pct="
+                 "(hi-lo)/entry*100; entry_pos=(entry-lo)/(hi-lo); "
+                 "mid_offset_atr=(mid-entry)/atr14_15m; width_r="
+                 "(hi-lo)/|entry-stop|; fill_cost_r=sign*(mid-entry)"
+                 "/|entry-stop| sign +1 LONG -1 SHORT (positive = "
+                 "midpoint fill worse than journalled entry); "
+                 "descriptive only, no alert/gate/threshold/entry/"
+                 "fill change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -1015,6 +1089,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "planned_risk_summary": planned_risk_summary,
         "entry_distance_summary": entry_distance_summary,
         "target_distance_summary": target_distance_summary,
+        "entry_zone_summary": entry_zone_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1544,6 +1619,41 @@ def selftest():
     assert td_none["overall"]["rows"] == 0, td_none
     assert td_none["overall"]["tp2_dist_atr_median"] is None, td_none
     assert td_none["bands_tp2_dist_atr"]["ge_4"] == 0, td_none
+
+    # Cycle 154: entry_zone_summary mixed / none.
+    rows21 = [
+        dict(base, symbol="BTCUSDT", regime="BULL_TREND", verdict="WAIT",
+             direction="LONG", price=99.0, entry=100.0, stop=98.0,
+             atr14_15m=0.5, entry_zone="$100.00 - $101.00",
+             candle_close_utc="2026-01-02T20:00:00Z",
+             ts_utc="2026-01-02T20:01:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND", verdict="WAIT",
+             direction="SHORT", price=100.0, entry=100.0, stop=102.0,
+             atr14_15m=1.0, entry_zone="$100.00 - $100.50",
+             candle_close_utc="2026-01-02T20:15:00Z",
+             ts_utc="2026-01-02T20:16:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+             verdict="TACTICAL GO", direction="SHORT", price=100.0,
+             entry=100.0, stop=101.0, atr14_15m=1.0,
+             entry_zone="--",
+             candle_close_utc="2026-01-02T20:30:00Z",
+             ts_utc="2026-01-02T20:31:00Z")]
+    ez21 = audit(rows21)["entry_zone_summary"]
+    assert ez21["overall"]["rows"] == 3, ez21
+    assert ez21["overall"]["with_entry_zone"] == 2, ez21
+    assert ez21["overall"]["width_atr_median"] == 1.25, ez21
+    assert ez21["overall"]["entry_pos_median"] == 0.0, ez21
+    assert ez21["overall"]["width_r_median"] == 0.375, ez21
+    assert ez21["by_direction"]["LONG"]["fill_cost_r_median"] == 0.25, ez21
+    assert ez21["by_direction"]["SHORT"]["fill_cost_r_median"] == -0.125, ez21
+    assert ez21["bands_width_atr"] == {"lt_0p1": 0, "0p1_to_0p25": 0,
+                                       "0p25_to_0p5": 0, "ge_0p5": 2}, ez21
+    ez_none = audit([dict(base, candle_close_utc="2026-01-02T20:45:00Z",
+                          ts_utc="2026-01-02T20:46:00Z")]
+                    )["entry_zone_summary"]
+    assert ez_none["overall"]["rows"] == 0, ez_none
+    assert ez_none["overall"]["width_atr_median"] is None, ez_none
+    assert ez_none["bands_width_atr"]["ge_0p5"] == 0, ez_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1605,6 +1715,7 @@ def main():
               f"- المخاطرة المخططة (planned_risk_summary): خطط WAIT/GO بيها entry/stop {out['planned_risk_summary']['overall']['with_plan']}/{out['planned_risk_summary']['overall']['rows']}، وسيط مسافة الستوب {out['planned_risk_summary']['overall']['stop_pct_median']}% من الدخول (أدنى {out['planned_risk_summary']['overall']['stop_pct_min']}% / أقصى {out['planned_risk_summary']['overall']['stop_pct_max']}%)، TP1 وسيط {out['planned_risk_summary']['overall']['tp1_r_median']}R وTP2 وسيط {out['planned_risk_summary']['overall']['tp2_r_median']}R؛ نوتشنال ضمني عند مخاطرة 1% وسيط x{out['planned_risk_summary']['overall']['implied_notional_x_median']}، سقف 3x بيقيّد {out['planned_risk_summary']['overall']['cap_binds_rows']} صف؛ تكلفة الاحتكاك وسيط {out['planned_risk_summary']['overall']['cost_drag_r_median']}R وبـ1.5x تبقى {out['planned_risk_summary']['overall']['cost_drag_r_1p5x_median']}R (من غير funding/gap)؛ نطاقات {out['planned_risk_summary']['bands_stop_pct']} — وصف بس، مفيش تغيير بوابة/حجم",
               f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
               f"- مسافة الأهداف (target_distance_summary): خطط WAIT/GO بيها entry/ATR/هدف {out['target_distance_summary']['overall']['with_target_distance']}/{out['target_distance_summary']['overall']['rows']}، وسيط مسافة TP1 {out['target_distance_summary']['overall']['tp1_dist_atr_median']} ATR وTP2 {out['target_distance_summary']['overall']['tp2_dist_atr_median']} ATR ({out['target_distance_summary']['overall']['tp2_dist_pct_median']}% من الدخول، أدنى {out['target_distance_summary']['overall']['tp2_dist_atr_min']} / أقصى {out['target_distance_summary']['overall']['tp2_dist_atr_max']} ATR)؛ TP1 بياخد وسيط {out['target_distance_summary']['overall']['tp1_share_of_tp2_median']} من مسافة TP2، والسفر الكلي من سعر الإشارة لـ TP2 وسيط {out['target_distance_summary']['overall']['travel_to_tp2_atr_median']} ATR؛ نطاقات TP2 {out['target_distance_summary']['bands_tp2_dist_atr']} — وصف بس، مفيش تغيير بوابة/هدف",
+              f"- زون الدخول (entry_zone_summary): خطط WAIT/GO بيها entry/ATR/زون قابلة للقراءة {out['entry_zone_summary']['overall']['with_entry_zone']}/{out['entry_zone_summary']['overall']['rows']}، وسيط عرض الزون {out['entry_zone_summary']['overall']['width_atr_median']} ATR ({out['entry_zone_summary']['overall']['width_pct_median']}% من الدخول، أدنى {out['entry_zone_summary']['overall']['width_atr_min']} / أقصى {out['entry_zone_summary']['overall']['width_atr_max']} ATR)؛ موضع الدخول جوه الزون وسيط {out['entry_zone_summary']['overall']['entry_pos_median']} (0 = الحافة السفلى)؛ عرض الزون بـR وسيط {out['entry_zone_summary']['overall']['width_r_median']}R وتكلفة ملء المنتصف مقابل سعر الدخول المسجل وسيط {out['entry_zone_summary']['overall']['fill_cost_r_median']}R (موجب = الملء أسوأ)؛ نطاقات العرض {out['entry_zone_summary']['bands_width_atr']} — وصف بس، مفيش تغيير بوابة/دخول/ملء",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
