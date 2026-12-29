@@ -2992,3 +2992,11 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - GitHub push DONE cycle 147: 6 cycle files via custom.github
   Contents API (last commit af739f59) to
   moaazroushdy/million-dollar-trading-system.
+
+## Daily review 2026-12-29 04:00 EET (position sizing/R, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: 2155 verdicts (2091/47/3/14), equity $96.68, 3 closed 0 open, current_alerts []. 24h: 189 STAND ASIDE + 3 WAIT, regimes SIDEWAYS 71/BEAR 66/CHOP 36/BULL 19, BTC +0.51%, ETH +0.64%. K40 0/200 (blocked forward 35), K46 blocked closed 13/200 E=-0.0874R PF0.83, K48 forward 1586 unlocked 1. Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Taken: none (GO 0, closes 0, open 0; GO drought 190.75h). Missed (pre-declared WAIT cf): ep16 ETH SHORT BEAR clearance -0.4754 cf TP2 +1.306R (gate cost); ep17 BTC SHORT SIDEWAYS clearance -3.6266 cf STOP -1.130R (gate saved); net cf +0.176R, counterfactual not profit. Abstentions 189.
+- Backtest: position sizing on Phase2 filled 90 (-9.751R) / BULL 40 (+4.731R). BULL 1% risk $104.68 DD4.4% vs fixed-$100 $101.30 DD9.9%; 2% $109.22 DD8.7%, 3% $113.59 DD13.0%. All-90: 1% $90.37 DD14.2%, 2% $81.05 DD26.9%. Stops median 1.61% range 0.65-4.17%. Sizing amplifies, never creates edge. Mined, no K.
+- Tuning: no strategy change, evidence insufficient; measurement as-is per owner 2026-12-21; ai_forecast pushes ZERO (owner revert pending). Pending owner: real derivatives wiring (epoch reset), universe expansion.
+- Concept: position sizing/R (ledger appended). Video: goals/mafin-pdca-continuous-system/files/daily-2026-12-29/.
