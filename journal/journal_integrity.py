@@ -917,6 +917,76 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "descriptive only, no alert/gate/threshold/entry "
                  "change",
     }
+    # Cycle 153: target-distance summary (entry -> TP1/TP2 in ATR
+    # and %, signal price -> TP2 total travel). Planned risk (151)
+    # shows reward in R only; travel distance is the timing cost.
+    # Descriptive only; target change = new K + forward test.
+    def _tgtrow(r):
+        e, a = r.get("entry"), r.get("atr14_15m")
+        t1, t2, pr = (r.get("target_tp1"), r.get("target_tp2"),
+                      r.get("price"))
+        if r.get("verdict") not in ("WAIT", "TACTICAL GO", "GO") \
+                or not isinstance(e, (int, float)) \
+                or not isinstance(a, (int, float)) or e <= 0 or a <= 0 \
+                or not (isinstance(t1, (int, float))
+                        or isinstance(t2, (int, float))):
+            return None
+        out_t = {}
+        for name, t in (("tp1", t1), ("tp2", t2)):
+            ok = isinstance(t, (int, float))
+            out_t[name + "_dist_atr"] = abs(t - e) / a if ok else None
+            out_t[name + "_dist_pct"] = (abs(t - e) / e * 100.0
+                                         if ok else None)
+        d1, d2 = out_t["tp1_dist_atr"], out_t["tp2_dist_atr"]
+        out_t["tp1_share_of_tp2"] = (d1 / d2 if d1 is not None
+                                     and d2 else None)
+        out_t["travel_to_tp2_atr"] = (
+            abs(t2 - pr) / a if isinstance(t2, (int, float))
+            and isinstance(pr, (int, float)) and pr > 0 else None)
+        return out_t
+    def _tgtstats(sub):
+        vals = [v for v in (_tgtrow(r) for r in sub) if v is not None]
+        def _med(key):
+            xs = [v[key] for v in vals if v[key] is not None]
+            return round(statistics.median(xs), 4) if xs else None
+        d2s = [v["tp2_dist_atr"] for v in vals
+               if v["tp2_dist_atr"] is not None]
+        return {"rows": len(sub), "with_target_distance": len(vals),
+                "tp1_dist_atr_median": _med("tp1_dist_atr"),
+                "tp2_dist_atr_median": _med("tp2_dist_atr"),
+                "tp2_dist_atr_min": round(min(d2s), 4) if d2s else None,
+                "tp2_dist_atr_max": round(max(d2s), 4) if d2s else None,
+                "tp1_dist_pct_median": _med("tp1_dist_pct"),
+                "tp2_dist_pct_median": _med("tp2_dist_pct"),
+                "tp1_share_of_tp2_median": _med("tp1_share_of_tp2"),
+                "travel_to_tp2_atr_median": _med("travel_to_tp2_atr")}
+    def _tgtgroup(key):
+        act = [r for r in rows if r.get("verdict")
+               in ("WAIT", "TACTICAL GO", "GO")]
+        return {g: _tgtstats([r for r in act if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in act
+                                 if r.get(key) is not None})}
+    _d2s = [v["tp2_dist_atr"] for v in (_tgtrow(r) for r in _act)
+            if v is not None and v["tp2_dist_atr"] is not None]
+    target_distance_summary = {
+        "overall": _tgtstats(_act),
+        "by_verdict": _tgtgroup("verdict"),
+        "by_regime": _tgtgroup("regime"),
+        "by_symbol": _tgtgroup("symbol"),
+        "by_direction": _tgtgroup("direction"),
+        "bands_tp2_dist_atr": {
+            "lt_1": sum(1 for v in _d2s if v < 1),
+            "1_to_2": sum(1 for v in _d2s if 1 <= v < 2),
+            "2_to_4": sum(1 for v in _d2s if 2 <= v < 4),
+            "ge_4": sum(1 for v in _d2s if v >= 4)},
+        "basis": "actionable WAIT/GO with numeric entry>0, "
+                 "atr14_15m>0, numeric tp1 or tp2; tp_dist_atr="
+                 "|target-entry|/atr14_15m; tp_dist_pct="
+                 "|target-entry|/entry*100; tp1_share_of_tp2="
+                 "tp1_dist_atr/tp2_dist_atr; travel_to_tp2_atr="
+                 "|tp2-price|/atr14_15m; descriptive only, no "
+                 "alert/gate/threshold/target change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -944,6 +1014,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "volatility_summary": volatility_summary,
         "planned_risk_summary": planned_risk_summary,
         "entry_distance_summary": entry_distance_summary,
+        "target_distance_summary": target_distance_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1439,6 +1510,40 @@ def selftest():
     assert ed_none["overall"]["rows"] == 0, ed_none
     assert ed_none["overall"]["dist_atr_median"] is None, ed_none
     assert ed_none["overall"]["sides"]["pullback"] == 0, ed_none
+    # Cycle 153: target_distance_summary mixed / none.
+    rows20 = [
+        dict(base, symbol="BTCUSDT", regime="BULL_TREND", verdict="WAIT",
+             direction="LONG", price=99.0, entry=100.0, atr14_15m=0.5,
+             target_tp1=101.0, target_tp2=103.0,
+             candle_close_utc="2026-01-02T19:00:00Z",
+             ts_utc="2026-01-02T19:01:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND", verdict="WAIT",
+             direction="SHORT", price=100.0, entry=100.0, atr14_15m=1.0,
+             target_tp1=99.0, target_tp2=None,
+             candle_close_utc="2026-01-02T19:15:00Z",
+             ts_utc="2026-01-02T19:16:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+             verdict="TACTICAL GO", direction="SHORT", price=100.0,
+             entry=100.0, atr14_15m=1.0, target_tp1=None,
+             target_tp2=95.0,
+             candle_close_utc="2026-01-02T19:30:00Z",
+             ts_utc="2026-01-02T19:31:00Z")]
+    td20 = audit(rows20)["target_distance_summary"]
+    assert td20["overall"]["rows"] == 3, td20
+    assert td20["overall"]["with_target_distance"] == 3, td20
+    assert td20["overall"]["tp1_dist_atr_median"] == 1.5, td20
+    assert td20["overall"]["tp2_dist_atr_median"] == 5.5, td20
+    assert td20["overall"]["tp1_share_of_tp2_median"] == round(1/3, 4), td20
+    assert td20["overall"]["travel_to_tp2_atr_median"] == 6.5, td20
+    assert td20["bands_tp2_dist_atr"] == {"lt_1": 0, "1_to_2": 0,
+                                          "2_to_4": 0, "ge_4": 2}, td20
+    assert td20["by_direction"]["LONG"]["tp2_dist_pct_median"] == 3.0, td20
+    td_none = audit([dict(base, candle_close_utc="2026-01-02T19:45:00Z",
+                          ts_utc="2026-01-02T19:46:00Z")]
+                    )["target_distance_summary"]
+    assert td_none["overall"]["rows"] == 0, td_none
+    assert td_none["overall"]["tp2_dist_atr_median"] is None, td_none
+    assert td_none["bands_tp2_dist_atr"]["ge_4"] == 0, td_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1499,6 +1604,7 @@ def main():
               f"- تقلب ATR% من السعر (volatility_summary): بيه ATR% {out['volatility_summary']['overall']['with_atr_pct']}/{out['volatility_summary']['overall']['rows']}، وسيط {out['volatility_summary']['overall']['median_pct']}%؛ قابل للتنفيذ وسيط {out['volatility_summary']['actionable']['median_pct']}% مقابل STAND ASIDE {out['volatility_summary']['stand_aside']['median_pct']}%؛ آخر قراءة " + "، ".join(f"{k} {v['atr_pct']}% (x{v['ratio_to_median']} من وسيطه)" for k, v in out['volatility_summary']['latest_by_symbol'].items()) + f"؛ نطاقات {out['volatility_summary']['bands_pct']} — وصف بس، مفيش تغيير بوابة",
               f"- المخاطرة المخططة (planned_risk_summary): خطط WAIT/GO بيها entry/stop {out['planned_risk_summary']['overall']['with_plan']}/{out['planned_risk_summary']['overall']['rows']}، وسيط مسافة الستوب {out['planned_risk_summary']['overall']['stop_pct_median']}% من الدخول (أدنى {out['planned_risk_summary']['overall']['stop_pct_min']}% / أقصى {out['planned_risk_summary']['overall']['stop_pct_max']}%)، TP1 وسيط {out['planned_risk_summary']['overall']['tp1_r_median']}R وTP2 وسيط {out['planned_risk_summary']['overall']['tp2_r_median']}R؛ نوتشنال ضمني عند مخاطرة 1% وسيط x{out['planned_risk_summary']['overall']['implied_notional_x_median']}، سقف 3x بيقيّد {out['planned_risk_summary']['overall']['cap_binds_rows']} صف؛ تكلفة الاحتكاك وسيط {out['planned_risk_summary']['overall']['cost_drag_r_median']}R وبـ1.5x تبقى {out['planned_risk_summary']['overall']['cost_drag_r_1p5x_median']}R (من غير funding/gap)؛ نطاقات {out['planned_risk_summary']['bands_stop_pct']} — وصف بس، مفيش تغيير بوابة/حجم",
               f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
+              f"- مسافة الأهداف (target_distance_summary): خطط WAIT/GO بيها entry/ATR/هدف {out['target_distance_summary']['overall']['with_target_distance']}/{out['target_distance_summary']['overall']['rows']}، وسيط مسافة TP1 {out['target_distance_summary']['overall']['tp1_dist_atr_median']} ATR وTP2 {out['target_distance_summary']['overall']['tp2_dist_atr_median']} ATR ({out['target_distance_summary']['overall']['tp2_dist_pct_median']}% من الدخول، أدنى {out['target_distance_summary']['overall']['tp2_dist_atr_min']} / أقصى {out['target_distance_summary']['overall']['tp2_dist_atr_max']} ATR)؛ TP1 بياخد وسيط {out['target_distance_summary']['overall']['tp1_share_of_tp2_median']} من مسافة TP2، والسفر الكلي من سعر الإشارة لـ TP2 وسيط {out['target_distance_summary']['overall']['travel_to_tp2_atr_median']} ATR؛ نطاقات TP2 {out['target_distance_summary']['bands_tp2_dist_atr']} — وصف بس، مفيش تغيير بوابة/هدف",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
