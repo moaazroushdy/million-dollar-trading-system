@@ -1605,3 +1605,16 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   = new K + forward test, owner decision, not taken. Selftest
   PASS, suite 14/14 ALL_GREEN alerts=0 (292.44s), equity $96.68.
   K=48, no gate change.
+
+## Volatility ATR% summary (cycle 150, 2026-12-29)
+- journal_integrity.py ships volatility_summary (atr14_15m/price
+  *100: overall/by symbol/by regime/actionable vs STAND ASIDE,
+  bands, latest per symbol vs own median, 24h). Diagnostic only.
+- First reading (2195 verdicts, ATR% on 2054): overall median
+  0.4201%; BTC 0.3898% vs ETH 0.4555%; actionable 0.4896% vs
+  STAND ASIDE 0.4193%; SIDEWAYS 0.3474% lowest vs trend/chop
+  0.47-0.50%; latest both symbols ~0.67x median (low-vol pocket).
+  K40 BULL cell = high-volatility cell (hypothesis). Vol gate =
+  new K + forward test, owner decision, not taken. Selftest PASS,
+  suite 14/14 ALL_GREEN alerts=0 (263.78s), equity $96.68.
+  K=48, no gate change.
