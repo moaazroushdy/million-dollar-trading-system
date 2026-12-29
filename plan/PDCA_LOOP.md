@@ -1570,3 +1570,14 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   drought 187.75h, BULL actionable 37.25h stale, gaps median
   0.5h max 45.25h. Selftest PASS, suite 14/14 ALL_GREEN
   alerts=0, equity $96.68. K=48, no gate change.
+
+## Actionable direction mix (cycle 147, 2026-12-29)
+- journal_integrity.py ships direction_summary (actionable
+  LONG/SHORT/None overall + by verdict/regime/symbol, 24h mix,
+  LONG/SHORT recency, anchor max candle_close). Diagnostic only.
+- First reading (2147 verdicts): actionable SHORT 30/LONG 18;
+  direction regime-locked (BULL=LONG 18/18, else SHORT 30/30);
+  all 3 GO SHORT, all stopped; BTC never LONG actionable; LONG
+  39.25h stale. K40 LONG supply = drought behind GO drought.
+  Selftest PASS, suite 14/14 ALL_GREEN alerts=0, equity $96.68.
+  K=48, no gate change.
