@@ -3134,3 +3134,26 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP + GEMINI v15.2. K=48, paper only, edge
   NOT proven. MaFin untouched, ai_forecast pushes ZERO.
   Report PDCA_CYCLE153_REPORT.md.
+- GitHub push DONE cycle 153: 6 cycle files via custom.github
+  Contents API (last commit af779599) to
+  moaazroushdy/million-dollar-trading-system.
+
+## Cycle 154 — 2026-12-29 16:54 EET (entry zone, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2259 verdicts (2195/47/3/14), equity
+  $96.68, 3 closed 0 open. K40 0/200, K46 blocked closed 13/200
+  E=-0.0874R, K48 forward 1698 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: entry on low zone edge 46/46 (entry_pos 0.0), zone
+  width median 0.2264 ATR / 0.1121%; midpoint paper fill vs
+  journalled entry LONG +0.0722R cost vs SHORT -0.0273R benefit
+  — fill convention taxes K40 LONG cell ~2.6x the SHORT subsidy
+  (BULL width_r 0.1444 vs SIDEWAYS 0.0545; hypothesis, n=46).
+- PLAN frozen first (PDCA_CYCLE154_PREFLIGHT.md); DO:
+  entry_zone_summary in journal_integrity JSON/AR, diagnostic
+  only. Selftest PASS, pre-existing identical on frozen 2259,
+  signals md5 41488528... at freeze, suite 14/14 ALL_GREEN
+  alerts=0 (290.25s).
+- ACT: adopted, PDCA_LOOP + GEMINI v15.3. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO.
+  Report PDCA_CYCLE154_REPORT.md.
