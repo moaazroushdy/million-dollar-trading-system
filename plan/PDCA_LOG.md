@@ -3157,3 +3157,27 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted, PDCA_LOOP + GEMINI v15.3. K=48, paper only, edge
   NOT proven. MaFin untouched, ai_forecast pushes ZERO.
   Report PDCA_CYCLE154_REPORT.md.
+- GitHub push DONE cycle 154: 6 cycle files via custom.github
+  Contents API (last commit defe592d) to
+  moaazroushdy/million-dollar-trading-system.
+
+## Cycle 155 — 2026-12-29 18:54 EET (plan geometry, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2275 verdicts (2211/47/3/14), equity
+  $96.68, 3 closed 0 open. K40 0/200, K46 blocked closed 13/200
+  E=-0.0874R, K48 forward 1714 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: plan geometry perfect 48/48 (stop/TP sides, TP order,
+  entry in zone), but journalled rr_tp2 never matches entry-based
+  recomputation (0/48, diff median +0.0754, BULL/LONG -0.1966,
+  BEAR +0.1942). Post-hoc identification: rr_tp2 is zone-MIDPOINT
+  based (48/48 match within 0.01, diff median -0.0001) — planned
+  RR already prices the midpoint paper fill (cycle 154).
+- PLAN frozen first (PDCA_CYCLE155_PREFLIGHT.md); DO:
+  plan_geometry_summary in journal_integrity JSON/AR, diagnostic
+  only. Selftest PASS, pre-existing identical on frozen 2275,
+  signals md5 b37f1e6d... at freeze, suite 14/14 ALL_GREEN
+  alerts=0 (327.62s).
+- ACT: adopted, PDCA_LOOP + GEMINI v15.4. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO.
+  Report PDCA_CYCLE155_REPORT.md.
