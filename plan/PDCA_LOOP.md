@@ -1635,3 +1635,18 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   not taken. Selftest PASS, pre-existing identical on frozen
   2211, suite 14/14 ALL_GREEN alerts=0 (315.8s), equity $96.68.
   K=48, no gate change.
+
+## Entry-distance summary (cycle 152, 2026-12-29)
+- journal_integrity.py ships entry_distance_summary (actionable
+  WAIT/GO with entry/price/ATR: dist % signed/abs + ATR medians,
+  pullback/chase/at_price sides, ATR bands; overall/by verdict/
+  by regime/by symbol/by direction). Diagnostic only.
+- First reading (2227 verdicts, 46/50): bimodal — bands <0.5 ATR
+  29, 0.5-1 zero, 1-2 12, >=2 5. BULL 18/18 pullback median
+  0.2394 ATR (0.2133-0.2767 template), BEAR at/near price max
+  0.1081, SIDEWAYS 16/16 chase median 1.5718 ATR, BTC 7/7 chase
+  median 2.0466. Chase supply = sideways/short supply
+  (hypothesis). Entry change = new K + forward test, owner
+  decision, not taken. Selftest PASS, pre-existing identical on
+  frozen 2227, suite 14/14 ALL_GREEN alerts=0 (309.63s), equity
+  $96.68. K=48, no gate change.
