@@ -1085,6 +1085,8 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         nums = re.findall(r"[\d,]+\.?\d*", str(r.get("entry_zone") or ""))
         in_zone = None
         rr_diff_mid = None
+        tp1_rr_entry = tp1_d / stop_d if stop_d > 0 else None
+        tp1_rr_midpoint = None
         if len(nums) >= 2:
             lo, hi = sorted(float(x.replace(",", "")) for x in nums[:2])
             if hi > lo:
@@ -1098,6 +1100,13 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                 stop_d_mid = sign * (mid - s)
                 if stop_d_mid > 0 and isinstance(rr_j, (int, float)):
                     rr_diff_mid = rr_j - sign * (t2 - mid) / stop_d_mid
+                # Cycle 157: TP1 template monitor. TP1 banks 50%
+                # and moves stop to breakeven in the paper tracker,
+                # but no rr_tp1 is journalled; tp1_rr from zone
+                # midpoint clusters by regime (~0.80/0.8467/0.95),
+                # a template nothing monitored.
+                if stop_d_mid > 0:
+                    tp1_rr_midpoint = sign * (t1 - mid) / stop_d_mid
         return {"stop_side_ok": stop_d > 0, "tp1_side_ok": tp1_d > 0,
                 "tp2_side_ok": tp2_d > 0,
                 "tp_order_ok": 0 < tp1_d < tp2_d,
@@ -1109,6 +1118,8 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                 "rr_match_midpoint": (abs(rr_diff_mid) <= 0.01
                                       if rr_diff_mid is not None
                                       else None),
+                "tp1_rr_entry": tp1_rr_entry,
+                "tp1_rr_midpoint": tp1_rr_midpoint,
                 "entry_in_zone": in_zone}
     def _geostats(sub):
         vals = [v for v in (_georow(r) for r in sub) if v is not None]
@@ -1118,6 +1129,16 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         diffs = [v["rr_diff"] for v in vals if v["rr_diff"] is not None]
         mdiffs = [v["rr_diff_midpoint"] for v in vals
                   if v["rr_diff_midpoint"] is not None]
+        tp1e = [v["tp1_rr_entry"] for v in vals
+                if v["tp1_rr_entry"] is not None]
+        tp1m = [v["tp1_rr_midpoint"] for v in vals
+                if v["tp1_rr_midpoint"] is not None]
+        def _mmm(xs):
+            return (round(statistics.median(xs), 4) if xs else None,
+                    round(min(xs), 4) if xs else None,
+                    round(max(xs), 4) if xs else None)
+        tp1e_med, tp1e_min, tp1e_max = _mmm(tp1e)
+        tp1m_med, tp1m_min, tp1m_max = _mmm(tp1m)
         return {"rows": len(sub), "with_geometry": len(vals),
                 "stop_side": _cnt("stop_side_ok"),
                 "tp1_side": _cnt("tp1_side_ok"),
@@ -1136,7 +1157,14 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                 "rr_diff_midpoint_min": (round(min(mdiffs), 4)
                                          if mdiffs else None),
                 "rr_diff_midpoint_max": (round(max(mdiffs), 4)
-                                         if mdiffs else None)}
+                                         if mdiffs else None),
+                "tp1_rr_entry_median": tp1e_med,
+                "tp1_rr_entry_min": tp1e_min,
+                "tp1_rr_entry_max": tp1e_max,
+                "tp1_rr_midpoint_n": len(tp1m),
+                "tp1_rr_midpoint_median": tp1m_med,
+                "tp1_rr_midpoint_min": tp1m_min,
+                "tp1_rr_midpoint_max": tp1m_max}
     def _geogroup(key):
         act = [r for r in rows if r.get("verdict")
                in ("WAIT", "TACTICAL GO", "GO")]
@@ -1159,9 +1187,17 @@ def audit(rows, fix_ts=FIX_TS, now=None):
             _conv["entry_only"] += 1
         else:
             _conv["neither"] += 1
+    _tp1_clusters = {}
+    for _r in _act:
+        _v = _georow(_r)
+        if _v is None or _v["tp1_rr_midpoint"] is None:
+            continue
+        _k = f"{round(_v['tp1_rr_midpoint'], 2):.2f}"
+        _tp1_clusters[_k] = _tp1_clusters.get(_k, 0) + 1
     plan_geometry_summary = {
         "overall": _geostats(_act),
         "rr_convention": _conv,
+        "tp1_template_clusters": dict(sorted(_tp1_clusters.items())),
         "by_verdict": _geogroup("verdict"),
         "by_regime": _geogroup("regime"),
         "by_symbol": _geogroup("symbol"),
@@ -1178,6 +1214,10 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "sign*(tp2-mid)), rr_match_midpoint same 0.01 "
                  "tolerance; rr_convention classifies rows where "
                  "both diffs measurable; "
+                 "tp1_rr_entry=tp1_d/stop_d, tp1_rr_midpoint="
+                 "sign*(tp1-mid)/stop_d_mid (no rr_tp1 journalled; "
+                 "TP1 template monitor), tp1_template_clusters="
+                 "counts of round(tp1_rr_midpoint,2) overall; "
                  "entry_in_zone lo<=entry<=hi when zone parseable; "
                  "descriptive only, no alert/gate/threshold/plan "
                  "change",
@@ -1824,12 +1864,25 @@ def selftest():
     assert pg23["overall"]["rr_match_midpoint"] == {"ok": 1, "n": 1}, pg23
     assert pg23["overall"]["rr_diff_midpoint_median"] == 0.0, pg23
     assert pg23["rr_convention"]["midpoint_only"] == 1, pg23
+    # Cycle 157: TP1 template monitor. Row1 tp1_rr entry 0.5 /
+    # midpoint 0.2, row2 entry 0.5 / midpoint 0.0909, row3 stop
+    # wrong side + zone unparseable = both None.
+    assert pg22["overall"]["tp1_rr_entry_median"] == 0.5, pg22
+    assert pg22["overall"]["tp1_rr_midpoint_n"] == 2, pg22
+    assert pg22["overall"]["tp1_rr_midpoint_median"] == 0.1455, pg22
+    assert pg22["overall"]["tp1_rr_midpoint_min"] == 0.0909, pg22
+    assert pg22["overall"]["tp1_rr_midpoint_max"] == 0.2, pg22
+    assert pg22["tp1_template_clusters"] == {"0.09": 1, "0.20": 1}, pg22
+    assert sum(pg22["tp1_template_clusters"].values()) == \
+        pg22["overall"]["tp1_rr_midpoint_n"], pg22
     pg_none = audit([dict(base, candle_close_utc="2026-01-02T21:45:00Z",
                           ts_utc="2026-01-02T21:46:00Z")]
                     )["plan_geometry_summary"]
     assert pg_none["overall"]["rows"] == 0, pg_none
     assert pg_none["overall"]["rr_diff_median"] is None, pg_none
     assert pg_none["overall"]["all_ok"] == {"ok": 0, "n": 0}, pg_none
+    assert pg_none["overall"]["tp1_rr_midpoint_median"] is None, pg_none
+    assert pg_none["tp1_template_clusters"] == {}, pg_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1892,7 +1945,7 @@ def main():
               f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
               f"- مسافة الأهداف (target_distance_summary): خطط WAIT/GO بيها entry/ATR/هدف {out['target_distance_summary']['overall']['with_target_distance']}/{out['target_distance_summary']['overall']['rows']}، وسيط مسافة TP1 {out['target_distance_summary']['overall']['tp1_dist_atr_median']} ATR وTP2 {out['target_distance_summary']['overall']['tp2_dist_atr_median']} ATR ({out['target_distance_summary']['overall']['tp2_dist_pct_median']}% من الدخول، أدنى {out['target_distance_summary']['overall']['tp2_dist_atr_min']} / أقصى {out['target_distance_summary']['overall']['tp2_dist_atr_max']} ATR)؛ TP1 بياخد وسيط {out['target_distance_summary']['overall']['tp1_share_of_tp2_median']} من مسافة TP2، والسفر الكلي من سعر الإشارة لـ TP2 وسيط {out['target_distance_summary']['overall']['travel_to_tp2_atr_median']} ATR؛ نطاقات TP2 {out['target_distance_summary']['bands_tp2_dist_atr']} — وصف بس، مفيش تغيير بوابة/هدف",
               f"- زون الدخول (entry_zone_summary): خطط WAIT/GO بيها entry/ATR/زون قابلة للقراءة {out['entry_zone_summary']['overall']['with_entry_zone']}/{out['entry_zone_summary']['overall']['rows']}، وسيط عرض الزون {out['entry_zone_summary']['overall']['width_atr_median']} ATR ({out['entry_zone_summary']['overall']['width_pct_median']}% من الدخول، أدنى {out['entry_zone_summary']['overall']['width_atr_min']} / أقصى {out['entry_zone_summary']['overall']['width_atr_max']} ATR)؛ موضع الدخول جوه الزون وسيط {out['entry_zone_summary']['overall']['entry_pos_median']} (0 = الحافة السفلى)؛ عرض الزون بـR وسيط {out['entry_zone_summary']['overall']['width_r_median']}R وتكلفة ملء المنتصف مقابل سعر الدخول المسجل وسيط {out['entry_zone_summary']['overall']['fill_cost_r_median']}R (موجب = الملء أسوأ)؛ نطاقات العرض {out['entry_zone_summary']['bands_width_atr']} — وصف بس، مفيش تغيير بوابة/دخول/ملء",
-              f"- اتساق هندسة الخطة (plan_geometry_summary): خطط WAIT/GO بيها هندسة كاملة {out['plan_geometry_summary']['overall']['with_geometry']}/{out['plan_geometry_summary']['overall']['rows']}، كل الفحوصات سليمة {out['plan_geometry_summary']['overall']['all_ok']['ok']}/{out['plan_geometry_summary']['overall']['all_ok']['n']} (ستوب في الجهة الصح {out['plan_geometry_summary']['overall']['stop_side']['ok']}/{out['plan_geometry_summary']['overall']['stop_side']['n']}، ترتيب TP1 قبل TP2 {out['plan_geometry_summary']['overall']['tp_order']['ok']}/{out['plan_geometry_summary']['overall']['tp_order']['n']})؛ rr_tp2 المسجل بيطابق المحسوب {out['plan_geometry_summary']['overall']['rr_match']['ok']}/{out['plan_geometry_summary']['overall']['rr_match']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_median']}، أدنى {out['plan_geometry_summary']['overall']['rr_diff_min']} / أقصى {out['plan_geometry_summary']['overall']['rr_diff_max']})؛ الدخول جوه الزون {out['plan_geometry_summary']['overall']['entry_in_zone']['ok']}/{out['plan_geometry_summary']['overall']['entry_in_zone']['n']}؛ rr_tp2 على أساس منتصف الزون بيطابق {out['plan_geometry_summary']['overall']['rr_match_midpoint']['ok']}/{out['plan_geometry_summary']['overall']['rr_match_midpoint']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_midpoint_median']})، تصنيف الأساس {out['plan_geometry_summary']['rr_convention']} — وصف بس، مفيش تغيير بوابة/خطة",
+              f"- اتساق هندسة الخطة (plan_geometry_summary): خطط WAIT/GO بيها هندسة كاملة {out['plan_geometry_summary']['overall']['with_geometry']}/{out['plan_geometry_summary']['overall']['rows']}، كل الفحوصات سليمة {out['plan_geometry_summary']['overall']['all_ok']['ok']}/{out['plan_geometry_summary']['overall']['all_ok']['n']} (ستوب في الجهة الصح {out['plan_geometry_summary']['overall']['stop_side']['ok']}/{out['plan_geometry_summary']['overall']['stop_side']['n']}، ترتيب TP1 قبل TP2 {out['plan_geometry_summary']['overall']['tp_order']['ok']}/{out['plan_geometry_summary']['overall']['tp_order']['n']})؛ rr_tp2 المسجل بيطابق المحسوب {out['plan_geometry_summary']['overall']['rr_match']['ok']}/{out['plan_geometry_summary']['overall']['rr_match']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_median']}، أدنى {out['plan_geometry_summary']['overall']['rr_diff_min']} / أقصى {out['plan_geometry_summary']['overall']['rr_diff_max']})؛ الدخول جوه الزون {out['plan_geometry_summary']['overall']['entry_in_zone']['ok']}/{out['plan_geometry_summary']['overall']['entry_in_zone']['n']}؛ rr_tp2 على أساس منتصف الزون بيطابق {out['plan_geometry_summary']['overall']['rr_match_midpoint']['ok']}/{out['plan_geometry_summary']['overall']['rr_match_midpoint']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_midpoint_median']})، تصنيف الأساس {out['plan_geometry_summary']['rr_convention']}؛ TP1 على أساس منتصف الزون وسيط {out['plan_geometry_summary']['overall']['tp1_rr_midpoint_median']}R (n={out['plan_geometry_summary']['overall']['tp1_rr_midpoint_n']})، قوالب TP1 {out['plan_geometry_summary']['tp1_template_clusters']} — وصف بس، مفيش تغيير بوابة/خطة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
