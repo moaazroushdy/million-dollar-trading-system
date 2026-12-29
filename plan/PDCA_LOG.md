@@ -3184,3 +3184,23 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - GitHub push DONE cycle 155: 6 cycle files via custom.github
   Contents API (last commit e05e0ebe) to
   moaazroushdy/million-dollar-trading-system.
+
+## Cycle 156 — 2026-12-29 20:54 EET (rr midpoint convention, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2291 verdicts (2227/47/3/14), equity
+  $96.68, 3 closed 0 open. K40 0/200, K46 blocked closed 13/200
+  E=-0.0874R, K48 forward 1728 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: rr_match_midpoint 48/48 (diff median -0.0001, range
+  -0.0047..+0.0047, every group), entry-based 0/48;
+  rr_convention midpoint_only 48 / entry_only 0 / both 0 /
+  neither 0. Cycle 155 post-hoc identification now monitored.
+- PLAN frozen first (PDCA_CYCLE156_PREFLIGHT.md); DO:
+  rr_match_midpoint + rr_diff_midpoint stats + rr_convention in
+  plan_geometry_summary JSON/AR, diagnostic only. Selftest PASS,
+  pre-existing identical on frozen 2291, signals md5 094bf46d...
+  Suite 13/14 alerts=0 — candidate_funnel 300s timeout under VM
+  load 23.00; standalone rerun PASS (real 302s, user 24.7s).
+- ACT: adopted, PDCA_LOOP + GEMINI v15.5. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO.
+  Report PDCA_CYCLE156_REPORT.md.
