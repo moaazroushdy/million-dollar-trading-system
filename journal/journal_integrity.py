@@ -787,6 +787,70 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "anchor = max candle_close_utc; descriptive only, "
                  "no alert/gate/threshold change",
     }
+
+    # Cycle 151: planned-risk summary (stop % of entry, implied
+    # notional at 1% risk vs 3x cap, cost drag in R). stop_atr and
+    # ATR% ship already, but price-% is the unit sizing pays.
+    # Descriptive only; sizing/cost change = new K + forward test.
+    def _riskrow(r):
+        e, s = r.get("entry"), r.get("stop")
+        if r.get("verdict") not in ("WAIT", "TACTICAL GO", "GO") \
+                or not isinstance(e, (int, float)) \
+                or not isinstance(s, (int, float)) or e <= 0 or s == e:
+            return None
+        sp = abs(e - s) / e * 100.0
+        out_r = {"stop_pct": sp, "implied_notional_x": 1.0 / sp,
+                 "cap_binds": 1.0 / sp > 3,
+                 "cost_drag_r": 0.14 / sp,
+                 "cost_drag_r_1p5x": 0.21 / sp}
+        for name, key in (("tp1_r", "target_tp1"), ("tp2_r", "target_tp2")):
+            t = r.get(key)
+            out_r[name] = (abs(t - e) / abs(e - s)
+                           if isinstance(t, (int, float)) else None)
+        return out_r
+    def _riskstats(sub):
+        vals = [v for v in (_riskrow(r) for r in sub) if v is not None]
+        def _med(key):
+            xs = [v[key] for v in vals if v[key] is not None]
+            return round(statistics.median(xs), 4) if xs else None
+        sps = [v["stop_pct"] for v in vals]
+        return {"rows": len(sub), "with_plan": len(vals),
+                "stop_pct_median": _med("stop_pct"),
+                "stop_pct_min": round(min(sps), 4) if sps else None,
+                "stop_pct_max": round(max(sps), 4) if sps else None,
+                "tp1_r_median": _med("tp1_r"),
+                "tp2_r_median": _med("tp2_r"),
+                "implied_notional_x_median": _med("implied_notional_x"),
+                "cap_binds_rows": sum(1 for v in vals if v["cap_binds"]),
+                "cost_drag_r_median": _med("cost_drag_r"),
+                "cost_drag_r_1p5x_median": _med("cost_drag_r_1p5x")}
+    def _riskgroup(key):
+        act = [r for r in rows if r.get("verdict")
+               in ("WAIT", "TACTICAL GO", "GO")]
+        return {g: _riskstats([r for r in act if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in act
+                                 if r.get(key) is not None})}
+    _act = [r for r in rows if r.get("verdict")
+            in ("WAIT", "TACTICAL GO", "GO")]
+    _sps = [v["stop_pct"] for v in (_riskrow(r) for r in _act)
+            if v is not None]
+    planned_risk_summary = {
+        "overall": _riskstats(_act),
+        "by_verdict": _riskgroup("verdict"),
+        "by_regime": _riskgroup("regime"),
+        "by_symbol": _riskgroup("symbol"),
+        "bands_stop_pct": {
+            "lt_0p5": sum(1 for v in _sps if v < 0.5),
+            "0p5_to_1": sum(1 for v in _sps if 0.5 <= v < 1),
+            "1_to_1p5": sum(1 for v in _sps if 1 <= v < 1.5),
+            "ge_1p5": sum(1 for v in _sps if v >= 1.5)},
+        "basis": "actionable WAIT/GO with numeric entry>0, stop!=entry; "
+                 "stop_pct=|entry-stop|/entry*100; implied notional at "
+                 "1% risk = 1/stop_pct, cap binds iff >3x; cost drag "
+                 "0.14/stop_pct R (2x0.07%/side), 1.5x friction "
+                 "0.21/stop_pct, funding/gap excluded; descriptive "
+                 "only, no alert/gate/threshold/sizing change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -812,6 +876,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "session_summary": session_summary,
         "clearance_summary": clearance_summary,
         "volatility_summary": volatility_summary,
+        "planned_risk_summary": planned_risk_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1250,6 +1315,31 @@ def selftest():
     assert vs_none["overall"]["with_atr_pct"] == 0, vs_none
     assert vs_none["overall"]["median_pct"] is None, vs_none
     assert vs_none["latest_by_symbol"] == {}, vs_none
+
+    # Cycle 151: planned_risk_summary mixed / none.
+    rows18 = rows17 + [dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+                            verdict="WAIT", direction="SHORT",
+                            entry=100.0, stop=100.2, target_tp1=99.0,
+                            target_tp2=None,
+                            candle_close_utc="2026-01-02T16:30:00Z",
+                            ts_utc="2026-01-02T16:31:00Z")]
+    pr18 = audit(rows18)["planned_risk_summary"]
+    assert pr18["overall"]["rows"] == 2, pr18
+    assert pr18["overall"]["with_plan"] == 2, pr18
+    assert pr18["overall"]["stop_pct_median"] == 0.6, pr18
+    assert pr18["overall"]["cap_binds_rows"] == 1, pr18
+    assert pr18["bands_stop_pct"]["lt_0p5"] == 1, pr18
+    assert pr18["bands_stop_pct"]["1_to_1p5"] == 1, pr18
+    assert pr18["by_symbol"]["BTCUSDT"]["tp1_r_median"] == 2.0, pr18
+    assert pr18["by_symbol"]["BTCUSDT"]["cost_drag_r_1p5x_median"] == 0.21, pr18
+    assert pr18["by_symbol"]["ETHUSDT"]["implied_notional_x_median"] == 5.0, pr18
+    assert pr18["by_symbol"]["ETHUSDT"]["tp2_r_median"] is None, pr18
+    pr_none = audit([dict(base, candle_close_utc="2026-01-02T17:15:00Z",
+                          ts_utc="2026-01-02T17:16:00Z")]
+                    )["planned_risk_summary"]
+    assert pr_none["overall"]["rows"] == 0, pr_none
+    assert pr_none["overall"]["stop_pct_median"] is None, pr_none
+    assert pr_none["overall"]["cap_binds_rows"] == 0, pr_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1308,6 +1398,7 @@ def main():
               f"- جلسة القابل للتنفيذ UTC (session_summary): أعلى ساعتين {[(t['hour'], t['actionable']) for t in out['session_summary']['top2_hours_utc']]} = {out['session_summary']['top2_share_of_actionable_pct']}% من القابل للتنفيذ؛ فترات 6 ساعات " + "، ".join(f"{k}: {v['actionable']} ({v['actionable_rate_pct']}%)" for k, v in out['session_summary']['buckets_6h_utc'].items()) + f"؛ ساعات صفرية {len(out['session_summary']['zero_actionable_hours_utc'])} — نمط مستخرج من نفس النافذة = فرضية بس، تشخيص بس، مفيش تغيير بوابة",
               f"- هامش الـ pivot لصفوف WAIT (clearance_summary): بيه clearance {out['clearance_summary']['wait']['with_clearance']}/{out['clearance_summary']['wait']['rows']}، قريب من البوابة (>-0.5 ATR) {out['clearance_summary']['wait']['near_miss_gt_minus_0p5']} ({out['clearance_summary']['wait']['near_share_pct']}%)، وسيط {out['clearance_summary']['wait']['median']} ATR، أبعد {out['clearance_summary']['wait']['min']}؛ نطاقات {out['clearance_summary']['bands_atr']}؛ GO clearance {out['clearance_summary']['go_clearances_atr']} — وصف بس، مفيش تغيير بوابة",
               f"- تقلب ATR% من السعر (volatility_summary): بيه ATR% {out['volatility_summary']['overall']['with_atr_pct']}/{out['volatility_summary']['overall']['rows']}، وسيط {out['volatility_summary']['overall']['median_pct']}%؛ قابل للتنفيذ وسيط {out['volatility_summary']['actionable']['median_pct']}% مقابل STAND ASIDE {out['volatility_summary']['stand_aside']['median_pct']}%؛ آخر قراءة " + "، ".join(f"{k} {v['atr_pct']}% (x{v['ratio_to_median']} من وسيطه)" for k, v in out['volatility_summary']['latest_by_symbol'].items()) + f"؛ نطاقات {out['volatility_summary']['bands_pct']} — وصف بس، مفيش تغيير بوابة",
+              f"- المخاطرة المخططة (planned_risk_summary): خطط WAIT/GO بيها entry/stop {out['planned_risk_summary']['overall']['with_plan']}/{out['planned_risk_summary']['overall']['rows']}، وسيط مسافة الستوب {out['planned_risk_summary']['overall']['stop_pct_median']}% من الدخول (أدنى {out['planned_risk_summary']['overall']['stop_pct_min']}% / أقصى {out['planned_risk_summary']['overall']['stop_pct_max']}%)، TP1 وسيط {out['planned_risk_summary']['overall']['tp1_r_median']}R وTP2 وسيط {out['planned_risk_summary']['overall']['tp2_r_median']}R؛ نوتشنال ضمني عند مخاطرة 1% وسيط x{out['planned_risk_summary']['overall']['implied_notional_x_median']}، سقف 3x بيقيّد {out['planned_risk_summary']['overall']['cap_binds_rows']} صف؛ تكلفة الاحتكاك وسيط {out['planned_risk_summary']['overall']['cost_drag_r_median']}R وبـ1.5x تبقى {out['planned_risk_summary']['overall']['cost_drag_r_1p5x_median']}R (من غير funding/gap)؛ نطاقات {out['planned_risk_summary']['bands_stop_pct']} — وصف بس، مفيش تغيير بوابة/حجم",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
