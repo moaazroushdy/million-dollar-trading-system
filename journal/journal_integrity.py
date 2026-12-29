@@ -851,6 +851,72 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "0.21/stop_pct, funding/gap excluded; descriptive "
                  "only, no alert/gate/threshold/sizing change",
     }
+    # Cycle 152: entry-distance summary (signal price -> planned
+    # entry, % and ATR, pullback vs chase). Planned risk (151)
+    # prices the stop; fill feasibility prices the entry itself.
+    # Descriptive only; entry change = new K + forward test.
+    def _distrow(r):
+        e, pr, a = r.get("entry"), r.get("price"), r.get("atr14_15m")
+        if r.get("verdict") not in ("WAIT", "TACTICAL GO", "GO") \
+                or not isinstance(e, (int, float)) \
+                or not isinstance(pr, (int, float)) \
+                or not isinstance(a, (int, float)) \
+                or e <= 0 or pr <= 0 or a <= 0:
+            return None
+        d = r.get("direction")
+        if e == pr:
+            side = "at_price"
+        elif d == "LONG":
+            side = "pullback" if e < pr else "chase"
+        elif d == "SHORT":
+            side = "pullback" if e > pr else "chase"
+        else:
+            side = "unknown"
+        return {"dist_pct_signed": (e - pr) / pr * 100.0,
+                "dist_pct_abs": abs(e - pr) / pr * 100.0,
+                "dist_atr": abs(e - pr) / a, "side": side}
+    def _diststats(sub):
+        vals = [v for v in (_distrow(r) for r in sub) if v is not None]
+        def _med(key):
+            xs = [v[key] for v in vals]
+            return round(statistics.median(xs), 4) if xs else None
+        das = [v["dist_atr"] for v in vals]
+        return {"rows": len(sub), "with_entry_distance": len(vals),
+                "dist_pct_signed_median": _med("dist_pct_signed"),
+                "dist_pct_abs_median": _med("dist_pct_abs"),
+                "dist_atr_median": _med("dist_atr"),
+                "dist_atr_min": round(min(das), 4) if das else None,
+                "dist_atr_max": round(max(das), 4) if das else None,
+                "sides": {s: sum(1 for v in vals if v["side"] == s)
+                          for s in ("pullback", "chase", "at_price",
+                                    "unknown")}}
+    def _distgroup(key):
+        act = [r for r in rows if r.get("verdict")
+               in ("WAIT", "TACTICAL GO", "GO")]
+        return {g: _diststats([r for r in act if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in act
+                                 if r.get(key) is not None})}
+    _das = [v["dist_atr"] for v in (_distrow(r) for r in _act)
+            if v is not None]
+    entry_distance_summary = {
+        "overall": _diststats(_act),
+        "by_verdict": _distgroup("verdict"),
+        "by_regime": _distgroup("regime"),
+        "by_symbol": _distgroup("symbol"),
+        "by_direction": _distgroup("direction"),
+        "bands_dist_atr": {
+            "lt_0p5": sum(1 for v in _das if v < 0.5),
+            "0p5_to_1": sum(1 for v in _das if 0.5 <= v < 1),
+            "1_to_2": sum(1 for v in _das if 1 <= v < 2),
+            "ge_2": sum(1 for v in _das if v >= 2)},
+        "basis": "actionable WAIT/GO with numeric entry>0, price>0, "
+                 "atr14_15m>0; dist_pct_signed=(entry-price)/price*100; "
+                 "dist_atr=|entry-price|/atr14_15m; pullback = entry "
+                 "awaiting retrace (LONG below/SHORT above price), "
+                 "chase = entry beyond price in trade direction; "
+                 "descriptive only, no alert/gate/threshold/entry "
+                 "change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -877,6 +943,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "clearance_summary": clearance_summary,
         "volatility_summary": volatility_summary,
         "planned_risk_summary": planned_risk_summary,
+        "entry_distance_summary": entry_distance_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1340,6 +1407,38 @@ def selftest():
     assert pr_none["overall"]["rows"] == 0, pr_none
     assert pr_none["overall"]["stop_pct_median"] is None, pr_none
     assert pr_none["overall"]["cap_binds_rows"] == 0, pr_none
+
+    # Cycle 152: entry_distance_summary mixed / none.
+    rows19 = [
+        dict(base, symbol="BTCUSDT", regime="BULL_TREND", verdict="WAIT",
+             direction="LONG", price=100.0, entry=99.0, atr14_15m=0.5,
+             candle_close_utc="2026-01-02T18:00:00Z",
+             ts_utc="2026-01-02T18:01:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND", verdict="WAIT",
+             direction="SHORT", price=100.0, entry=98.0, atr14_15m=1.0,
+             candle_close_utc="2026-01-02T18:15:00Z",
+             ts_utc="2026-01-02T18:16:00Z"),
+        dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+             verdict="TACTICAL GO", direction="SHORT", price=100.0,
+             entry=100.0, atr14_15m=1.0,
+             candle_close_utc="2026-01-02T18:30:00Z",
+             ts_utc="2026-01-02T18:31:00Z")]
+    ed19 = audit(rows19)["entry_distance_summary"]
+    assert ed19["overall"]["rows"] == 3, ed19
+    assert ed19["overall"]["with_entry_distance"] == 3, ed19
+    assert ed19["overall"]["dist_atr_median"] == 2.0, ed19
+    assert ed19["overall"]["dist_pct_signed_median"] == -1.0, ed19
+    assert ed19["overall"]["sides"] == {"pullback": 1, "chase": 1,
+                                        "at_price": 1, "unknown": 0}, ed19
+    assert ed19["bands_dist_atr"] == {"lt_0p5": 1, "0p5_to_1": 0,
+                                      "1_to_2": 0, "ge_2": 2}, ed19
+    assert ed19["by_direction"]["LONG"]["dist_atr_median"] == 2.0, ed19
+    ed_none = audit([dict(base, candle_close_utc="2026-01-02T18:45:00Z",
+                          ts_utc="2026-01-02T18:46:00Z")]
+                    )["entry_distance_summary"]
+    assert ed_none["overall"]["rows"] == 0, ed_none
+    assert ed_none["overall"]["dist_atr_median"] is None, ed_none
+    assert ed_none["overall"]["sides"]["pullback"] == 0, ed_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1399,6 +1498,7 @@ def main():
               f"- هامش الـ pivot لصفوف WAIT (clearance_summary): بيه clearance {out['clearance_summary']['wait']['with_clearance']}/{out['clearance_summary']['wait']['rows']}، قريب من البوابة (>-0.5 ATR) {out['clearance_summary']['wait']['near_miss_gt_minus_0p5']} ({out['clearance_summary']['wait']['near_share_pct']}%)، وسيط {out['clearance_summary']['wait']['median']} ATR، أبعد {out['clearance_summary']['wait']['min']}؛ نطاقات {out['clearance_summary']['bands_atr']}؛ GO clearance {out['clearance_summary']['go_clearances_atr']} — وصف بس، مفيش تغيير بوابة",
               f"- تقلب ATR% من السعر (volatility_summary): بيه ATR% {out['volatility_summary']['overall']['with_atr_pct']}/{out['volatility_summary']['overall']['rows']}، وسيط {out['volatility_summary']['overall']['median_pct']}%؛ قابل للتنفيذ وسيط {out['volatility_summary']['actionable']['median_pct']}% مقابل STAND ASIDE {out['volatility_summary']['stand_aside']['median_pct']}%؛ آخر قراءة " + "، ".join(f"{k} {v['atr_pct']}% (x{v['ratio_to_median']} من وسيطه)" for k, v in out['volatility_summary']['latest_by_symbol'].items()) + f"؛ نطاقات {out['volatility_summary']['bands_pct']} — وصف بس، مفيش تغيير بوابة",
               f"- المخاطرة المخططة (planned_risk_summary): خطط WAIT/GO بيها entry/stop {out['planned_risk_summary']['overall']['with_plan']}/{out['planned_risk_summary']['overall']['rows']}، وسيط مسافة الستوب {out['planned_risk_summary']['overall']['stop_pct_median']}% من الدخول (أدنى {out['planned_risk_summary']['overall']['stop_pct_min']}% / أقصى {out['planned_risk_summary']['overall']['stop_pct_max']}%)، TP1 وسيط {out['planned_risk_summary']['overall']['tp1_r_median']}R وTP2 وسيط {out['planned_risk_summary']['overall']['tp2_r_median']}R؛ نوتشنال ضمني عند مخاطرة 1% وسيط x{out['planned_risk_summary']['overall']['implied_notional_x_median']}، سقف 3x بيقيّد {out['planned_risk_summary']['overall']['cap_binds_rows']} صف؛ تكلفة الاحتكاك وسيط {out['planned_risk_summary']['overall']['cost_drag_r_median']}R وبـ1.5x تبقى {out['planned_risk_summary']['overall']['cost_drag_r_1p5x_median']}R (من غير funding/gap)؛ نطاقات {out['planned_risk_summary']['bands_stop_pct']} — وصف بس، مفيش تغيير بوابة/حجم",
+              f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
