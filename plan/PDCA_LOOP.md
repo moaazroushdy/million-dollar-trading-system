@@ -1697,3 +1697,18 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   rr_match_midpoint into the summary. Selftest PASS,
   pre-existing identical on frozen 2275, suite 14/14 ALL_GREEN
   alerts=0 (327.62s), equity $96.68. K=48, no gate change.
+
+## RR midpoint convention monitor (cycle 156, 2026-12-29)
+- journal_integrity.py plan_geometry_summary ships
+  rr_match_midpoint + rr_diff_midpoint median/min/max per group
+  and rr_convention {midpoint_only, entry_only, both, neither,
+  measurable_rows} overall. Diagnostic only.
+- First reading (2291 verdicts, 48 measurable): midpoint_only
+  48/48, diff median -0.0001 (-0.0047..+0.0047); entry-based
+  rr_match 0/48. rr_tp2 basis is zone midpoint — planned RR
+  prices the midpoint paper fill; a convention change now
+  surfaces as a count shift. Plan/fill change = new K + forward
+  test, owner decision, not taken. Selftest PASS, pre-existing
+  identical on frozen 2291, suite 13/14 alerts=0 (funnel step
+  timeout under VM load 23; standalone PASS), equity $96.68.
+  K=48, no gate change.
