@@ -1618,3 +1618,20 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   new K + forward test, owner decision, not taken. Selftest PASS,
   suite 14/14 ALL_GREEN alerts=0 (263.78s), equity $96.68.
   K=48, no gate change.
+
+## Planned-risk summary (cycle 151, 2026-12-29)
+- journal_integrity.py ships planned_risk_summary (actionable
+  WAIT/GO with entry/stop: stop% of entry, TP1/TP2 R medians,
+  implied notional at 1% risk vs 3x cap, cost drag R at
+  0.07%/side and 1.5x friction, funding/gap excluded; overall/
+  by verdict/by regime/by symbol + stop% bands). Diagnostic only.
+- First reading (2211 verdicts, 48/50 plans): stop median
+  1.1077% (0.6721-2.3021), TP1 0.8037R / TP2 1.75R, notional
+  median 0.9027x, cap binds 0/48; cost drag median 0.1264R,
+  0.1896R at 1.5x. BULL_TREND stop 0.8233% / drag 0.2551R at
+  1.5x vs BEAR 0.1614R — K40 cell pays highest friction share
+  (hypothesis, n=18). SIDEWAYS/BTC stop% template-tight ~1.107%.
+  Sizing/cost change = new K + forward test, owner decision,
+  not taken. Selftest PASS, pre-existing identical on frozen
+  2211, suite 14/14 ALL_GREEN alerts=0 (315.8s), equity $96.68.
+  K=48, no gate change.
