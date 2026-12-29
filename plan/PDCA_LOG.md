@@ -2970,3 +2970,22 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - GitHub push DONE cycle 146: 6 cycle files via custom.github
   Contents API (last commit ec41256d) to
   moaazroushdy/million-dollar-trading-system.
+
+## Cycle 147 — 2026-12-29 02:54 EET (direction mix, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2147 verdicts (2083/47/3/14), equity
+  $96.68, 3 closed 0 open, current_alerts []. New WAIT
+  2026-12-28T23:30Z BTC SIDEWAYS SHORT clearance -2.7236 ATR.
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- Finding: actionable 50 = SHORT 30/LONG 18/None 2; direction
+  regime-locked (BULL LONG 18/18, BEAR/SIDEWAYS/CHOP SHORT
+  30/30); all 3 GO SHORT (all stopped, 0 wins); BTC never LONG
+  actionable; LONG 39.25h stale, 24h actionable 3/3 SHORT.
+- PLAN frozen first (PDCA_CYCLE147_PREFLIGHT.md); DO:
+  direction_summary in journal_integrity JSON/AR, diagnostic
+  only. Selftest PASS, pre-existing identical on frozen 2147,
+  prefix md5 34bfe3f8... invariant, suite 14/14 ALL_GREEN
+  alerts=0 (261.66s, rerun after service restart).
+- ACT: adopted, PDCA_LOOP + GEMINI v14.6. K=48, paper only, edge
+  NOT proven. MaFin untouched, ai_forecast pushes ZERO.
+  Report PDCA_CYCLE147_REPORT.md.
