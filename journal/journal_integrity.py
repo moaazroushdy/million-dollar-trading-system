@@ -670,6 +670,55 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "only; diagnostic only, no alert/gate/threshold "
                  "change",
     }
+    # Cycle 149: WAIT pivot-clearance distribution. WAIT = 47/50 of
+    # actionable supply, TIMING_PIVOT_FAIL its blocker (144), but how
+    # far each WAIT missed the pivot was on no surface: near-miss
+    # share prices the timing gate, far-miss share indicts supply
+    # quality. Descriptive only; gate change = new K + forward test.
+    def _clr(sub):
+        vals = [r["pivot_clearance_atr"] for r in sub
+                if isinstance(r.get("pivot_clearance_atr"), (int, float))]
+        return vals
+    def _clrstats(sub):
+        vals = _clr(sub)
+        near = sum(1 for v in vals if v > -0.5)
+        return {"rows": len(sub), "with_clearance": len(vals),
+                "near_miss_gt_minus_0p5": near,
+                "near_share_pct": _share(near, len(vals)),
+                "median": (round(statistics.median(vals), 4)
+                           if vals else None),
+                "min": round(min(vals), 4) if vals else None,
+                "max": round(max(vals), 4) if vals else None}
+    _wait = [r for r in rows if r.get("verdict") == "WAIT"]
+    _wvals = _clr(_wait)
+    _bands = {"ge_0": sum(1 for v in _wvals if v >= 0),
+              "minus_0p5_to_0": sum(1 for v in _wvals if -0.5 < v < 0),
+              "minus_1_to_minus_0p5": sum(1 for v in _wvals
+                                          if -1 < v <= -0.5),
+              "minus_2_to_minus_1": sum(1 for v in _wvals
+                                        if -2 < v <= -1),
+              "le_minus_2": sum(1 for v in _wvals if v <= -2)}
+    def _clrgroup(key):
+        return {g: _clrstats([r for r in _wait
+                              if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in _wait})}
+    _wait24 = [r for r in _wait if r.get("candle_close_utc")
+               and _anchor is not None and
+               (_anchor - parse_ts(r["candle_close_utc"])
+                ).total_seconds() <= 86400]
+    clearance_summary = {
+        "wait": _clrstats(_wait), "bands_atr": _bands,
+        "by_regime": _clrgroup("regime"),
+        "by_symbol": _clrgroup("symbol"),
+        "go_clearances_atr": sorted(round(v, 4) for v in _clr(
+            [r for r in rows
+             if r.get("verdict") in ("TACTICAL GO", "GO")])),
+        "last_24h_wait": _clrstats(_wait24),
+        "basis": "pivot_clearance_atr as journalled (negative = "
+                 "pivot not cleared, ATR units); near-miss = >-0.5; "
+                 "24h anchor = max candle_close_utc; descriptive "
+                 "only, no alert/gate/threshold change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -693,6 +742,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "actionable_recency": actionable_recency,
         "direction_summary": direction_summary,
         "session_summary": session_summary,
+        "clearance_summary": clearance_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1075,6 +1125,31 @@ def selftest():
                     )["session_summary"]
     assert ss_none["actionable_rows"] == 0, ss_none
     assert ss_none["top2_share_of_actionable_pct"] is None, ss_none
+
+    # Cycle 149: clearance_summary mixed / none.
+    rows16 = [dict(r) for r in rows15]
+    rows16[0]["pivot_clearance_atr"] = 0.4
+    rows16[1]["pivot_clearance_atr"] = -0.3
+    rows16.append(dict(base, verdict="WAIT", direction="SHORT",
+                       entry=100.0, stop=101.0, target_tp1=99.0,
+                       target_tp2=98.0, regime="BEAR_TREND",
+                       pivot_clearance_atr=-2.5,
+                       candle_close_utc="2026-01-02T13:00:00Z",
+                       ts_utc="2026-01-02T13:01:00Z"))
+    cs16 = audit(rows16)["clearance_summary"]
+    assert cs16["wait"]["with_clearance"] == 2, cs16
+    assert cs16["wait"]["near_miss_gt_minus_0p5"] == 1, cs16
+    assert cs16["wait"]["near_share_pct"] == 50.0, cs16
+    assert cs16["bands_atr"]["minus_0p5_to_0"] == 1, cs16
+    assert cs16["bands_atr"]["le_minus_2"] == 1, cs16
+    assert cs16["go_clearances_atr"] == [0.4], cs16
+    assert cs16["by_regime"]["BULL_TREND"]["median"] == -0.3, cs16
+    cs_none = audit([dict(base, candle_close_utc="2026-01-02T15:00:00Z",
+                          ts_utc="2026-01-02T15:01:00Z")]
+                    )["clearance_summary"]
+    assert cs_none["wait"]["rows"] == 0, cs_none
+    assert cs_none["wait"]["median"] is None, cs_none
+    assert cs_none["go_clearances_atr"] == [], cs_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1131,6 +1206,7 @@ def main():
               f"- حداثة القابل للتنفيذ (actionable_recency): WAIT/GO {out['actionable_recency']['actionable_rows']}، آخره من {out['actionable_recency']['overall']['hours_since']} ساعة، GO آخره من {out['actionable_recency']['go']['hours_since']} ساعة، BULL_TREND آخر قابل للتنفيذ من {(out['actionable_recency']['by_regime'].get('BULL_TREND') or {}).get('hours_since')} ساعة؛ فجوات تاريخية وسيط {out['actionable_recency']['gap_hours']['median']} ساعة / أقصى {out['actionable_recency']['gap_hours']['max']} ساعة — تشخيص بس، مفيش تغيير بوابة",
               f"- اتجاه القابل للتنفيذ (direction_summary): LONG {out['direction_summary']['overall']['LONG']} ({out['direction_summary']['overall']['long_share_pct']}%) / SHORT {out['direction_summary']['overall']['SHORT']} ({out['direction_summary']['overall']['short_share_pct']}%) من {out['direction_summary']['actionable_rows']}؛ آخر LONG من {out['direction_summary']['long_recency']['hours_since']} ساعة، آخر SHORT من {out['direction_summary']['short_recency']['hours_since']} ساعة؛ آخر 24 ساعة LONG {out['direction_summary']['last_24h']['LONG']} / SHORT {out['direction_summary']['last_24h']['SHORT']} — تشخيص بس، مفيش تغيير بوابة",
               f"- جلسة القابل للتنفيذ UTC (session_summary): أعلى ساعتين {[(t['hour'], t['actionable']) for t in out['session_summary']['top2_hours_utc']]} = {out['session_summary']['top2_share_of_actionable_pct']}% من القابل للتنفيذ؛ فترات 6 ساعات " + "، ".join(f"{k}: {v['actionable']} ({v['actionable_rate_pct']}%)" for k, v in out['session_summary']['buckets_6h_utc'].items()) + f"؛ ساعات صفرية {len(out['session_summary']['zero_actionable_hours_utc'])} — نمط مستخرج من نفس النافذة = فرضية بس، تشخيص بس، مفيش تغيير بوابة",
+              f"- هامش الـ pivot لصفوف WAIT (clearance_summary): بيه clearance {out['clearance_summary']['wait']['with_clearance']}/{out['clearance_summary']['wait']['rows']}، قريب من البوابة (>-0.5 ATR) {out['clearance_summary']['wait']['near_miss_gt_minus_0p5']} ({out['clearance_summary']['wait']['near_share_pct']}%)، وسيط {out['clearance_summary']['wait']['median']} ATR، أبعد {out['clearance_summary']['wait']['min']}؛ نطاقات {out['clearance_summary']['bands_atr']}؛ GO clearance {out['clearance_summary']['go_clearances_atr']} — وصف بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
