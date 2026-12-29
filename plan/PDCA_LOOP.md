@@ -1650,3 +1650,19 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   decision, not taken. Selftest PASS, pre-existing identical on
   frozen 2227, suite 14/14 ALL_GREEN alerts=0 (309.63s), equity
   $96.68. K=48, no gate change.
+
+## Target-distance summary (cycle 153, 2026-12-29)
+- journal_integrity.py ships target_distance_summary (actionable
+  WAIT/GO with entry/ATR/target: TP1/TP2 distance ATR+% medians,
+  TP1 share of TP2, signal-price->TP2 travel, TP2 ATR bands;
+  overall/by verdict/by regime/by symbol/by direction).
+  Diagnostic only.
+- First reading (2243 verdicts, 46/50): TP2 median 4.8914 ATR
+  (2.4939-7.2937, none <2), TP1 2.2459 ATR, TP1 share 0.47
+  template (BULL 0.498). TP2 % template-flat ~1.88% but ATR
+  travel regime-split: BULL 3.3225 vs SIDEWAYS 5.7791 ATR;
+  total travel LONG 3.0976 vs SHORT 6.7368 ATR, BTC 7.7151 vs
+  ETH 4.6036. Target change = new K + forward test, owner
+  decision, not taken. Selftest PASS, pre-existing identical on
+  frozen 2243, suite 14/14 ALL_GREEN alerts=0 (348.88s), equity
+  $96.68. K=48, no gate change.
