@@ -628,6 +628,48 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "anchor = max candle_close_utc; diagnostic only, "
                  "no alert/gate/threshold change",
     }
+    # Cycle 148: actionable session (UTC hour) mix. Recency (146) +
+    # direction (147) shipped, but when in the day supply arrives was
+    # on no surface: 10-11 UTC = 16/50 actionable (32%, rate 9.20%)
+    # vs 18-23 UTC = 3/50 (6%, rate 0.53%) despite most rows there.
+    # MINED on same window (24 bins, n=50): hypothesis only, no
+    # session gate without new K + forward test. Diagnostic only.
+    def _hour(r):
+        return parse_ts(r["candle_close_utc"]).hour
+    _closed = [r for r in rows if r.get("candle_close_utc")]
+    def _sess(sub_rows, sub_act):
+        return {"rows": len(sub_rows), "actionable": len(sub_act),
+                "actionable_rate_pct": _share(len(sub_act), len(sub_rows)),
+                "share_of_actionable_pct": _share(len(sub_act), len(_act))}
+    _by_hour = {f"{h:02d}": _sess(
+        [r for r in _closed if _hour(r) == h],
+        [r for r in _act if _hour(r) == h]) for h in range(24)}
+    _buckets = {}
+    for _lo in (0, 6, 12, 18):
+        _hs = range(_lo, _lo + 6)
+        _b = _sess([r for r in _closed if _hour(r) in _hs],
+                   [r for r in _act if _hour(r) in _hs])
+        _b["long"] = sum(1 for r in _act if _hour(r) in _hs
+                         and r.get("direction") == "LONG")
+        _buckets[f"{_lo:02d}-{_lo + 5:02d}"] = _b
+    _top = sorted(_by_hour.items(),
+                  key=lambda kv: (-kv[1]["actionable"], kv[0]))[:2]
+    session_summary = {
+        "actionable_rows": len(_act),
+        "by_hour_utc": _by_hour, "buckets_6h_utc": _buckets,
+        "top2_hours_utc": [{"hour": h, **v} for h, v in _top],
+        "top2_share_of_actionable_pct": _share(
+            sum(v["actionable"] for _, v in _top), len(_act)),
+        "zero_actionable_hours_utc": [h for h, v in _by_hour.items()
+                                      if v["actionable"] == 0],
+        "go_hours_utc": sorted({f"{_hour(r):02d}" for r in _act
+                                if r.get("verdict") in
+                                ("TACTICAL GO", "GO")}),
+        "basis": "hour = UTC hour of candle_close_utc; actionable = "
+                 "WAIT/TACTICAL GO/GO; mined pattern = hypothesis "
+                 "only; diagnostic only, no alert/gate/threshold "
+                 "change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -650,6 +692,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "agreement_summary": agreement_summary,
         "actionable_recency": actionable_recency,
         "direction_summary": direction_summary,
+        "session_summary": session_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1019,6 +1062,19 @@ def selftest():
                     )["direction_summary"]
     assert ds_none["actionable_rows"] == 0, ds_none
     assert ds_none["long_recency"]["hours_since"] is None, ds_none
+    # Cycle 148: session_summary mixed / none (rows15: GO 12Z,
+    # WAIT LONG 14Z, STAND ASIDE 15Z).
+    ss15 = audit(rows15)["session_summary"]
+    assert ss15["buckets_6h_utc"]["12-17"]["actionable"] == 2, ss15
+    assert ss15["buckets_6h_utc"]["12-17"]["long"] == 1, ss15
+    assert ss15["top2_share_of_actionable_pct"] == 100.0, ss15
+    assert ss15["go_hours_utc"] == ["12"], ss15
+    assert "00" in ss15["zero_actionable_hours_utc"], ss15
+    ss_none = audit([dict(base, candle_close_utc="2026-01-02T15:00:00Z",
+                          ts_utc="2026-01-02T15:01:00Z")]
+                    )["session_summary"]
+    assert ss_none["actionable_rows"] == 0, ss_none
+    assert ss_none["top2_share_of_actionable_pct"] is None, ss_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1074,6 +1130,7 @@ def main():
               f"- اتفاق المحرك (agreement_summary): صفوف بيها Agreement {out['agreement_summary']['rows_with_agreement']}/{out['agreement_summary']['rows']}، وسيط {out['agreement_summary']['overall']['median']}%، >=70% نسبتها {out['agreement_summary']['share_ge70_pct']}%، <40% نسبتها {out['agreement_summary']['share_lt40_pct']}%؛ قابل للتنفيذ WAIT/GO بيه Agreement: {out['agreement_summary']['by_verdict']['WAIT']['with_agreement'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['with_agreement'] + out['agreement_summary']['by_verdict']['GO']['with_agreement']}/{out['agreement_summary']['by_verdict']['WAIT']['rows'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['rows'] + out['agreement_summary']['by_verdict']['GO']['rows']} — تشخيص بس، مفيش تغيير بوابة",
               f"- حداثة القابل للتنفيذ (actionable_recency): WAIT/GO {out['actionable_recency']['actionable_rows']}، آخره من {out['actionable_recency']['overall']['hours_since']} ساعة، GO آخره من {out['actionable_recency']['go']['hours_since']} ساعة، BULL_TREND آخر قابل للتنفيذ من {(out['actionable_recency']['by_regime'].get('BULL_TREND') or {}).get('hours_since')} ساعة؛ فجوات تاريخية وسيط {out['actionable_recency']['gap_hours']['median']} ساعة / أقصى {out['actionable_recency']['gap_hours']['max']} ساعة — تشخيص بس، مفيش تغيير بوابة",
               f"- اتجاه القابل للتنفيذ (direction_summary): LONG {out['direction_summary']['overall']['LONG']} ({out['direction_summary']['overall']['long_share_pct']}%) / SHORT {out['direction_summary']['overall']['SHORT']} ({out['direction_summary']['overall']['short_share_pct']}%) من {out['direction_summary']['actionable_rows']}؛ آخر LONG من {out['direction_summary']['long_recency']['hours_since']} ساعة، آخر SHORT من {out['direction_summary']['short_recency']['hours_since']} ساعة؛ آخر 24 ساعة LONG {out['direction_summary']['last_24h']['LONG']} / SHORT {out['direction_summary']['last_24h']['SHORT']} — تشخيص بس، مفيش تغيير بوابة",
+              f"- جلسة القابل للتنفيذ UTC (session_summary): أعلى ساعتين {[(t['hour'], t['actionable']) for t in out['session_summary']['top2_hours_utc']]} = {out['session_summary']['top2_share_of_actionable_pct']}% من القابل للتنفيذ؛ فترات 6 ساعات " + "، ".join(f"{k}: {v['actionable']} ({v['actionable_rate_pct']}%)" for k, v in out['session_summary']['buckets_6h_utc'].items()) + f"؛ ساعات صفرية {len(out['session_summary']['zero_actionable_hours_utc'])} — نمط مستخرج من نفس النافذة = فرضية بس، تشخيص بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
