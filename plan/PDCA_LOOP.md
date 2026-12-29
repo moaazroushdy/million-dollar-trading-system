@@ -1682,3 +1682,18 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   decision, not taken. Selftest PASS, pre-existing identical on
   frozen 2259, suite 14/14 ALL_GREEN alerts=0 (290.25s), equity
   $96.68. K=48, no gate change.
+
+## Plan-geometry summary (cycle 155, 2026-12-29)
+- journal_integrity.py ships plan_geometry_summary (actionable
+  WAIT/GO with direction + numeric entry/stop/tp1/tp2: stop/TP
+  side checks, TP order, entry-in-zone, rr_tp2 vs entry-based
+  recomputation; overall/by verdict/by regime/by symbol/by
+  direction). Diagnostic only.
+- First reading (2275 verdicts, 48/50): geometry perfect 48/48
+  (sides/order/zone), but rr_match 0/48 vs entry-based RR
+  (diff median +0.0754, BULL/LONG -0.1966, BEAR +0.1942).
+  Post-hoc: rr_tp2 is zone-midpoint based (48/48 within 0.01)
+  — planned RR already prices midpoint fill. Next: freeze
+  rr_match_midpoint into the summary. Selftest PASS,
+  pre-existing identical on frozen 2275, suite 14/14 ALL_GREEN
+  alerts=0 (327.62s), equity $96.68. K=48, no gate change.
