@@ -590,6 +590,44 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "candle_close_utc; diagnostic only, no "
                  "alert/gate/threshold change",
     }
+
+    # Cycle 147: actionable direction mix. Short side is the known
+    # defect and K40 cell is LONG, yet direction supply was on no
+    # surface: actionable 30 SHORT / 18 LONG, direction perfectly
+    # regime-locked (BULL=LONG 18/18, else SHORT 30/30), all 3 GO
+    # SHORT, BTC never LONG actionable, LONG 39.25h stale. Diagnostic.
+    def _dircount(sub):
+        c = Counter(str(r.get("direction")) for r in sub)
+        n = len(sub)
+        return {"rows": n, "LONG": c.get("LONG", 0),
+                "SHORT": c.get("SHORT", 0),
+                "none": n - c.get("LONG", 0) - c.get("SHORT", 0),
+                "long_share_pct": _share(c.get("LONG", 0), n),
+                "short_share_pct": _share(c.get("SHORT", 0), n)}
+    _act_all = [r for r in rows if r.get("verdict") in _ACT]
+    def _dirgroup(key):
+        return {g: _dircount([r for r in _act_all
+                              if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in _act_all})}
+    _act_24h = [r for r in _act if _anchor is not None and
+                (_anchor - parse_ts(r["candle_close_utc"])
+                 ).total_seconds() <= 86400]
+    direction_summary = {
+        "actionable_rows": len(_act_all),
+        "overall": _dircount(_act_all),
+        "by_verdict": _dirgroup("verdict"),
+        "by_regime": _dirgroup("regime"),
+        "by_symbol": _dirgroup("symbol"),
+        "last_24h": _dircount(_act_24h),
+        "long_recency": _rec([r for r in _act
+                              if r.get("direction") == "LONG"]),
+        "short_recency": _rec([r for r in _act
+                               if r.get("direction") == "SHORT"]),
+        "basis": "actionable = WAIT/TACTICAL GO/GO; direction as "
+                 "journalled (None = degraded abstain); 24h/recency "
+                 "anchor = max candle_close_utc; diagnostic only, "
+                 "no alert/gate/threshold change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -611,6 +649,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "reason_summary": reason_summary,
         "agreement_summary": agreement_summary,
         "actionable_recency": actionable_recency,
+        "direction_summary": direction_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -965,6 +1004,21 @@ def selftest():
     assert ar_none["overall"]["hours_since"] is None, ar_none
     assert ar_none["gap_hours"]["max"] is None, ar_none
     assert ar_none["drought_share_of_max_gap"] is None, ar_none
+    # Cycle 147: direction_summary mixed / none.
+    ds15 = audit(rows15)["direction_summary"]
+    assert ds15["overall"] == {"rows": 2, "LONG": 1, "SHORT": 1,
+                               "none": 0, "long_share_pct": 50.0,
+                               "short_share_pct": 50.0}, ds15
+    assert ds15["by_regime"]["BULL_TREND"]["LONG"] == 1, ds15
+    assert ds15["by_verdict"]["TACTICAL GO"]["SHORT"] == 1, ds15
+    assert ds15["long_recency"]["hours_since"] == 1.0, ds15
+    assert ds15["short_recency"]["hours_since"] == 3.0, ds15
+    assert ds15["last_24h"]["rows"] == 2, ds15
+    ds_none = audit([dict(base, candle_close_utc="2026-01-02T15:00:00Z",
+                          ts_utc="2026-01-02T15:01:00Z")]
+                    )["direction_summary"]
+    assert ds_none["actionable_rows"] == 0, ds_none
+    assert ds_none["long_recency"]["hours_since"] is None, ds_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1019,6 +1073,7 @@ def main():
               + f"؛ من غير سبب معروف {out['reason_summary']['stand_aside_without_blocker']} — تشخيص بس، مفيش تغيير بوابة",
               f"- اتفاق المحرك (agreement_summary): صفوف بيها Agreement {out['agreement_summary']['rows_with_agreement']}/{out['agreement_summary']['rows']}، وسيط {out['agreement_summary']['overall']['median']}%، >=70% نسبتها {out['agreement_summary']['share_ge70_pct']}%، <40% نسبتها {out['agreement_summary']['share_lt40_pct']}%؛ قابل للتنفيذ WAIT/GO بيه Agreement: {out['agreement_summary']['by_verdict']['WAIT']['with_agreement'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['with_agreement'] + out['agreement_summary']['by_verdict']['GO']['with_agreement']}/{out['agreement_summary']['by_verdict']['WAIT']['rows'] + out['agreement_summary']['by_verdict']['TACTICAL GO']['rows'] + out['agreement_summary']['by_verdict']['GO']['rows']} — تشخيص بس، مفيش تغيير بوابة",
               f"- حداثة القابل للتنفيذ (actionable_recency): WAIT/GO {out['actionable_recency']['actionable_rows']}، آخره من {out['actionable_recency']['overall']['hours_since']} ساعة، GO آخره من {out['actionable_recency']['go']['hours_since']} ساعة، BULL_TREND آخر قابل للتنفيذ من {(out['actionable_recency']['by_regime'].get('BULL_TREND') or {}).get('hours_since')} ساعة؛ فجوات تاريخية وسيط {out['actionable_recency']['gap_hours']['median']} ساعة / أقصى {out['actionable_recency']['gap_hours']['max']} ساعة — تشخيص بس، مفيش تغيير بوابة",
+              f"- اتجاه القابل للتنفيذ (direction_summary): LONG {out['direction_summary']['overall']['LONG']} ({out['direction_summary']['overall']['long_share_pct']}%) / SHORT {out['direction_summary']['overall']['SHORT']} ({out['direction_summary']['overall']['short_share_pct']}%) من {out['direction_summary']['actionable_rows']}؛ آخر LONG من {out['direction_summary']['long_recency']['hours_since']} ساعة، آخر SHORT من {out['direction_summary']['short_recency']['hours_since']} ساعة؛ آخر 24 ساعة LONG {out['direction_summary']['last_24h']['LONG']} / SHORT {out['direction_summary']['last_24h']['SHORT']} — تشخيص بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
