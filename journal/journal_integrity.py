@@ -719,6 +719,74 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "24h anchor = max candle_close_utc; descriptive "
                  "only, no alert/gate/threshold change",
     }
+
+    # Cycle 150: volatility summary (ATR% of price). atr14_15m is
+    # journalled every row but raw ATR is not comparable across
+    # symbols/price levels; ATR% is the unit stop distance and
+    # sizing pay. Descriptive only; vol gate = new K + forward test.
+    def _atrpct(r):
+        a, pr = r.get("atr14_15m"), r.get("price")
+        if isinstance(a, (int, float)) and isinstance(pr, (int, float)) \
+                and a > 0 and pr > 0:
+            return a / pr * 100.0
+        return None
+    def _volstats(sub):
+        vals = [v for v in (_atrpct(r) for r in sub) if v is not None]
+        return {"rows": len(sub), "with_atr_pct": len(vals),
+                "median_pct": (round(statistics.median(vals), 4)
+                               if vals else None),
+                "min_pct": round(min(vals), 4) if vals else None,
+                "max_pct": round(max(vals), 4) if vals else None}
+    def _volgroup(key):
+        return {g: _volstats([r for r in rows if str(r.get(key)) == g])
+                for g in sorted({str(r.get(key)) for r in rows
+                                 if r.get(key) is not None})}
+    _allvals = [v for v in (_atrpct(r) for r in rows) if v is not None]
+    _latest = {}
+    for sym in sorted({str(r.get("symbol")) for r in rows
+                       if r.get("symbol")}):
+        cand = [r for r in rows if str(r.get("symbol")) == sym
+                and r.get("candle_close_utc") and _atrpct(r) is not None]
+        if not cand:
+            continue
+        last = max(cand, key=lambda r: r["candle_close_utc"])
+        med = _volstats([r for r in rows
+                         if str(r.get("symbol")) == sym])["median_pct"]
+        cur = _atrpct(last)
+        _latest[sym] = {"candle_close_utc": last["candle_close_utc"],
+                        "atr_pct": round(cur, 4),
+                        "symbol_median_pct": med,
+                        "ratio_to_median": (round(cur / med, 4)
+                                            if med else None)}
+    _rows24 = [r for r in rows if r.get("candle_close_utc")
+               and _anchor is not None
+               and (_anchor - parse_ts(r["candle_close_utc"])
+                    ).total_seconds() <= 86400]
+    volatility_summary = {
+        "overall": _volstats(rows),
+        "by_symbol": _volgroup("symbol"),
+        "by_regime": _volgroup("regime"),
+        "actionable": _volstats([r for r in rows if r.get("verdict")
+                                 in ("WAIT", "TACTICAL GO", "GO")]),
+        "stand_aside": _volstats([r for r in rows
+                                  if r.get("verdict") == "STAND ASIDE"]),
+        "bands_pct": {"lt_0p2": sum(1 for v in _allvals if v < 0.2),
+                      "0p2_to_0p4": sum(1 for v in _allvals
+                                        if 0.2 <= v < 0.4),
+                      "0p4_to_0p6": sum(1 for v in _allvals
+                                        if 0.4 <= v < 0.6),
+                      "ge_0p6": sum(1 for v in _allvals if v >= 0.6)},
+        "latest_by_symbol": _latest,
+        "last_24h_by_symbol": {
+            sym: _volstats([r for r in _rows24
+                            if str(r.get("symbol")) == sym])
+            for sym in sorted({str(r.get("symbol")) for r in _rows24
+                               if r.get("symbol")})},
+        "basis": "atr_pct = atr14_15m/price*100 as journalled; "
+                 "latest = max candle_close_utc per symbol; 24h "
+                 "anchor = max candle_close_utc; descriptive only, "
+                 "no alert/gate/threshold change",
+    }
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "rows": len(rows),
@@ -743,6 +811,7 @@ def audit(rows, fix_ts=FIX_TS, now=None):
         "direction_summary": direction_summary,
         "session_summary": session_summary,
         "clearance_summary": clearance_summary,
+        "volatility_summary": volatility_summary,
         "alerts": alerts,
         "current_alerts": current_alerts,
     }
@@ -1150,6 +1219,37 @@ def selftest():
     assert cs_none["wait"]["rows"] == 0, cs_none
     assert cs_none["wait"]["median"] is None, cs_none
     assert cs_none["go_clearances_atr"] == [], cs_none
+
+    # Cycle 150: volatility_summary mixed / none.
+    rows17 = [dict(base, symbol="BTCUSDT", regime="BULL_TREND",
+                   verdict="WAIT", direction="LONG", entry=100.0,
+                   stop=99.0, target_tp1=102.0, target_tp2=104.0,
+                   price=100.0, atr14_15m=0.5,
+                   candle_close_utc="2026-01-02T16:00:00Z",
+                   ts_utc="2026-01-02T16:01:00Z"),
+              dict(base, symbol="BTCUSDT", regime="BULL_TREND",
+                   price=200.0, atr14_15m=0.2,
+                   candle_close_utc="2026-01-02T16:15:00Z",
+                   ts_utc="2026-01-02T16:16:00Z"),
+              dict(base, symbol="ETHUSDT", regime="BEAR_TREND",
+                   price=50.0, atr14_15m=None,
+                   candle_close_utc="2026-01-02T16:15:00Z",
+                   ts_utc="2026-01-02T16:16:00Z")]
+    vs17 = audit(rows17)["volatility_summary"]
+    assert vs17["overall"]["with_atr_pct"] == 2, vs17
+    assert vs17["overall"]["median_pct"] == 0.3, vs17
+    assert vs17["bands_pct"]["lt_0p2"] == 1, vs17
+    assert vs17["bands_pct"]["0p4_to_0p6"] == 1, vs17
+    assert vs17["actionable"]["median_pct"] == 0.5, vs17
+    assert vs17["latest_by_symbol"]["BTCUSDT"]["atr_pct"] == 0.1, vs17
+    assert vs17["latest_by_symbol"]["BTCUSDT"]["ratio_to_median"] == round(0.1/0.3, 4), vs17
+    assert "ETHUSDT" not in vs17["latest_by_symbol"], vs17
+    vs_none = audit([dict(base, candle_close_utc="2026-01-02T17:00:00Z",
+                          ts_utc="2026-01-02T17:01:00Z")]
+                    )["volatility_summary"]
+    assert vs_none["overall"]["with_atr_pct"] == 0, vs_none
+    assert vs_none["overall"]["median_pct"] is None, vs_none
+    assert vs_none["latest_by_symbol"] == {}, vs_none
     print("SELFTEST OK", out["alerts"], "| current clean fixture:", out2["current_alerts"],
           "| post_fix legacy:", pf["legacy_high_lag_rows_in_24h"],
           "clears", pf["lag_alert_clears_after_utc"])
@@ -1207,6 +1307,7 @@ def main():
               f"- اتجاه القابل للتنفيذ (direction_summary): LONG {out['direction_summary']['overall']['LONG']} ({out['direction_summary']['overall']['long_share_pct']}%) / SHORT {out['direction_summary']['overall']['SHORT']} ({out['direction_summary']['overall']['short_share_pct']}%) من {out['direction_summary']['actionable_rows']}؛ آخر LONG من {out['direction_summary']['long_recency']['hours_since']} ساعة، آخر SHORT من {out['direction_summary']['short_recency']['hours_since']} ساعة؛ آخر 24 ساعة LONG {out['direction_summary']['last_24h']['LONG']} / SHORT {out['direction_summary']['last_24h']['SHORT']} — تشخيص بس، مفيش تغيير بوابة",
               f"- جلسة القابل للتنفيذ UTC (session_summary): أعلى ساعتين {[(t['hour'], t['actionable']) for t in out['session_summary']['top2_hours_utc']]} = {out['session_summary']['top2_share_of_actionable_pct']}% من القابل للتنفيذ؛ فترات 6 ساعات " + "، ".join(f"{k}: {v['actionable']} ({v['actionable_rate_pct']}%)" for k, v in out['session_summary']['buckets_6h_utc'].items()) + f"؛ ساعات صفرية {len(out['session_summary']['zero_actionable_hours_utc'])} — نمط مستخرج من نفس النافذة = فرضية بس، تشخيص بس، مفيش تغيير بوابة",
               f"- هامش الـ pivot لصفوف WAIT (clearance_summary): بيه clearance {out['clearance_summary']['wait']['with_clearance']}/{out['clearance_summary']['wait']['rows']}، قريب من البوابة (>-0.5 ATR) {out['clearance_summary']['wait']['near_miss_gt_minus_0p5']} ({out['clearance_summary']['wait']['near_share_pct']}%)، وسيط {out['clearance_summary']['wait']['median']} ATR، أبعد {out['clearance_summary']['wait']['min']}؛ نطاقات {out['clearance_summary']['bands_atr']}؛ GO clearance {out['clearance_summary']['go_clearances_atr']} — وصف بس، مفيش تغيير بوابة",
+              f"- تقلب ATR% من السعر (volatility_summary): بيه ATR% {out['volatility_summary']['overall']['with_atr_pct']}/{out['volatility_summary']['overall']['rows']}، وسيط {out['volatility_summary']['overall']['median_pct']}%؛ قابل للتنفيذ وسيط {out['volatility_summary']['actionable']['median_pct']}% مقابل STAND ASIDE {out['volatility_summary']['stand_aside']['median_pct']}%؛ آخر قراءة " + "، ".join(f"{k} {v['atr_pct']}% (x{v['ratio_to_median']} من وسيطه)" for k, v in out['volatility_summary']['latest_by_symbol'].items()) + f"؛ نطاقات {out['volatility_summary']['bands_pct']} — وصف بس، مفيش تغيير بوابة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
