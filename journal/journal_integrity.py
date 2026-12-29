@@ -1084,10 +1084,20 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                    and isinstance(rr_j, (int, float)) else None)
         nums = re.findall(r"[\d,]+\.?\d*", str(r.get("entry_zone") or ""))
         in_zone = None
+        rr_diff_mid = None
         if len(nums) >= 2:
             lo, hi = sorted(float(x.replace(",", "")) for x in nums[:2])
             if hi > lo:
                 in_zone = lo <= e <= hi
+                # Cycle 156: rr_tp2 basis monitor. Cycle 155 found
+                # post-hoc rr_tp2 is zone-midpoint based (48/48)
+                # while entry-based rr_match is 0/48; freeze the
+                # midpoint recomputation so a silent convention
+                # change is measured, not rediscovered.
+                mid = (lo + hi) / 2.0
+                stop_d_mid = sign * (mid - s)
+                if stop_d_mid > 0 and isinstance(rr_j, (int, float)):
+                    rr_diff_mid = rr_j - sign * (t2 - mid) / stop_d_mid
         return {"stop_side_ok": stop_d > 0, "tp1_side_ok": tp1_d > 0,
                 "tp2_side_ok": tp2_d > 0,
                 "tp_order_ok": 0 < tp1_d < tp2_d,
@@ -1095,6 +1105,10 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                 "rr_diff": rr_diff,
                 "rr_match": (abs(rr_diff) <= 0.01
                              if rr_diff is not None else None),
+                "rr_diff_midpoint": rr_diff_mid,
+                "rr_match_midpoint": (abs(rr_diff_mid) <= 0.01
+                                      if rr_diff_mid is not None
+                                      else None),
                 "entry_in_zone": in_zone}
     def _geostats(sub):
         vals = [v for v in (_georow(r) for r in sub) if v is not None]
@@ -1102,6 +1116,8 @@ def audit(rows, fix_ts=FIX_TS, now=None):
             xs = [v[key] for v in vals if v[key] is not None]
             return {"ok": sum(1 for x in xs if x), "n": len(xs)}
         diffs = [v["rr_diff"] for v in vals if v["rr_diff"] is not None]
+        mdiffs = [v["rr_diff_midpoint"] for v in vals
+                  if v["rr_diff_midpoint"] is not None]
         return {"rows": len(sub), "with_geometry": len(vals),
                 "stop_side": _cnt("stop_side_ok"),
                 "tp1_side": _cnt("tp1_side_ok"),
@@ -1109,19 +1125,43 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                 "tp_order": _cnt("tp_order_ok"),
                 "all_ok": _cnt("all_ok"),
                 "rr_match": _cnt("rr_match"),
+                "rr_match_midpoint": _cnt("rr_match_midpoint"),
                 "entry_in_zone": _cnt("entry_in_zone"),
                 "rr_diff_median": (round(statistics.median(diffs), 4)
                                    if diffs else None),
                 "rr_diff_min": round(min(diffs), 4) if diffs else None,
-                "rr_diff_max": round(max(diffs), 4) if diffs else None}
+                "rr_diff_max": round(max(diffs), 4) if diffs else None,
+                "rr_diff_midpoint_median": (
+                    round(statistics.median(mdiffs), 4) if mdiffs else None),
+                "rr_diff_midpoint_min": (round(min(mdiffs), 4)
+                                         if mdiffs else None),
+                "rr_diff_midpoint_max": (round(max(mdiffs), 4)
+                                         if mdiffs else None)}
     def _geogroup(key):
         act = [r for r in rows if r.get("verdict")
                in ("WAIT", "TACTICAL GO", "GO")]
         return {g: _geostats([r for r in act if str(r.get(key)) == g])
                 for g in sorted({str(r.get(key)) for r in act
                                  if r.get(key) is not None})}
+    _conv = {"midpoint_only": 0, "entry_only": 0, "both": 0,
+             "neither": 0, "measurable_rows": 0}
+    for _r in _act:
+        _v = _georow(_r)
+        if (_v is None or _v["rr_match"] is None
+                or _v["rr_match_midpoint"] is None):
+            continue
+        _conv["measurable_rows"] += 1
+        if _v["rr_match_midpoint"] and _v["rr_match"]:
+            _conv["both"] += 1
+        elif _v["rr_match_midpoint"]:
+            _conv["midpoint_only"] += 1
+        elif _v["rr_match"]:
+            _conv["entry_only"] += 1
+        else:
+            _conv["neither"] += 1
     plan_geometry_summary = {
         "overall": _geostats(_act),
+        "rr_convention": _conv,
         "by_verdict": _geogroup("verdict"),
         "by_regime": _geogroup("regime"),
         "by_symbol": _geogroup("symbol"),
@@ -1133,6 +1173,11 @@ def audit(rows, fix_ts=FIX_TS, now=None):
                  "stop_d>0, tp1_d>0, tp2_d>0, 0<tp1_d<tp2_d; "
                  "rr_recomputed=tp2_d/stop_d, rr_diff=rr_tp2-"
                  "rr_recomputed, rr_match=|rr_diff|<=0.01; "
+                 "rr_midpoint recomputed from zone mid=(lo+hi)/2 "
+                 "(stop_d_mid=sign*(mid-stop), tp2_d_mid="
+                 "sign*(tp2-mid)), rr_match_midpoint same 0.01 "
+                 "tolerance; rr_convention classifies rows where "
+                 "both diffs measurable; "
                  "entry_in_zone lo<=entry<=hi when zone parseable; "
                  "descriptive only, no alert/gate/threshold/plan "
                  "change",
@@ -1761,6 +1806,24 @@ def selftest():
     assert pg22["overall"]["entry_in_zone"] == {"ok": 1, "n": 2}, pg22
     assert pg22["overall"]["rr_diff_median"] == 0.1, pg22
     assert pg22["by_direction"]["LONG"]["all_ok"]["ok"] == 1, pg22
+    # Cycle 156: midpoint rr basis. Row1 entry-based matches only
+    # (rr_mid=1.0 vs journalled 1.5), row2 neither, row3 unmeasurable.
+    assert pg22["overall"]["rr_match_midpoint"] == {"ok": 0, "n": 2}, pg22
+    assert pg22["overall"]["rr_diff_midpoint_median"] == 0.6227, pg22
+    assert pg22["rr_convention"] == {"midpoint_only": 0, "entry_only": 1,
+                                     "both": 0, "neither": 1,
+                                     "measurable_rows": 2}, pg22
+    rows23 = [dict(base, symbol="BTCUSDT", regime="BULL_TREND",
+                   verdict="WAIT", direction="LONG", price=99.0,
+                   entry=100.0, stop=98.0, target_tp1=101.0,
+                   target_tp2=103.0, rr_tp2=1.0,
+                   entry_zone="$100.00 - $101.00",
+                   candle_close_utc="2026-01-02T22:00:00Z",
+                   ts_utc="2026-01-02T22:01:00Z")]
+    pg23 = audit(rows23)["plan_geometry_summary"]
+    assert pg23["overall"]["rr_match_midpoint"] == {"ok": 1, "n": 1}, pg23
+    assert pg23["overall"]["rr_diff_midpoint_median"] == 0.0, pg23
+    assert pg23["rr_convention"]["midpoint_only"] == 1, pg23
     pg_none = audit([dict(base, candle_close_utc="2026-01-02T21:45:00Z",
                           ts_utc="2026-01-02T21:46:00Z")]
                     )["plan_geometry_summary"]
@@ -1829,7 +1892,7 @@ def main():
               f"- مسافة الدخول (entry_distance_summary): خطط WAIT/GO بيها entry/price/ATR {out['entry_distance_summary']['overall']['with_entry_distance']}/{out['entry_distance_summary']['overall']['rows']}، وسيط المسافة من سعر الإشارة للدخول {out['entry_distance_summary']['overall']['dist_atr_median']} ATR ({out['entry_distance_summary']['overall']['dist_pct_abs_median']}% من السعر، موقعة {out['entry_distance_summary']['overall']['dist_pct_signed_median']}%)، أدنى {out['entry_distance_summary']['overall']['dist_atr_min']} / أقصى {out['entry_distance_summary']['overall']['dist_atr_max']} ATR؛ جهات الدخول {out['entry_distance_summary']['overall']['sides']} (pullback = مستني ارتداد، chase = ورا السعر في اتجاه الصفقة)؛ نطاقات ATR {out['entry_distance_summary']['bands_dist_atr']} — وصف بس، مفيش تغيير بوابة/دخول",
               f"- مسافة الأهداف (target_distance_summary): خطط WAIT/GO بيها entry/ATR/هدف {out['target_distance_summary']['overall']['with_target_distance']}/{out['target_distance_summary']['overall']['rows']}، وسيط مسافة TP1 {out['target_distance_summary']['overall']['tp1_dist_atr_median']} ATR وTP2 {out['target_distance_summary']['overall']['tp2_dist_atr_median']} ATR ({out['target_distance_summary']['overall']['tp2_dist_pct_median']}% من الدخول، أدنى {out['target_distance_summary']['overall']['tp2_dist_atr_min']} / أقصى {out['target_distance_summary']['overall']['tp2_dist_atr_max']} ATR)؛ TP1 بياخد وسيط {out['target_distance_summary']['overall']['tp1_share_of_tp2_median']} من مسافة TP2، والسفر الكلي من سعر الإشارة لـ TP2 وسيط {out['target_distance_summary']['overall']['travel_to_tp2_atr_median']} ATR؛ نطاقات TP2 {out['target_distance_summary']['bands_tp2_dist_atr']} — وصف بس، مفيش تغيير بوابة/هدف",
               f"- زون الدخول (entry_zone_summary): خطط WAIT/GO بيها entry/ATR/زون قابلة للقراءة {out['entry_zone_summary']['overall']['with_entry_zone']}/{out['entry_zone_summary']['overall']['rows']}، وسيط عرض الزون {out['entry_zone_summary']['overall']['width_atr_median']} ATR ({out['entry_zone_summary']['overall']['width_pct_median']}% من الدخول، أدنى {out['entry_zone_summary']['overall']['width_atr_min']} / أقصى {out['entry_zone_summary']['overall']['width_atr_max']} ATR)؛ موضع الدخول جوه الزون وسيط {out['entry_zone_summary']['overall']['entry_pos_median']} (0 = الحافة السفلى)؛ عرض الزون بـR وسيط {out['entry_zone_summary']['overall']['width_r_median']}R وتكلفة ملء المنتصف مقابل سعر الدخول المسجل وسيط {out['entry_zone_summary']['overall']['fill_cost_r_median']}R (موجب = الملء أسوأ)؛ نطاقات العرض {out['entry_zone_summary']['bands_width_atr']} — وصف بس، مفيش تغيير بوابة/دخول/ملء",
-              f"- اتساق هندسة الخطة (plan_geometry_summary): خطط WAIT/GO بيها هندسة كاملة {out['plan_geometry_summary']['overall']['with_geometry']}/{out['plan_geometry_summary']['overall']['rows']}، كل الفحوصات سليمة {out['plan_geometry_summary']['overall']['all_ok']['ok']}/{out['plan_geometry_summary']['overall']['all_ok']['n']} (ستوب في الجهة الصح {out['plan_geometry_summary']['overall']['stop_side']['ok']}/{out['plan_geometry_summary']['overall']['stop_side']['n']}، ترتيب TP1 قبل TP2 {out['plan_geometry_summary']['overall']['tp_order']['ok']}/{out['plan_geometry_summary']['overall']['tp_order']['n']})؛ rr_tp2 المسجل بيطابق المحسوب {out['plan_geometry_summary']['overall']['rr_match']['ok']}/{out['plan_geometry_summary']['overall']['rr_match']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_median']}، أدنى {out['plan_geometry_summary']['overall']['rr_diff_min']} / أقصى {out['plan_geometry_summary']['overall']['rr_diff_max']})؛ الدخول جوه الزون {out['plan_geometry_summary']['overall']['entry_in_zone']['ok']}/{out['plan_geometry_summary']['overall']['entry_in_zone']['n']} — وصف بس، مفيش تغيير بوابة/خطة",
+              f"- اتساق هندسة الخطة (plan_geometry_summary): خطط WAIT/GO بيها هندسة كاملة {out['plan_geometry_summary']['overall']['with_geometry']}/{out['plan_geometry_summary']['overall']['rows']}، كل الفحوصات سليمة {out['plan_geometry_summary']['overall']['all_ok']['ok']}/{out['plan_geometry_summary']['overall']['all_ok']['n']} (ستوب في الجهة الصح {out['plan_geometry_summary']['overall']['stop_side']['ok']}/{out['plan_geometry_summary']['overall']['stop_side']['n']}، ترتيب TP1 قبل TP2 {out['plan_geometry_summary']['overall']['tp_order']['ok']}/{out['plan_geometry_summary']['overall']['tp_order']['n']})؛ rr_tp2 المسجل بيطابق المحسوب {out['plan_geometry_summary']['overall']['rr_match']['ok']}/{out['plan_geometry_summary']['overall']['rr_match']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_median']}، أدنى {out['plan_geometry_summary']['overall']['rr_diff_min']} / أقصى {out['plan_geometry_summary']['overall']['rr_diff_max']})؛ الدخول جوه الزون {out['plan_geometry_summary']['overall']['entry_in_zone']['ok']}/{out['plan_geometry_summary']['overall']['entry_in_zone']['n']}؛ rr_tp2 على أساس منتصف الزون بيطابق {out['plan_geometry_summary']['overall']['rr_match_midpoint']['ok']}/{out['plan_geometry_summary']['overall']['rr_match_midpoint']['n']} (فرق وسيط {out['plan_geometry_summary']['overall']['rr_diff_midpoint_median']})، تصنيف الأساس {out['plan_geometry_summary']['rr_convention']} — وصف بس، مفيش تغيير بوابة/خطة",
               f"- تنبيهات حالية (24 ساعة): {out['current_alerts'] or 'لا شيء'}",
               f"- تنبيهات تاريخية: {out['alerts'] or 'لا شيء'}", ""]
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY_AR.md"), "w") as f:
