@@ -1712,3 +1712,19 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   identical on frozen 2291, suite 13/14 alerts=0 (funnel step
   timeout under VM load 23; standalone PASS), equity $96.68.
   K=48, no gate change.
+
+## TP1 template monitor (cycle 157, 2026-12-29)
+- journal_integrity.py plan_geometry_summary ships tp1_rr_entry +
+  tp1_rr_midpoint median/min/max per group, tp1_rr_midpoint_n and
+  tp1_template_clusters (round(tp1_rr_midpoint,2) counts) overall.
+  No rr_tp1 is journalled; TP1 banks 50% + breakeven stop in the
+  paper tracker. Diagnostic only.
+- First reading (2307 verdicts, 48 measurable): clusters 0.80x19 /
+  0.85x19 (really 0.8465..0.8470) / 0.95x7 / 0.81x1 / 0.93x2;
+  medians BULL_TREND 0.8000, SIDEWAYS_RANGE 0.8467 template-exact,
+  BEAR_TREND 0.9497. TP1 is a regime template, not a market level;
+  entry-based median 0.8037R hid it (BULL entry 0.9301 vs
+  midpoint 0.8000). Template/plan change = new K + forward test,
+  owner decision, not taken. Selftest PASS, pre-existing identical
+  on frozen 2307, suite 14/14 ALL_GREEN alerts=0 (274.45s),
+  equity $96.68. K=48, no gate change.
