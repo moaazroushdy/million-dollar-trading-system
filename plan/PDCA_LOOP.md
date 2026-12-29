@@ -1593,3 +1593,15 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   forward test, owner decision, not taken. Selftest PASS,
   suite 14/14 ALL_GREEN alerts=0 (275.47s), equity $96.68.
   K=48, no gate change.
+
+## WAIT pivot-clearance distribution (cycle 149, 2026-12-29)
+- journal_integrity.py ships clearance_summary (WAIT bands/near
+  share/median by regime+symbol, GO clearances, 24h).
+  Diagnostic only.
+- First reading (2179 verdicts): WAIT median -1.2694 ATR,
+  near-miss (>-0.5) 8/45 = 17.78%; SIDEWAYS 0/16 near (median
+  -2.1543), BTC 0/7 near, BULL 5/18, BEAR 3/10. Timing gate not
+  binding for most WAIT supply; distance/quality is. Gate change
+  = new K + forward test, owner decision, not taken. Selftest
+  PASS, suite 14/14 ALL_GREEN alerts=0 (292.44s), equity $96.68.
+  K=48, no gate change.
