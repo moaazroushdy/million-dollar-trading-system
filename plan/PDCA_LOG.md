@@ -3239,3 +3239,25 @@ Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + boun
 - Concept: Drawdown (ledger appended; 12-30 concept skipped with missing review, next bootstrap confidence).
 - ACT: no strategy change, evidence frozen/stale; priority = restart 15m loop. K=48, paper only, edge NOT proven, ai_forecast pushes ZERO.
 - Report plan/DAILY_REVIEW_2026-12-31_AR.md + video daily-2026-12-31/.
+
+## Cycle 158 — 2026-12-31 18:01 EET (OKX feed block diagnosed, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2319 verdicts (2255/47/3/14), equity
+  $96.68, 3 closed 0 open, last verdict 2026-12-29T22:15Z stale
+  2500.5m, TAIL_GAP 164/symbol. K40 0/200, K46 blocked closed
+  13/200 E=-0.0874R, K48 forward 1746 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R, fetch
+  errors 12/12 symbols.
+- PLAN frozen first (PDCA_CYCLE158_PREFLIGHT.md); DO: ran
+  run_pdca_15m.py once — build_bundle FAILURE both symbols,
+  equity/k40 fetch failures, 2 FAILURE rows journalled (2321,
+  FAILURE 16), no GO, equity unchanged. Root cause: OKX public
+  API HTTP 403 from this VM on every endpoint/header variant;
+  aws.okx.com remote-closed. Probes: Binance 451, Bybit 403,
+  Kraken 200, Coinbase 200.
+- ACT: no feed switch (candidate-population change = new K +
+  K40/K46/K48 epoch reset, owner decision). Options: retry OKX,
+  Kraken/Coinbase K49 spec, or loop on owner IP. PDCA_LOOP +
+  GEMINI v15.7. K=48, paper only, edge NOT proven. MaFin
+  untouched, ai_forecast pushes ZERO. Report
+  PDCA_CYCLE158_REPORT.md.
