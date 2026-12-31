@@ -15,3 +15,4 @@ Curriculum: expectancy vs win rate → payoff asymmetry → DSR/multiple testing
 | 2026-12-27 | Funding | Median hold 4h: adverse 0.01%/8h drags BULL cell only 0.163R of +4.731R, breakeven 0.29%/8h — crowding rent scales with hold time. |
 | 2026-12-28 | Slippage / gap fills | BULL cell +4.731R breakeven 9.2bps/side; 5bps slip + 25bps gap leaves +0.423R — R drag = slippage / stop distance, narrow stops amplify it. |
 | 2026-12-29 | Position sizing / R | BULL cell 1% risk $104.68/DD4.4% vs fixed $100 size $101.30/DD9.9%; stops 0.65-4.17% = fixed size risks 6.4x trade-to-trade — size=risk/stop, sizing amplifies edge, never creates it. |
+| 2026-12-31 | Drawdown | BULL maxDD 4.42%@1% (recovery +4.62%) vs ALL 14.21% (recovery +16.57%, underwater 134 records); paper -3.32% needs +3.43%, -50% needs +100% — recovery is asymmetric, DD is pain+time. (12-30 review missing, journal stale 41h) |
