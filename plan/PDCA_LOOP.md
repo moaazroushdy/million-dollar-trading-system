@@ -1728,3 +1728,15 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   owner decision, not taken. Selftest PASS, pre-existing identical
   on frozen 2307, suite 14/14 ALL_GREEN alerts=0 (274.45s),
   equity $96.68. K=48, no gate change.
+
+## OKX feed block (cycle 158, 2026-12-31)
+- Journal stale since 2026-12-29T22:15Z is a feed block, not a
+  runner bug: OKX public API returns HTTP 403 from this VM on
+  every endpoint/header variant (aws.okx.com remote-closed);
+  v17 fetch_errors 12/12, engine build_bundle FAILURE, equity/
+  k40 fetches fail the same way. FAILURE rows keep staleness
+  alerts quiet but measurement is NOT resumed — judge by verdict
+  mix, not last-row age. Probes 2026-12-31: Binance 451, Bybit
+  403, Kraken 200, Coinbase 200. Feed switch = candidate-
+  population change = new K + K40/K46/K48 epoch reset, owner
+  decision only; never silently swap candle source.
