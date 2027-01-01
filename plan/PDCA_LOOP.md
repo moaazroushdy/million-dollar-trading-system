@@ -1793,3 +1793,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   print, rebuild from signals.jsonl, closed alerts may re-fire once).
   A mid-write kill no longer truncates equity_100.json into a permanent
   load crash. Selftest 23/23, live $96.68 unchanged, suite 15/15. K=48.
+
+## Corrupt-line tolerant journal readers (cycle 172, 2027-01-01)
+- candidate_funnel.py + gap_ledger.py parse signals.jsonl via
+  parse_signals() -> (rows, unparsable_count): a truncated tail line
+  (kill mid-append) is a counted, alerted skip (unparsable_lines in
+  JSON), never a CHECK crash and never silent. check_status already
+  alerts on unparsable lines. K=48, no gate change.
