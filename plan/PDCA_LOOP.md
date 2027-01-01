@@ -1807,3 +1807,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   parse_signals() -> (rows, unparsable_count), unparsable_lines in
   output JSON + ALERT when >0. No CHECK reader crashes on, or silently
   drops, a truncated signals.jsonl line. K=48, no gate change.
+
+## No silent journal skips anywhere in CHECK (cycle 174, 2027-01-02)
+- k40_bull_cell, k46_pivot_shadow, wait_counterfactual were the last
+  CHECK readers skipping unparsable signals.jsonl lines silently
+  (try/except: continue). Now parse_signals() -> (rows, bad) with
+  unparsable_lines in output JSON + ALERT when >0, same law as cycles
+  172-173. Selftests 12/12, 13/13, 9/9; suite 15/15 ALL_GREEN. K=48.
