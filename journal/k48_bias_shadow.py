@@ -221,10 +221,25 @@ def selftest():
             pass
     print("SELFTEST 22/22 PASS")
 
+def parse_signals(text):
+    # Cycle 173: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    rows = [json.loads(l) for l in (J / "signals.jsonl").read_text().splitlines() if l.strip()]
+    rows, bad = parse_signals((J / "signals.jsonl").read_text())
+    if bad:
+        print(f"ALERT k48_bias_shadow: {bad} unparsable signals.jsonl line(s) skipped")
     # Cycle 166: extracted-fields cache (shared with candidate_funnel,
     # filename-keyed, mtime_ns+size validated); only biases + 4 gemini
     # state fields are used. Missing file still raises -> missing_inputs.
@@ -238,7 +253,7 @@ def main():
     payload = {"generated_utc": datetime.now(timezone.utc).isoformat(),
                "paper_unproven": True, "system": "MaFin-original", "k": 48,
                "epoch_candle_close_gte": EPOCH,
-               "spec": "plan/MAFIN_K48_FROZEN_SPEC.md", **out,
+               "spec": "plan/MAFIN_K48_FROZEN_SPEC.md", "unparsable_lines": bad, **out,
                "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"}
     (J / "K48_BIAS_SHADOW.json").write_text(json.dumps(payload, indent=1))
     lines = ["# K48 BASE-only bias shadow — MaFin-original (paper, edge NOT proven)", "",
