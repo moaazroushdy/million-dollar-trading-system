@@ -3694,7 +3694,10 @@ def selftest():
         _p.write_text(json.dumps(_sig))
         (Path(_td) / "cache.json").write_text("{corrupt")
         assert _ExtractCache(Path(_td) / "cache.json").signal(_p) == _ext
-    print("SELFTEST 282/282 PASS")
+    _r, _bad = parse_signals('{"a": 1}\nNOT JSON\n{"b": 2}\n{"trunc')
+    assert _r == [{"a": 1}, {"b": 2}] and _bad == 2, (_r, _bad)
+    assert parse_signals("") == ([], 0)
+    print("SELFTEST 284/284 PASS")
 
 # Cycle 165: extracted-fields disk cache. Signal/jayce files are immutable
 # once written; funnel uses only consensus subset below, bias_audit only
@@ -3763,10 +3766,23 @@ class _ExtractCache:
             tmp.write_text(json.dumps(self.data))
             tmp.replace(self.path)
 
+def parse_signals(text):
+    # Cycle 172: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    rows = [json.loads(l) for l in (J / "signals.jsonl").read_text().splitlines() if l.strip()]
+    rows, bad = parse_signals((J / "signals.jsonl").read_text())
     cache = _ExtractCache(J / "funnel_extract_cache.json")
     f = funnel(rows, lambda r: cache.signal(r["signal_file"]))
     audit = bias_audit([cache.biases(p)
@@ -3774,7 +3790,8 @@ def main():
     cache.save()
     payload = {"generated_utc": datetime.now(timezone.utc).isoformat(),
                "paper_unproven": True, "system": "MaFin-original",
-               "verdicts_total": len(rows), "regimes": f,
+               "verdicts_total": len(rows), "unparsable_lines": bad,
+               "regimes": f,
                "jayce_bias_audit": audit,
                "verdict": "DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN"}
     (J / "CANDIDATE_FUNNEL.json").write_text(json.dumps(payload, indent=1))
@@ -3784,8 +3801,10 @@ def main():
     lines += format_bias_lines(audit)
     (J / "CANDIDATE_FUNNEL_AR.md").write_text("\n".join(lines) + "\n")
     bull = f.get("BULL_TREND", {})
+    if bad:
+        print(f"ALERT candidate_funnel: {bad} unparsable signals.jsonl line(s) skipped")
     print(f"CANDIDATE_FUNNEL bull_cand_pos={bull.get('cand_pos')}/{bull.get('verdicts')} "
-          f"verdict=DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN")
+          f"unparsable_lines={bad} verdict=DIAGNOSTIC_ONLY_EDGE_NOT_PROVEN")
 
 if __name__ == "__main__":
     main()
