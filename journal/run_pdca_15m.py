@@ -39,6 +39,13 @@ def align_wait_seconds(now_epoch, period=900, max_wait=240, settle=15):
         return to_boundary + settle
     return 0.0
 
+def _atomic_write(path, text):
+    # Cycle 171: kill mid-write must not truncate bundle/signal files.
+    # Pid-unique tmp: parallel per-symbol processes never share a tmp.
+    tmp = path.with_name(f"{path.name}.tmp{os.getpid()}")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
 def journal(row):
     with open(J / "signals.jsonl", "a") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -229,7 +236,7 @@ def build_bundle(sym):
               "candles": fut, "spot_candles": spt, "funding": funding,
               "open_interest": [], "long_short_ratios": [], "taker_flow": [],
               "basis": basis, "order_book": [], "liquidations": []}
-    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(bundle))
+    p.parent.mkdir(parents=True, exist_ok=True); _atomic_write(p, json.dumps(bundle))
     return sym, len(fut), fut[-1]["time"], "full" if full else "incremental"
 
 async def main(symbols=("BTCUSDT", "ETHUSDT")):
@@ -288,7 +295,7 @@ async def main(symbols=("BTCUSDT", "ETHUSDT")):
                 r = await execute_full_analysis(sym, "15m", days=31, end_time=candle_ms)
                 c = r.get("consensus") or {}
                 sig_p = J / f"signal_{sym}_{slot_stamp}.json"
-                sig_p.write_text(json.dumps({"consensus": c, "watch": r.get("watch")}, default=str, indent=2))
+                _atomic_write(sig_p, json.dumps({"consensus": c, "watch": r.get("watch")}, default=str, indent=2))
                 copies = {}
                 for kind, srcp in [("jayce", AUD / f"repo/data/{sym}-15m-jayce_structure_pro.report.json"),
                                   ("gemini", AUD / f"repo/data/{sym}-15m-gemini_regime.report.json")]:
@@ -469,7 +476,15 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
     _r = degraded_row("BTCUSDT", 1797865200000, 1797865200000, 45000.0, "test")
     assert _r["verdict"] == "WAIT" and _r["degraded"] is True
     assert _r["direction"] is None and _r["entry"] is None
-    print("SELFTEST PASS align/merge/threadcap/degraded")
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td:
+        _ap = Path(_td) / "x.json"
+        _atomic_write(_ap, '{"a": 1}')
+        assert _ap.read_text() == '{"a": 1}'
+        _atomic_write(_ap, '{"a": 2}')
+        assert _ap.read_text() == '{"a": 2}'
+        assert list(Path(_td).glob("*.tmp*")) == []
+    print("SELFTEST PASS align/merge/threadcap/degraded/atomic")
     sys.exit(0)
 
 if __name__ == "__main__":
