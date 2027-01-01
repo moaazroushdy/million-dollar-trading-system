@@ -3,7 +3,7 @@
 
 Read-only over journals/state; writes only CHECK_STATUS.json/.md beside
 itself (or --out-dir). Frozen thresholds: signals stale >45m, turtle
-state stale >5h, v17-primary/v11-archived processed-bar parity, GO timing fields.
+state stale >5h, v17-background/v11-archived processed-bar parity, GO timing fields.
 Paper only; gate verdict is arithmetic, never a profit claim.
 """
 import argparse, json, sys
@@ -74,7 +74,7 @@ def build(root: Path, now: datetime) -> dict:
         if t.get("status") in ("OPEN", "PENDING_ENTRY")
         and (age_min(parse_ts(t.get("signal_ts_utc")), now) or 0) > 24 * 60)
     runners = {}
-    for name, fn in [("v17_primary", "turtle_v17_state.json"),
+    for name, fn in [("v17_background", "turtle_v17_state.json"),
                      ("v11_archived", "turtle_v11_state.json")]:
         st = load_json(root / fn)
         if st is None:
@@ -87,7 +87,7 @@ def build(root: Path, now: datetime) -> dict:
         # forever — alerting on it is a permanent false alarm that masks
         # real ones. Missing/unparsable v11 state still alerts above
         # (archived data loss), and its age is still reported below.
-        if name == "v17_primary" and (a is None or a > 300):
+        if name == "v17_background" and (a is None or a > 300):
             alerts.append(f"{name} stale: last run {a} min ago (>300)")
         runners[name] = {
             "closed_trades": st.get("closed_trades", 0),
@@ -97,8 +97,8 @@ def build(root: Path, now: datetime) -> dict:
             "processed_signal_bars": st.get("processed_signal_bars", {}),
         }
     parity = None
-    if runners.get("v17_primary") and runners.get("v11_archived"):
-        parity = (runners["v17_primary"]["processed_signal_bars"]
+    if runners.get("v17_background") and runners.get("v11_archived"):
+        parity = (runners["v17_background"]["processed_signal_bars"]
                   == runners["v11_archived"]["processed_signal_bars"])
         # cadence differs (15m vs archived); mismatch alone is not a
         # defect — staleness alert above covers a stuck primary.
@@ -135,22 +135,77 @@ def build(root: Path, now: datetime) -> dict:
             "lag_max_min": lag.get("max_min"),
             "legacy_high_lag_rows_in_24h":
                 post_fix.get("legacy_high_lag_rows_in_24h"),
+            # Cycle 65: post-fix high-lag count behind the p95 alert
+            # (clears-after below is simulated for post-fix incidents,
+            # not only legacy rows).
+            "post_fix_high_lag_rows_in_24h":
+                post_fix.get("post_fix_high_lag_rows_in_24h"),
             "lag_alert_clears_after_utc":
                 post_fix.get("lag_alert_clears_after_utc"),
+            # Cycle 66: missing closes behind the coverage alert +
+            # when the last one exits the 24h window.
+            "coverage_alert_clears_after_utc":
+                post_fix.get("coverage_alert_clears_after_utc"),
+            "missing_slot_closes": {
+                s: v.get("missing_slot_closes")
+                for s, v in (post_fix.get("per_symbol") or {}).items()
+                if isinstance(v, dict)},
+            # Cycle 61: actionable duplicate verdict slots (>=2
+            # non-FAILURE rows/slot); repair pairs excluded upstream.
+            "duplicates_actionable":
+                len((integ or {}).get("duplicates_actionable") or {}),
+            "duplicates_repair_pairs":
+                len((integ or {}).get("duplicates_repair_pairs") or {}),
+            # Cycle 64: rows-behind staleness. Age>180m alone let a
+            # 116m-old integrity file (16 rows / 2h behind the live
+            # journal) pass silently; >8 rows = >1h uncovered.
+            "integrity_rows": (integ or {}).get("rows"),
+            "integrity_rows_behind":
+                (len(rows) - integ["rows"])
+                if isinstance((integ or {}).get("rows"), int) else None,
         }
+        behind = integrity_post_fix["integrity_rows_behind"]
+        if behind is None or behind > 8 or behind < 0:
+            # Cycle 163: age in alert text — staleness (refresh fixes)
+            # vs corruption (negative = ahead) must be tellable from
+            # the alert alone; age was buried in JSON (119.2m case).
+            alerts.append(
+                f"journal integrity rows-behind {behind}, integrity "
+                f"generated {gen_age} min ago "
+                f"(>8 rows = >1h of verdicts uncovered, or negative "
+                f"= integrity ahead of journal; refresh: run "
+                f"journal_integrity.py before check_status.py)")
+        if integrity_post_fix["duplicates_actionable"]:
+            alerts.append(
+                f"journal duplicate verdict slots: "
+                f"{integrity_post_fix['duplicates_actionable']} slot(s) "
+                f"with >=2 non-FAILURE verdicts (double-count risk)")
         if gen_age is None or gen_age > 180:
             alerts.append(f"journal integrity stale: generated {gen_age} "
                           f"min ago (>180)")
         if min_cov is None or min_cov < 100:
             alerts.append(f"journal integrity post-fix coverage "
                           f"{min_cov}% (<100, missing 15m slot in last "
-                          f"24h post-fix window)")
+                          f"24h post-fix window, clears after "
+                          f"{integrity_post_fix['coverage_alert_clears_after_utc']})")
+        # Cycle 59: forward TAIL_GAP only (dead runner invisible to
+        # anchored coverage); other legacy alerts stay unforwarded.
+        for a in (integ or {}).get("current_alerts") or []:
+            if str(a).startswith("TAIL_GAP"):
+                alerts.append(f"journal {a} (runner tail stale)")
         if not isinstance(lag.get("p95_min"), (int, float)) \
                 or lag["p95_min"] > 10:
-            alerts.append(f"journal integrity post-fix lag p95 "
-                          f"{lag.get('p95_min')}m (>10, runner regression)")
+            # Cycle 67: alert text carries the polluting population +
+            # exit time (cycles 65/66); bare "runner regression"
+            # misread incident residue as a live regression.
+            alerts.append(
+                f"journal integrity post-fix lag p95 "
+                f"{lag.get('p95_min')}m (>10, "
+                f"{integrity_post_fix['post_fix_high_lag_rows_in_24h']} "
+                f"high-lag rows in 24h window, clears after "
+                f"{integrity_post_fix['lag_alert_clears_after_utc']})")
 
-    closed = (runners.get("v17_primary") or {}).get("closed_trades", 0)
+    closed = (runners.get("v17_background") or {}).get("closed_trades", 0)
     return {
         "generated_utc": now.isoformat(),
         "paper_unproven": True,
@@ -169,7 +224,7 @@ def build(root: Path, now: datetime) -> dict:
                          if kk != "processed_signal_bars"} if v else None)
                     for k, v in runners.items()},
         "bar_parity_v17_v11archived": parity,
-        "stage_b_primary": "v17",
+        "stage_b_role": "v17_background",  # refocus 2026-12-20: MaFin-original primary
         "stage_b_closed": closed,
         "stage_b_gate_target": 200,
         "stage_b_gate_distance": 200 - closed,
@@ -179,28 +234,60 @@ def build(root: Path, now: datetime) -> dict:
     }
 
 
+def render_md(status):
+    """AR CHECK report. Labels frozen by owner refocus 2026-12-20:
+    MaFin-original is primary; Turtle v17 is background only."""
+    r = status["runners"]
+    return f"""# حالة فحص PDCA — CHECK (ورقي / غير مثبت)
+- توليد: {status['generated_utc']}
+- أحكام الجورنال: {status['verdicts_total']} {status['verdicts']} — آخر حكم من {status['last_signal_age_min']} دقيقة
+- MaFin الأصلي — محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']}، منها قديمة >24h: {status['equity_stale_open_gt24h']})
+- Turtle v17 (خلفية فقط — إعادة تركيز المالك 2026-12-20): Stage B مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
+- v11 (أرشيف مقارنة): مغلق {(r.get('v11_archived') or {}).get('closed_trades')}، مفتوح {(r.get('v11_archived') or {}).get('open_positions')} — تطابق شموع v17 مع v11: {status['bar_parity_v17_v11archived']}
+- سلامة الجورنال بعد الإصلاح: تغطية {(status.get('integrity_post_fix') or {}).get('min_coverage_pct')}%، تأخير p95 ‏{(status.get('integrity_post_fix') or {}).get('lag_p95_min')} دقيقة (تنبيه لو التغطية <100% أو p95 >10)
+- تنبيهات: {status['alerts'] if status['alerts'] else 'لا شيء'}
+"""
+
+
+def selftest():
+    st = {"generated_utc": "T", "verdicts_total": 1, "verdicts": {},
+          "last_signal_age_min": 1, "equity_usd": 96.68,
+          "equity_cumulative_pnl_usd": -3.32, "equity_closed": 3,
+          "equity_open_or_pending": 0, "equity_stale_open_gt24h": 0,
+          "stage_b_closed": 0, "stage_b_gate_distance": 200,
+          "bar_parity_v17_v11archived": False,
+          "integrity_post_fix": {"min_coverage_pct": 100.0,
+                                 "lag_p95_min": 5.0},
+          "runners": {"v11_archived": {"closed_trades": 0,
+                                       "open_positions": 0}},
+          "alerts": []}
+    md = render_md(st)
+    checks = ["MaFin الأصلي" in md, "خلفية فقط" in md,
+              "الأساسي" not in md, "primary" not in md.lower()]
+    live = build(Path(__file__).parent, datetime.now(timezone.utc))
+    checks += [live.get("stage_b_role") == "v17_background",
+               "stage_b_primary" not in live,
+               "v17_background" in live.get("runners", {}),
+               "v17_primary" not in live.get("runners", {})]
+    print(f"SELFTEST {sum(checks)}/{len(checks)}")
+    return 0 if all(checks) else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path(__file__).parent))
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--now", default=None, help="ISO ts override (tests)")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
     now = parse_ts(a.now) or datetime.now(timezone.utc)
     status = build(Path(a.root), now)
     out = Path(a.out_dir or a.root)
     out.mkdir(parents=True, exist_ok=True)
     (out / "CHECK_STATUS.json").write_text(json.dumps(status, indent=1))
-    r = status["runners"]
-    md = f"""# حالة فحص PDCA — CHECK (ورقي / غير مثبت)
-- توليد: {status['generated_utc']}
-- أحكام الجورنال: {status['verdicts_total']} {status['verdicts']} — آخر حكم من {status['last_signal_age_min']} دقيقة
-- محفظة $100 الورقية: ${status['equity_usd']} (تراكمي ${status['equity_cumulative_pnl_usd']}، مغلق {status['equity_closed']}، مفتوح {status['equity_open_or_pending']}، منها قديمة >24h: {status['equity_stale_open_gt24h']})
-- Stage B v17 (الأساسي بقرار المالك 2026-12-19): مغلق {status['stage_b_closed']}/200 — المسافة للبوابة {status['stage_b_gate_distance']} صفقة، البوابة لم تُجتز
-- v11 (أرشيف مقارنة): مغلق {(r.get('v11_archived') or {}).get('closed_trades')}، مفتوح {(r.get('v11_archived') or {}).get('open_positions')} — تطابق شموع v17 مع v11: {status['bar_parity_v17_v11archived']}
-- سلامة الجورنال بعد الإصلاح: تغطية {(status.get('integrity_post_fix') or {}).get('min_coverage_pct')}%، تأخير p95 ‏{(status.get('integrity_post_fix') or {}).get('lag_p95_min')} دقيقة (تنبيه لو التغطية <100% أو p95 >10)
-- تنبيهات: {status['alerts'] if status['alerts'] else 'لا شيء'}
-"""
-    (out / "CHECK_STATUS_AR.md").write_text(md)
+    (out / "CHECK_STATUS_AR.md").write_text(render_md(status))
     print(json.dumps(status))
     return 0
 
