@@ -1800,3 +1800,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   (kill mid-append) is a counted, alerted skip (unparsable_lines in
   JSON), never a CHECK crash and never silent. check_status already
   alerts on unparsable lines. K=48, no gate change.
+
+## Suite-wide corrupt-line tolerance (cycle 173, 2027-01-01)
+- journal_integrity, k48_bias_shadow, payoff_template_audit,
+  supply_pacing, pivot_margin_audit join candidate_funnel/gap_ledger:
+  parse_signals() -> (rows, unparsable_count), unparsable_lines in
+  output JSON + ALERT when >0. No CHECK reader crashes on, or silently
+  drops, a truncated signals.jsonl line. K=48, no gate change.
