@@ -3261,3 +3261,137 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   GEMINI v15.7. K=48, paper only, edge NOT proven. MaFin
   untouched, ai_forecast pushes ZERO. Report
   PDCA_CYCLE158_REPORT.md.
+- GitHub push DONE cycle 158: 5 cycle files via custom.github
+  Contents API (last commit f3251d32) to
+  moaazroushdy/million-dollar-trading-system.
+
+## Cycle 159 — 2026-12-31 ~19:02 EET (OKX intermittent, retry shipped, feed POC pass, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2321 verdicts, equity $96.68, 3 closed 0 open,
+  last real verdict 2026-12-29T22:15Z. K40 0/200, K46 blocked closed
+  13/200 E=-0.0874R, K48 unlocked 1. Turtle v17 background: closed
+  2/200, open 0, cum -1.5425 pod-R, fetch errors 11/12.
+- DO: OKX refined from hard block to intermittent throttling (~1/12
+  under burst). Shipped _okx_get retry/backoff + serial bundles in
+  run_pdca_15m.py (selftest pass); live rerun still FAILURE both
+  symbols (2325 rows). Kraken/Coinbase POC PASS frozen gate: 0 gaps/96,
+  median close diff BTC 0.0108% / ETH 0.0102%.
+- ACT: no feed switch (owner decision); K49 draft spec written
+  (Coinbase-primary, epoch resets declared, funding degraded).
+  Report PDCA_CYCLE159_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
+- GitHub push cycle 159: 3 cycle files via custom.github Contents API
+  (preflight/report/K49 draft, 201 each); PDCA_LOG.md + run_pdca_15m.py
+  too large for helper argv (E2BIG), local only this cycle.
+
+## Cycle 160 — 2026-12-31 ~21:07 EET (journal revived on OKX, Coinbase POC gate FAIL on real gap, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2325 verdicts, equity $96.68, 3 closed 0 open,
+  last real verdict 2026-12-29T22:15Z, TAIL_GAP 164/symbol. K40 0/200,
+  K46 blocked closed 13/200 E=-0.0874R, K48 unlocked 1. Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: Coinbase adapter journal/feed_coinbase.py shipped NOT wired;
+  live gate FAIL frozen 0-gap rule: 2968 bars/symbol, schema exact,
+  but real 105-min hole 2026-12-19T16:15-18:00Z both symbols.
+  OKX probe 200 (throttling lifted); runner rerun with
+  ai-forecast-audit venv python (system python lacks httpx, first
+  attempt wrote no rows): 8 new STAND ASIDE verdicts, 2333 total,
+  slots 18:15-19:00Z, equity $96.68. Journal alive on original feed;
+  Dec29->31 hole permanent (catchup cap 4), declared.
+- ACT: no feed/strategy change, K49 parked. Report
+  PDCA_CYCLE160_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
+
+## Cycle 161 — 2026-12-31 ~23:10 EET (slot recovery + gap ledger, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2333 verdicts, equity $96.68, 3 closed 0 open,
+  last close 19:00Z, tail gap 7 slots/symbol (15m loop idle between
+  PDCA cycles). K40 0/200, K46 blocked closed 13/200 E=-0.0874R,
+  K48 unlocked 1. Turtle v17 background: closed 2/200, open 0,
+  cum -1.5425 pod-R.
+- DO: runner recovery (PDCA_NO_ALIGN=1, venv python) journalled 8
+  STAND ASIDE verdicts 20:00-20:45Z (2341 total), ETH BULL_TREND
+  20:15-20:45Z zero candidates, 19:15-19:45Z lost to cap 4, equity
+  $96.68. Shipped journal/gap_ledger.py (selftest PASS, md5 invariant):
+  missing 389 slots total, largest 175/symbol (43.75h Dec29-31),
+  actionable rate 0.0215 => lost-candidate upper bound 8.37 (bound,
+  not evidence). Suite 14/14 GREEN_WITH_ALERTS (coverage 8.33% +
+  lag p95 62.1m gap residue, clears 2027-01-01T19:45Z).
+- ACT: no strategy/feed/gate/cap change; dispatch cadence is the
+  standing defect (owner/scheduler call). Report PDCA_CYCLE161_REPORT.md.
+  K=48, paper only, edge NOT proven, ai_forecast pushes ZERO.
+- GitHub push DONE cycle 161: 4 cycle files via custom.github Contents API (last commit 95d5f9d4) to moaazroushdy/million-dollar-trading-system; PDCA_LOG/PDCA_LOOP/GEMINI local (large/helper limits).
+
+## Cycle 162 — 2027-01-01 ~01:01 EET (gap_ledger into CHECK suite, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2357 verdicts, equity $96.68, 3 closed 0 open,
+  last close 2026-12-31T22:45Z lag ~1.5m — 15m loop alive again
+  (16 verdicts since 20:45Z, all CHOP_HAZARD, zero candidates).
+  K40 0/200, K46 blocked closed 13/200 E=-0.0874R PF 0.83, K48
+  unlocked BULL LONG episodes 1. Turtle v17 background: closed 2/200,
+  open 0, cum -1.5425 pod-R.
+- DO: check_runner STEPS 14->15, gap_ledger final step + selftest
+  (13/13 PASS, gap_ledger selftest PASS). Live suite 15/15
+  GREEN_WITH_ALERTS 311.9s, alerts = Dec29-31 gap residue only
+  (coverage clears 2027-01-01T19:45Z, lag p95 20:00Z). Missing slots
+  389 total, tail 0, lost-candidate upper bound 8.32. signals md5
+  invariant.
+- ACT: slot-loss visibility structural now. No strategy/feed/gate/
+  epoch change, K49 parked. Report PDCA_CYCLE162_REPORT.md. K=48,
+  paper only, edge NOT proven, ai_forecast pushes ZERO.
+
+## Cycle 163 — 2027-01-01 ~02:54 EET (rows-behind alert age, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2373 verdicts, equity $96.68, 3 closed 0 open,
+  last close 2027-01-01T00:45Z age 8.9m, loop alive (+16 since 162).
+  K40 0/200, K46 blocked 13/200 E=-0.0874R, K48 forward 1804 unlocked 1.
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: check_status rows-behind alert now shows integrity generated age
+  + refresh instruction (threshold unchanged). Pre-refresh: rows-behind
+  16 @121.4m; selftest 8/8; post-refresh alert absent, residue only
+  (coverage 25% clears 19:45Z, lag p95 49.75m clears 20:00Z).
+  signals md5 invariant.
+- ACT: alert surface self-diagnosing. No strategy/feed/gate change,
+  K49 parked. Report PDCA_CYCLE163_REPORT.md. K=48, paper only,
+  edge NOT proven, ai_forecast pushes ZERO.
+- GitHub push DONE cycle 163: preflight/report 201, check_status.py 200 (repo was stale 10264B, now 15078B synced) via custom.github Contents API.
+
+## Daily review 2027-01-01 04:00 EET (bootstrap confidence, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + bounded-hill-climbing + explainer + first-time-right-art + captions-artistry + egyptian-golden-announcer-voice.
+- CHECK MaFin-original: engine revived after Dec29-31 gap (43.75h, 389 missing slots); last 24h 56 STAND ASIDE + 7 FAILURE (OKX 403), GO/WAIT 0, equity $96.68 (3 closed, 0 open), K40 0/200, K46 blocked 13/200 E=-0.0874R. Turtle v17 background: 2/200.
+- Backtest: bootstrap 20k (seed 42) Phase 2 — BULL executed n=40 E+0.118R CI95 [-0.161,+0.390] crosses zero, P(E<=0)~20%, need n~355 to resolve; BEAR E-0.211R CI95 all negative.
+- Concept: Bootstrap confidence (ledger appended; next survivorship).
+- ACT: no strategy change, evidence small; keep 15m loop alive. K=48, paper only, edge NOT proven, ai_forecast pushes ZERO.
+- Report plan/DAILY_REVIEW_2027-01-01_AR.md + video daily-2027-01-01/ (150.7s, YAVG 207).
+
+## Cycle 164 — 2027-01-01 ~05:01 EET (closed-candle disk cache, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2390 verdicts, equity $96.68, 3 closed 0 open,
+  last close 2027-01-01T02:45Z age 9.0m, loop alive. K40 0/200,
+  K46 blocked 13/200 E=-0.0874R, K48 forward 1820 unlocked 1.
+  Suite 15/15 GREEN_WITH_ALERTS 371.1s (residue clears 19:45/20:00Z).
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: equity_tracker.fetch_1m disk cache journal/candle_cache_1m.json
+  (closed rows only, gap-only fetch, corrupt fallback, opt-out env).
+  Selftest 14/14; live cold 12.07s -> warm 0.04s identical 4321 rows
+  sha f8a386dd918ffbbc; equity $96.68 unchanged.
+- ACT: adopted; verify wait_cf/k40/k46 step collapse next suite.
+  No strategy/feed/gate/epoch change, K49 parked. Report
+  PDCA_CYCLE164_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
+- GitHub push DONE cycle 164: preflight/report/equity_tracker.py 201 via custom.github Contents API.
+
+## Cycle 165 — 2027-01-01 ~06:54 EET (funnel extract cache, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2406 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive, zero new candidates. Suite 98.27s (was 371.1) — cycle-164
+  candle cache verified (wait_cf 2.24s, k46 2.4s, k40 1.28s).
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: candidate_funnel extracted-fields disk cache (mtime_ns+size keyed,
+  consensus subset + biases only, corrupt fallback, opt-out env).
+  Selftest 282/282; cold 29.6s -> warm 0.39s; payload identical to
+  pre-change; suite funnel 39.03 -> 0.43s, 15/15 GREEN_WITH_ALERTS 93.12s
+  (k48 spiked to 55.91s, next profile candidate).
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE165_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
