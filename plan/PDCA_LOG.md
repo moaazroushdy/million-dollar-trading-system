@@ -3462,3 +3462,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Report PDCA_CYCLE169_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
 - GitHub push DONE cycle 169: preflight/report 201, run_pdca_15m/PDCA_LOG 200 via custom.github Contents API.
+
+## Cycle 170 — 2027-01-01 ~16:54 EET (atomic equity state, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2486 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive (+16 all STAND ASIDE). Turtle v17 background: closed 2/200,
+  open 0, cum -1.5425 pod-R.
+- DO: equity_tracker STATE/REPORT writes atomic (tmp+replace); prev-state
+  load guarded (corrupt/missing/non-dict -> {} + EQUITY_STATE_CORRUPT,
+  rebuild from journal; alerts may re-fire once after corruption).
+  Before: kill mid-write truncated equity_100.json and unguarded
+  json.loads froze equity/alerts until manual repair. Selftest 23/23;
+  live numbers unchanged, no ALERT re-fire; suite 15/15
+  GREEN_WITH_ALERTS 21.65s residue only.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE170_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
