@@ -3523,3 +3523,18 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
   Report PDCA_CYCLE173_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
+- GitHub push DONE cycle 173: preflight/report 201, 5 journal readers/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 174 — 2027-01-02 ~00:54 EET (last silent-skip readers closed, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2550 verdicts, equity $96.68, 3 closed 0 open
+  (+16: 14 STAND ASIDE + 2 FAILURE OKX 403 22:45Z). Turtle v17
+  background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: k40_bull_cell/k46_pivot_shadow/wait_counterfactual now parse
+  signals.jsonl via parse_signals() — truncated tail = counted alerted
+  skip (unparsable_lines in JSON), never silent ledger shrink. New
+  selftest case each (12/12, 13/13, 9/9 PASS); live bad=0 x3, counts
+  unchanged; suite 15/15 ALL_GREEN 19.92s alerts 0.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE174_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
