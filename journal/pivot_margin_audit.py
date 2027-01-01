@@ -77,14 +77,29 @@ def selftest():
     assert verdict(0.4) == "MIXED" and bucket(0.5) == "near" and bucket(1.5) == "mid"
     print("SELFTEST 8/8 PASS")
 
+def parse_signals(text):
+    # Cycle 173: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def main():
     if "--selftest" in sys.argv:
         selftest(); return
     cf = json.load(open(os.path.join(HERE, "WAIT_COUNTERFACTUAL.json")))
-    signals = {}
-    for line in open(os.path.join(HERE, "signals.jsonl")):
-        s = json.loads(line); signals[s["ts_utc"]] = s
+    _rows, bad = parse_signals(open(os.path.join(HERE, "signals.jsonl")).read())
+    if bad:
+        print(f"ALERT pivot_margin_audit: {bad} unparsable signals.jsonl line(s) skipped")
+    signals = {s["ts_utc"]: s for s in _rows}
     r = audit(cf["waits"], signals)
+    r["unparsable_lines"] = bad
     with open(os.path.join(HERE, "PIVOT_MARGIN_AUDIT.json"), "w") as f:
         json.dump(r, f, indent=2, ensure_ascii=False)
     b = r["buckets"]
