@@ -131,11 +131,22 @@ def run_equity(tag):
     except Exception as e:
         print("EQUITY_TRACKER_FAILURE", type(e).__name__, e, flush=True)
 
-def _okx_get(path):
-    req = urllib.request.Request("https://www.okx.com" + path,
-                                 headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+def _okx_get(path, attempts=5):
+    """Cycle 159: OKX throttles this IP intermittently (403/RemoteDisconnected
+    on ~3/4 probes, not a hard block); one failed page killed the whole
+    bundle. Retry with backoff 2/4/8/16s; raise only after last attempt."""
+    last = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request("https://www.okx.com" + path,
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        except Exception as e:
+            last = e
+            if i + 1 < attempts:
+                time.sleep(2 ** (i + 1))
+    raise last
 
 def _candle_row(x, swap):
     vol = float(x[6]) if swap else float(x[5])
@@ -156,6 +167,12 @@ def _merge_candles(old, new, days=31):
     now = int(time.time() * 1000)
     start = now - days * 86400000
     return [by_t[t] for t in sorted(by_t) if start <= t and t + 900000 <= now]
+
+def _gap_ranges(candles, step_ms=900000):
+    """Interior missing-candle ranges [(last_before, first_after), ...]
+    in a time-sorted 15m series (cycle 169: bundle cache heal)."""
+    ts = [int(c["time"]) for c in candles]
+    return [(a, b) for a, b in zip(ts, ts[1:]) if b - a > step_ms]
 
 def build_bundle(sym):
     """Incremental OKX bundle for one symbol; full 31d fetch only when
@@ -178,8 +195,29 @@ def build_bundle(sym):
         return list(rows.values())
     last_cached = int(cached["candles"][-1]["time"]) if cached and cached.get("candles") else 0
     full = not cached or (time.time() * 1000 - last_cached) > 2 * 86400000
-    fut = _merge_candles([] if full else cached["candles"], fetch(swap, full))
-    spt = _merge_candles([] if full else cached.get("spot_candles", []), fetch(spot, full))
+    def heal(inst, series):
+        # Cycle 169: incremental merge only refreshes the latest page, so
+        # an interior hole older than that would persist up to 31d and
+        # feed the engine a discontinuous series. Fetch targeted pages
+        # (OKX after is exclusive: after=first_after returns the missing
+        # candles before it), bounded to 4 fetches per series per run.
+        for _ in range(4):
+            gaps = _gap_ranges(series)
+            if not gaps:
+                return series
+            a, b = gaps[0]
+            d = _okx_get(f"/api/v5/market/history-candles?instId={inst}"
+                         f"&bar=15m&after={b}&limit=300")["data"]
+            healed = _merge_candles(series, [_candle_row(
+                x, inst.endswith("SWAP")) for x in d])
+            print(f"BUNDLE_GAP_HEAL {inst} gap {a}->{b} "
+                  f"rows {len(series)}->{len(healed)}", flush=True)
+            if len(healed) == len(series):
+                return healed  # genuinely absent on OKX; bounded, declared
+            series = healed
+        return series
+    fut = heal(swap, _merge_candles([] if full else cached["candles"], fetch(swap, full)))
+    spt = heal(spot, _merge_candles([] if full else cached.get("spot_candles", []), fetch(spot, full)))
     fh = _okx_get(f"/api/v5/public/funding-rate-history?instId={swap}&limit=100")["data"]
     funding = [{"time": int(x["fundingTime"]), "funding_rate": float(x["fundingRate"]),
                 "mark_price": 0} for x in fh]
@@ -205,7 +243,7 @@ async def main(symbols=("BTCUSDT", "ETHUSDT")):
             await asyncio.sleep(wait)
     try:
         _t0 = time.time()
-        with ThreadPoolExecutor(max_workers=2) as ex:
+        with ThreadPoolExecutor(max_workers=1) as ex:  # cycle 159: serial, halve OKX burst
             for sym, n, last_ms, mode in ex.map(build_bundle, list(symbols)):
                 print(sym, "bundle", mode, "candles", n, "last", last_ms, flush=True)
         print(f"TIMING bundle_s={time.time()-_t0:.1f}", flush=True)
@@ -419,6 +457,14 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
     _m = _merge_candles([{"time": 1797000000000, "close": 1}],
                         [{"time": 1797000000000, "close": 2}])
     assert len(_m) == 1 and _m[0]["close"] == 2, _m
+    _t0 = 1797000000000
+    assert _gap_ranges([{"time": _t0}, {"time": _t0 + 900000}]) == []
+    assert _gap_ranges([{"time": _t0}, {"time": _t0 + 2700000}]) == \
+        [(_t0, _t0 + 2700000)]
+    assert _gap_ranges([{"time": _t0}, {"time": _t0 + 1800000},
+                        {"time": _t0 + 2700000},
+                        {"time": _t0 + 4500000}]) == \
+        [(_t0, _t0 + 1800000), (_t0 + 2700000, _t0 + 4500000)]
     assert os.environ["OMP_NUM_THREADS"] == "1"
     _r = degraded_row("BTCUSDT", 1797865200000, 1797865200000, 45000.0, "test")
     assert _r["verdict"] == "WAIT" and _r["degraded"] is True
