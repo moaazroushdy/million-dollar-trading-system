@@ -3430,3 +3430,19 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
   Report PDCA_CYCLE167_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
+- GitHub push DONE cycle 167: preflight/report 201, timing_outcomes/PDCA_LOG 200 via custom.github Contents API.
+
+## Cycle 168 — 2027-01-01 ~12:54 EET (candle cache hole heal, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2454 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive (+16 all STAND ASIDE). K40 BULL 0/200, K48 unlocked 1,
+  BULL LONG 1. Turtle v17 background: closed 2/200, open 0,
+  cum -1.5425 pod-R.
+- DO: equity_tracker raw fetch after=end_ms+1 (OKX after exclusive was
+  dropping aligned end candles) + disk branch heals interior/endpoint
+  holes. Live BTC hole 02:02+02:03Z healed 20168->20170 rows gaps 0;
+  selftest 18/18; payloads identical ex timestamps/age_h; suite 15/15
+  GREEN_WITH_ALERTS 27.86s residue only.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE168_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
