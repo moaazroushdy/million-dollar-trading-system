@@ -3748,6 +3748,15 @@ class _ExtractCache:
     def biases(self, p):
         return self._get(Path(p), lambda d: (d or {}).get("biases") or {})
 
+    def gemini_state(self, p):
+        # Cycle 166: k48 uses only these four state fields.
+        def extract(d):
+            st = (d or {}).get("state") or {}
+            if not st:
+                return {}
+            return {k: st.get(k) for k in ("perm", "perm_mode", "ker", "state")}
+        return self._get(Path(p), extract)
+
     def save(self):
         if self.enabled and self.dirty:
             tmp = self.path.with_suffix(".tmp")
