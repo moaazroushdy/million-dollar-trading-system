@@ -3447,3 +3447,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Report PDCA_CYCLE168_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
 - GitHub push DONE cycle 168: preflight/report 201, equity_tracker/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 169 — 2027-01-01 ~14:54 EET (bundle gap heal, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2470 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive (+16 all STAND ASIDE). K48 unlocked 1, BULL LONG 1.
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: run_pdca_15m build_bundle now detects interior 15m gaps in the
+  31d bundle cache and heals with bounded targeted OKX fetches
+  (max 4/series/run, BUNDLE_GAP_HEAL logged). Live bundles 2975/2975
+  0 gaps = no-op; selftest PASS + fake-OKX heal sim 17->20 gaps 0;
+  suite 15/15 GREEN_WITH_ALERTS 23.28s residue only.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE169_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
