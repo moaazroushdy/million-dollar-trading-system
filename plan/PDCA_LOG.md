@@ -3509,3 +3509,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Report PDCA_CYCLE172_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
 - GitHub push DONE cycle 172: preflight/report 201, candidate_funnel/gap_ledger/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 173 — 2027-01-01 ~22:54 EET (suite-wide corrupt-line tolerance, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2534 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive (+16 all STAND ASIDE). Suite 15/15 ALL_GREEN alerts 0.
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: journal_integrity/k48/payoff/supply_pacing/pivot_margin now parse
+  signals.jsonl via parse_signals() — truncated tail = counted alerted
+  skip (unparsable_lines in JSON), never suite crash. Unit checks +
+  selftests PASS (22/22, 6/6, 8/8, 8/8, integrity OK); live bad=0 x5;
+  suite 15/15 ALL_GREEN 21.33s alerts 0.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE173_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
