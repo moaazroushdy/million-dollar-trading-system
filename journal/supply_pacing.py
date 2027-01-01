@@ -47,6 +47,10 @@ def eta_years(n_needed, rate_per_day):
     return round(n_needed / rate_per_day / 365.25, 2)
 
 def pacing(rows):
+    # Cycle 130: FAILURE rows may lack candle_close_utc; exclude
+    # from close-based pacing, keep verdicts_total honest.
+    total_rows = len(rows)
+    rows = [r for r in rows if r.get("candle_close_utc")]
     closes = [parse(r["candle_close_utc"]) for r in rows]
     span_d = max((max(closes) - min(closes)).total_seconds() / 86400, 1e-9)
     fwd = [r for r in rows if r["candle_close_utc"] >= EPOCH]
@@ -62,6 +66,10 @@ def pacing(rows):
     passed_eps = episodes([r for r in cand if r.get("verdict") in ("GO", "TACTICAL GO")])
     bull_passed = sum(1 for r in passed_eps if r.get("regime") == "BULL_TREND")
     bull_rate = bull_eps / span_d
+    # Cycle 74: K40 gate counts only PASSED bull episodes. The all-bull
+    # journal rate includes timing-blocked episodes, so its ETA is a
+    # ceiling (100% pass assumed), never the gate ETA. Passed=0 => None.
+    bull_passed_rate = bull_passed / span_d
     bull_fwd_upper = 3.0 / fwd_span_d if bull_fwd == 0 else None  # Poisson 95%
     eta200_phase2 = eta_years(200, PHASE2_BULL_RATE)
     verdict = ("SUPPLY_IS_BINDING_ACCELERANT_IS_OWNER_DECISION"
@@ -70,7 +78,7 @@ def pacing(rows):
     return {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "system": "MaFin-original",
-        "verdicts_total": len(rows), "journal_span_days": round(span_d, 3),
+        "verdicts_total": total_rows, "journal_span_days": round(span_d, 3),
         "verdicts_per_day": round(len(rows) / span_d, 1),
         "regime_share": regime_share,
         "directional_candidates": len(cand),
@@ -91,6 +99,10 @@ def pacing(rows):
         "eta_years_bull_50_phase2": eta_years(50, PHASE2_BULL_RATE),
         "eta_years_bull_200_phase2": eta200_phase2,
         "eta_years_bull_200_journal_rate": eta_years(200, bull_rate),
+        "eta_journal_rate_basis": "all bull episodes incl. timing-blocked; "
+                                  "ceiling assuming 100% pass, NOT gate ETA",
+        "bull_passed_rate_per_day_journal": round(bull_passed_rate, 4),
+        "eta_years_bull_200_passed_rate": eta_years(200, bull_passed_rate),
         "eta_years_bull_200_forward_upper_bound":
             eta_years(200, bull_fwd_upper) if bull_fwd_upper else None,
         "universe_multiplier_for_200_in_1y":
@@ -121,13 +133,38 @@ def selftest():
     assert d["bull_episodes_forward"] == 2, d
     assert d["eta_years_bull_200_phase2"] > 3, d
     assert d["verdict"] == "PACING_ACCEPTABLE_MONITOR", d  # bull_fwd != 0
-    print("SELFTEST 5/5 PASS")
+    assert d["eta_years_bull_200_passed_rate"] is not None, d  # 2 passed eps
+    blocked = [dict(base, verdict="WAIT", verdict_original="TACTICAL GO",
+                    candle_close_utc="2026-12-20T12:00:00Z"),
+               dict(base, verdict="STAND ASIDE", direction="NEUTRAL",
+                    candle_close_utc="2026-12-21T12:00:00Z")]
+    b = pacing(blocked)
+    assert b["bull_passed_gate_episodes_all_history"] == 0, b
+    assert b["eta_years_bull_200_passed_rate"] is None, b  # 0/day, undefined
+    assert b["eta_years_bull_200_journal_rate"] is not None, b  # ceiling only
+    print("SELFTEST 8/8 PASS")
+
+def parse_signals(text):
+    # Cycle 173: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
 
 def main():
     if "--selftest" in sys.argv:
         selftest(); return
-    rows = [json.loads(l) for l in open(J / "signals.jsonl") if l.strip()]
+    rows, bad = parse_signals(open(J / "signals.jsonl").read())
+    if bad:
+        print(f"ALERT supply_pacing: {bad} unparsable signals.jsonl line(s) skipped")
     d = pacing(rows)
+    d["unparsable_lines"] = bad
     (J / "SUPPLY_PACING.json").write_text(json.dumps(d, indent=1))
     ar = ["# إيقاع الإمداد — MaFin الأصلي (دورة 51، تشخيصي، ورقي/غير مثبت)",
           f"- verdicts: {d['verdicts_total']} في {d['journal_span_days']} يوم "
@@ -140,7 +177,13 @@ def main():
           f"- ETA ‏200 حلقة BULL بمعدل Phase 2 ‏(37/746يوم): "
           f"{d['eta_years_bull_200_phase2']} سنة؛ 50 حلقة: "
           f"{d['eta_years_bull_50_phase2']} سنة",
-          f"- ETA بمعدل الجورنال المرصود: {d['eta_years_bull_200_journal_rate']} سنة",
+          f"- ETA بمعدل كل حلقات BULL في الجورنال (شامل المحجوبة بالتوقيت، "
+          f"سقف بافتراض مرور 100%، مش ETA البوابة): "
+          f"{d['eta_years_bull_200_journal_rate']} سنة",
+          f"- حلقات BULL عدّت البوابة فعليًا: "
+          f"{d['bull_passed_gate_episodes_all_history']} تاريخيًا؛ "
+          f"ETA ‏200 بالمعدل المرصود للمرور: "
+          f"{d['eta_years_bull_200_passed_rate'] if d['eta_years_bull_200_passed_rate'] is not None else 'غير معرّف (المعدل صفر)'}",
           f"- مضاعف الكون اللازم لـ200 في سنة: x{d['universe_multiplier_for_200_in_1y']}"
           f" / سنتين: x{d['universe_multiplier_for_200_in_2y']} "
           f"(تغيير الكون = K جديد + epoch جديد، قرار مالك)",
