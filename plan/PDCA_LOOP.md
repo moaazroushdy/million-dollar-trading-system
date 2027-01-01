@@ -1786,3 +1786,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   02:02+02:03Z healed (20168->20170 rows, gaps 0); selftest 18/18;
   no metric moved. Genuinely absent OKX minutes re-probe once per
   process. K=48, no gate change.
+
+## Atomic equity state (cycle 170, 2027-01-01)
+- equity_tracker writes STATE/REPORT via _atomic_write (tmp+replace);
+  _load_prev_state tolerates missing/corrupt/non-dict ({} + declared
+  print, rebuild from signals.jsonl, closed alerts may re-fire once).
+  A mid-write kill no longer truncates equity_100.json into a permanent
+  load crash. Selftest 23/23, live $96.68 unchanged, suite 15/15. K=48.
