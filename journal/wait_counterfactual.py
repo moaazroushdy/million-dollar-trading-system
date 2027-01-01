@@ -27,6 +27,30 @@ OUT_AR = J / "WAIT_COUNTERFACTUAL_AR.md"
 EPISODE_GAP_MS = 4 * 3600_000
 STALE_OPEN_H = 24.0  # cycle 40: declared entry-validity horizon
 
+def parse_signals(text):
+    # Cycle 174: one truncated tail line (kill mid-append) must degrade
+    # to a counted, alerted skip, never a silent ledger shrink.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
+
+def is_gate_blocked_wait(w):
+    """Cycle 70: only a real gate-blocked candidate is counterfactual
+    evidence. DEGRADED abstain WAITs (null direction/levels, cycle-63
+    schema) were counted as episodes with INVALID_SIGNAL, provisional
+    forever. Pure predicate; changes no gate."""
+    return ((w.get("direction") or "").upper() in ("LONG", "SHORT")
+            and w.get("entry_zone") is not None
+            and w.get("stop") is not None
+            and not w.get("degraded"))
+
 
 def is_stale_open(status, age_h):
     """OPEN/PENDING beyond 24h: provisional that may never settle
@@ -54,15 +78,13 @@ def assign_episodes(waits):
 
 
 def main():
-    waits = []
-    for line in SIGNALS.read_text().splitlines():
-        try:
-            d = json.loads(line)
-        except Exception:
-            continue
-        if d.get("verdict") == "WAIT":
-            waits.append(d)
+    parsed, bad = parse_signals(SIGNALS.read_text())
+    if bad:
+        print(f"ALERT wait_counterfactual: {bad} unparsable signals.jsonl line(s) skipped")
+    waits = [d for d in parsed if d.get("verdict") == "WAIT"]
     waits.sort(key=lambda d: d.get("ts_utc") or "")
+    invalid = [w for w in waits if not is_gate_blocked_wait(w)]
+    waits = [w for w in waits if is_gate_blocked_wait(w)]
     assign_episodes(waits)
     now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
     rows = []
@@ -91,7 +113,9 @@ def main():
     closed = [r for r in rows if r["cf_status"].startswith("CLOSED")]
     ep_closed = [r for r in closed if r["episode_first"]]
     agg = {
-        "wait_signals": len(rows),
+        "wait_signals": len(rows) + len(invalid),
+        "gate_blocked_waits": len(rows),
+        "invalid_degraded_waits": len(invalid),
         "episodes": (max(r["episode"] for r in rows) + 1) if rows else 0,
         "cf_closed": len(closed),
         "cf_sum_r_per_signal": round(sum(r["cf_r_multiple"] or 0 for r in closed), 4),
@@ -101,11 +125,17 @@ def main():
         "cf_stale_open": sum(1 for r in rows if r["stale_open"]),
     }
     out = {"generated_utc": datetime.now(timezone.utc).isoformat(),
-           "paper_unproven": True, "aggregate": agg, "waits": rows}
+           "paper_unproven": True, "aggregate": agg, "waits": rows,
+           "unparsable_lines": bad,
+           "invalid_rows": [{"ts_utc": w.get("ts_utc"),
+                             "symbol": w.get("symbol"),
+                             "key_reason": w.get("key_reason")}
+                            for w in invalid]}
     OUT_JSON.write_text(json.dumps(out, indent=1, ensure_ascii=False))
     lines = ["# سجل مضاد للواقع لإشارات WAIT المحجوبة ببوابة التوقيت (ورقي / غير مثبت)",
              f"- توليد: {out['generated_utc']} | إشارات WAIT: {agg['wait_signals']} "
-             f"في {agg['episodes']} حلقة (نفس الرمز والاتجاه خلال 4 ساعات = حلقة واحدة)",
+             f"(محجوبة فعلًا {agg['gate_blocked_waits']} في {agg['episodes']} حلقة، "
+             f"ومتدهورة/امتناع {agg['invalid_degraded_waits']} مش حلقات ولا دليل)",
              f"- لو اتاخدت: مقفولة {agg['cf_closed']}، مجموع R لكل إشارة "
              f"{agg['cf_sum_r_per_signal']:+.3f}، ولكل حلقة (أول إشارة فقط) "
              f"{agg['cf_sum_r_per_episode_first']:+.3f} — الإشارات المترابطة مش أدلة مستقلة"]
@@ -123,5 +153,33 @@ def main():
     return 0
 
 
+def selftest():
+    base = {"direction": "LONG", "entry_zone": [1.0, 1.1], "stop": 0.9}
+    cases = [
+        (is_gate_blocked_wait(base), True),
+        (is_gate_blocked_wait({**base, "direction": "short"}), True),
+        (is_gate_blocked_wait({**base, "direction": None}), False),
+        (is_gate_blocked_wait({**base, "entry_zone": None}), False),
+        (is_gate_blocked_wait({**base, "stop": None}), False),
+        (is_gate_blocked_wait({**base, "degraded": True}), False),
+        (is_gate_blocked_wait({"direction": None, "entry_zone": None,
+                               "stop": None, "degraded": True}), False),
+    ]
+    waits = [{"ts_utc": "2026-12-21T10:00:00Z", "symbol": "ETHUSDT",
+              "direction": "SHORT"},
+             {"ts_utc": "2026-12-21T11:00:00Z", "symbol": "ETHUSDT",
+              "direction": "SHORT"},
+             {"ts_utc": "2026-12-21T20:00:00Z", "symbol": "BTCUSDT",
+              "direction": "LONG"}]
+    assign_episodes(waits)
+    cases.append(([w["_episode"] for w in waits] == [0, 0, 1], True))
+    _r, _b = parse_signals('{"a": 1}\n\nnot json\n{"b": 2}\n{"c":')
+    cases.append((_r == [{"a": 1}, {"b": 2}] and _b == 2, True))
+    ok = all(got == want for got, want in cases)
+    print(f"SELFTEST wait_counterfactual {sum(g == w for g, w in cases)}"
+          f"/{len(cases)} {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(selftest() if "--selftest" in sys.argv else main())
