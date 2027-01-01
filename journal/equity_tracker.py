@@ -53,6 +53,29 @@ def _closed_hi_ms(now_ms=None):
     now = _now_ms() if now_ms is None else now_ms
     return (now // 60000) * 60000 - 60000
 
+def _atomic_write(path, text):
+    """Cycle 170: tmp + replace so a kill mid-write never truncates the
+    live file (same pattern as _disk_save for the candle cache)."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+def _load_prev_state(path=None):
+    """Previous equity state for closed-trade alert dedupe. Missing or
+    corrupt -> {} (cycle 170): state is recomputable from signals.jsonl,
+    so a truncated file must not freeze equity/alerts until manual
+    repair. After corruption, closed alerts may re-fire once."""
+    path = STATE if path is None else path
+    try:
+        d = json.loads(path.read_text())
+        return d if isinstance(d, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except Exception:
+        print(f"EQUITY_STATE_CORRUPT {path} -> rebuild from journal")
+        return {}
+
+
 def _disk_load(inst):
     """(lo, hi, rows) for inst from disk cache, or None. Corrupt = None."""
     try:
@@ -265,7 +288,7 @@ def stage_b_clock(closed_count, span_days, last_exit_utc, last_close_utc):
                      "a forecast; closure lag undercounts recent supply"}
 
 def main():
-    prev = json.loads(STATE.read_text()) if STATE.exists() else {}
+    prev = _load_prev_state()
     prev_closed = {t["id"] for t in prev.get("trades", []) if t["status"].startswith("CLOSED")}
     sigs, seen, closes = [], set(), []
     for line in SIGNALS.read_text().splitlines():
@@ -304,7 +327,7 @@ def main():
              "open_or_pending": len(trades) - len(closed),
              "stage_b_clock": clock,
              "updated_utc": datetime.now(timezone.utc).isoformat(), "trades": trades}
-    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2))
+    _atomic_write(STATE, json.dumps(state, ensure_ascii=False, indent=2))
     lines = ["# محفظة MaFin الورقية — بداية $100 (PAPER / UNPROVEN)", "",
              f"- الرصيد الحالي: **${balance:.2f}** | تراكمي: **${balance-START:+.2f}**",
              f"- صفقات مقفولة: {len(closed)} (رابحة {len(wins)}) | مفتوحة/منتظرة: {len(trades)-len(closed)}",
@@ -319,7 +342,7 @@ def main():
                      f"ستوب {t['stop']} TP1 {t['tp1']} TP2 {t['tp2']} | مخاطرة ${t.get('risk_usd','-')} "
                      f"حجم ${t.get('notional_usd','-')} ({t.get('leverage_x','-')}x) | "
                      f"نتيجة ${t.get('pnl_net_usd', t.get('unrealized_usd','-'))} | رصيد بعدها ${t.get('balance_after','-')}")
-    REPORT.write_text("\n".join(lines) + "\n")
+    _atomic_write(REPORT, "\n".join(lines) + "\n")
     for t in closed:
         if t["id"] not in prev_closed:
             print(f"ALERT_EQUITY_CLOSED {t['symbol']} {t['direction']} {t['status']} "
@@ -464,6 +487,21 @@ def selftest():
     ok.append(("clock_no_span", c["span_days"] is None and c["closed_per_day"] is None
                and c["eta_days_est"] is None))
     for name, passed in ok[-4:]:  # clock cases just appended
+        print(f"SELFTEST {name} {'PASS' if passed else 'FAIL'}")
+    # Cycle 170: atomic state write + corrupt-prev tolerance.
+    import tempfile as _tf
+    _d = Path(_tf.mkdtemp()); _p = _d / "equity_100.json"
+    _atomic_write(_p, '{"a": 1}')
+    ok.append(("atomic_write_content", json.loads(_p.read_text()) == {"a": 1}
+               and not list(_d.glob("*.tmp"))))
+    _atomic_write(_p, '{"a": 2}')
+    ok.append(("atomic_write_replace", _load_prev_state(_p) == {"a": 2}))
+    _p.write_text("{truncated")
+    ok.append(("prev_state_corrupt_rebuilds", _load_prev_state(_p) == {}))
+    ok.append(("prev_state_missing", _load_prev_state(_d / "nope.json") == {}))
+    _p.write_text("[1, 2]")
+    ok.append(("prev_state_nondict", _load_prev_state(_p) == {}))
+    for name, passed in ok[-5:]:
         print(f"SELFTEST {name} {'PASS' if passed else 'FAIL'}")
     print(f"SELFTEST {sum(p for _, p in ok)}/{len(ok)}")
     return 0 if all(p for _, p in ok) else 1
