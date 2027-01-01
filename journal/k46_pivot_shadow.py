@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equity_tracker import INST, fetch_1m, simulate
+from candidate_funnel import poisson_rate_eta_ci
 
 J = Path("/home/hatch/workspace/million-dollar-system/journal")
 SIGNALS = J / "signals.jsonl"
@@ -28,6 +29,19 @@ OUT_AR = J / "K46_PIVOT_SHADOW_AR.md"
 EPOCH_CLOSE = "2026-12-20T13:00:00Z"
 EPISODE_GAP_MS = 4 * 3600_000
 GATE_TRADES = 200
+
+def parse_signals(text):
+    # Cycle 174: one truncated tail line (kill mid-append) must degrade
+    # to a counted, alerted skip, never a silent ledger shrink.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
 
 
 def _ms(iso):
@@ -93,6 +107,34 @@ def aggregate(rows):
     }
 
 
+def accrual_clock(closed, span_days, target=GATE_TRADES):
+    """Pure (cycle 137). Clock for the K46 gate distance: blocked
+    episode-first CLOSED accrual per day over the forward span,
+    ETA to the remaining count, Garwood exact Poisson 95% CI
+    (candidate_funnel machinery, cycle 136). Closed 0 => ETA None
+    (rate 0, undefined), never 0; remaining 0 => ETA [0, 0].
+    Same-mix observed rate, not a forecast; closure lag makes the
+    closed-only rate a slight undercount."""
+    remaining = max(target - closed, 0)
+    rate = round(closed / span_days, 3) if span_days and span_days > 0 else None
+    rate_ci, eta_ci = poisson_rate_eta_ci(closed, remaining, span_days)
+    eta = (round(remaining * span_days / closed, 1)
+           if closed and span_days and span_days > 0 else None)
+    if remaining == 0:
+        eta = 0.0
+    return {
+        "span_days": round(span_days, 3) if span_days else None,
+        "closed_per_day": rate,
+        "rate_ci95_per_day": rate_ci,
+        "remaining": remaining,
+        "eta_days_est": eta,
+        "eta_ci95_days": eta_ci,
+        "basis": "blocked episode-first CLOSED only over epoch-to-last-"
+                 "journal-close span; same-mix observed rate, not a "
+                 "forecast; closure lag undercounts slightly",
+    }
+
+
 def selftest():
     base = {"symbol": "ETHUSDT", "direction": "LONG",
             "candle_close_utc": "2026-12-20T13:00:00Z",
@@ -100,6 +142,9 @@ def selftest():
             "verdict": "WAIT", "verdict_original": "TACTICAL GO",
             "timing_gate": "TIMING_PIVOT_FAIL", "pivot_clearance_atr": -1.2}
     cases = []
+    _r, _b = parse_signals('{"a": 1}\n\nnot json\n{"b": 2}\n{"c":')
+    cases.append(("parse_signals counted skip",
+                  _r == [{"a": 1}, {"b": 2}] and _b == 2))
     c = classify(base)
     cases.append(("blocked forward arm",
                   c["arm"] == "BLOCKED" and c["epoch"] == "forward"))
@@ -130,6 +175,24 @@ def selftest():
                           "expired_no_fill": 1, "provisional": 1}))
     cases.append(("empty aggregate",
                   aggregate([])["e_r"] is None and aggregate([])["closed"] == 0))
+    clock = accrual_clock(11, 7.573)
+    cases.append(("accrual clock rate/eta",
+                  clock["closed_per_day"] == 1.453
+                  and clock["remaining"] == 189
+                  and clock["eta_days_est"] == 130.1))
+    cases.append(("accrual clock Garwood CI contains point",
+                  clock["rate_ci95_per_day"] == [0.725, 2.599]
+                  and clock["eta_ci95_days"] == [72.7, 260.7]
+                  and clock["eta_ci95_days"][0] <= clock["eta_days_est"]
+                  <= clock["eta_ci95_days"][1]))
+    zero = accrual_clock(0, 7.573)
+    cases.append(("accrual clock zero closed eta None",
+                  zero["eta_days_est"] is None
+                  and zero["eta_ci95_days"][1] is None))
+    done = accrual_clock(200, 7.573)
+    cases.append(("accrual clock gate met eta zero",
+                  done["remaining"] == 0 and done["eta_days_est"] == 0.0
+                  and done["eta_ci95_days"] == [0.0, 0.0]))
     for name, ok in cases:
         print(("PASS " if ok else "FAIL ") + name)
     print(f"selftest {sum(ok for _, ok in cases)}/{len(cases)}")
@@ -139,12 +202,9 @@ def selftest():
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    raw = []
-    for line in SIGNALS.read_text().splitlines():
-        try:
-            raw.append(json.loads(line))
-        except Exception:
-            continue
+    raw, bad = parse_signals(SIGNALS.read_text())
+    if bad:
+        print(f"ALERT k46_pivot_shadow: {bad} unparsable signals.jsonl line(s) skipped")
     classified = [(r, classify(r)) for r in raw]
     classified = [(r, c) for r, c in classified if c]
     counts = {
@@ -174,14 +234,20 @@ def main():
             "episodes": sum(1 for r in arm_rows if r["episode_first"]),
         }
     blocked_closed = arms["BLOCKED"]["episode_first"]["closed"]
+    last_close = max((r.get("candle_close_utc") or "" for r in raw),
+                     default="")
+    span_days = ((_ms(last_close) - _ms(EPOCH_CLOSE)) / 86400_000
+                 if last_close else None)
+    clock = accrual_clock(blocked_closed, span_days)
     out = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "paper_unproven": True, "system": "MaFin-original", "k": 46,
         "spec": "plan/MAFIN_K46_FROZEN_SPEC.md", "epoch_close_gte": EPOCH_CLOSE,
-        "counts": counts, "arms": arms,
+        "counts": counts, "arms": arms, "unparsable_lines": bad,
         "gate": {"target_closed_episodes": GATE_TRADES,
                  "blocked_closed_episodes": blocked_closed,
                  "distance": GATE_TRADES - blocked_closed,
+                 "accrual_clock": clock,
                  "verdict": "MONITORING_ONLY_EDGE_NOT_PROVEN"},
         "rows": rows,
     }
@@ -199,6 +265,12 @@ def main():
         f"مجموع {b['sum_r']:+.3f}R",
         f"- ذراع اللي عدّوا (حلقة-أولى): مقفولة {p['closed']}، "
         f"E[R]={p['e_r']}، PF={p['pf']}، مجموع {p['sum_r']:+.3f}R",
+        f"- ساعة التراكم (cycle 137): مقفولة {blocked_closed} في "
+        f"{clock['span_days']} يوم = {clock['closed_per_day']}/يوم "
+        f"(CI95 {clock['rate_ci95_per_day']})؛ الباقي "
+        f"{clock['remaining']} => ETA ‏{clock['eta_days_est']} يوم "
+        f"(CI95 {clock['eta_ci95_days']} يوم) — معدل مرصود بنفس "
+        "الخلطة، مش توقع؛ المقفولة بس فالمعدل أقل شوية بسبب تأخر الإغلاق.",
         "- قياس فقط؛ لا تغيير بوابة ولا فلوس حقيقية قبل بوابة 200 صفقة "
         "forward وإعادة تسعير 1.5x تكاليف + تمويل + فجوة. الحافة غير مثبتة.",
     ]
@@ -207,6 +279,8 @@ def main():
           f"blocked_e_r={b['e_r']} passed_closed_episodes={p['closed']} "
           f"pre_spec_blocked={counts['pre_spec_blocked']} "
           f"pre_spec_passed={counts['pre_spec_passed']} "
+          f"eta_days={clock['eta_days_est']} "
+          f"eta_ci95={clock['eta_ci95_days']} "
           f"verdict=MONITORING_ONLY_EDGE_NOT_PROVEN")
     return 0
 
