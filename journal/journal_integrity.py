@@ -1888,11 +1888,27 @@ def selftest():
           "clears", pf["lag_alert_clears_after_utc"])
 
 
+def parse_signals(text):
+    # Cycle 173: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def main():
     if "--selftest" in sys.argv:
         selftest(); return
-    rows = [json.loads(l) for l in open(SIGNALS) if l.strip()]
+    rows, bad = parse_signals(open(SIGNALS).read())
     out = audit(rows, now=datetime.now(timezone.utc))
+    out["unparsable_lines"] = bad
+    if bad:
+        print(f"ALERT journal_integrity: {bad} unparsable signals.jsonl line(s) skipped")
     with open(os.path.join(HERE, "JOURNAL_INTEGRITY.json"), "w") as f:
         json.dump(out, f, indent=1)
     lines = ["# سلامة الجورنال — Journal Integrity (paper/unproven)", "",
