@@ -9,35 +9,18 @@ same as plan/entry_timing_sim.py). Definitions frozen in
 plan/PDCA_CYCLE29_PREFLIGHT.md. Paper/unproven; changes no signal, no gate.
 Outputs journal/TIMING_OUTCOMES.json + journal/TIMING_OUTCOMES_AR.md.
 """
-import json, statistics, sys, urllib.request
+import json, statistics, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 J = Path("/home/hatch/workspace/million-dollar-system/journal")
+sys.path.insert(0, str(J))
+from equity_tracker import fetch_1m  # cycle 167: shared disk-cached fetch
 EQUITY = J / "equity_100.json"
 OUT_JSON = J / "TIMING_OUTCOMES.json"
 OUT_AR = J / "TIMING_OUTCOMES_AR.md"
 INST = {"BTCUSDT": "BTC-USDT-SWAP", "ETHUSDT": "ETH-USDT-SWAP"}
 HORIZON_MS = 24 * 3600_000
-
-
-def fetch_1m(inst, start_ms, end_ms):
-    """OKX history-candles 1m, paged backwards from end_ms (as equity_tracker)."""
-    out, after = [], end_ms
-    while after > start_ms:
-        url = (f"https://www.okx.com/api/v5/market/history-candles?instId={inst}"
-               f"&bar=1m&after={after}&limit=300")
-        req = urllib.request.Request(url, headers={"User-Agent": "mafin-timing-outcomes"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.load(r).get("data") or []
-        if not data:
-            break
-        rows = [[int(x[0]), float(x[1]), float(x[2]), float(x[3]), float(x[4])] for x in data]
-        out += rows
-        after = min(r[0] for r in rows)
-        if len(rows) < 2:
-            break
-    return sorted([r for r in out if start_ms <= r[0] <= end_ms])
 
 
 def _ms(iso):
