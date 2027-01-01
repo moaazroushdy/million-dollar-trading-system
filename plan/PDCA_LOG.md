@@ -3413,3 +3413,20 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
   Report PDCA_CYCLE166_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
+- GitHub push DONE cycle 166: preflight/report 201, k48/candidate_funnel/PDCA_LOG 200 via custom.github Contents API.
+
+## Cycle 167 — 2027-01-01 ~10:54 EET (timing_outcomes shared fetch, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2438 verdicts, equity $96.68, 3 closed 0 open,
+  loop alive (+16 all STAND ASIDE). K48 unlocked 1, BULL LONG 1.
+  Turtle v17 background: closed 2/200, open 0, cum -1.5425 pod-R.
+- DO: timing_outcomes imports equity_tracker.fetch_1m (disk cache) instead
+  of own raw OKX paging. Standalone 13.71s -> 2.92s, suite step
+  11.64s -> 3.51s; equity selftest 14/14. Declared gate deviation:
+  candles_window_1m 1440 -> 1441 (old raw fetch dropped endpoint candle,
+  OKX after= exclusive; metrics identical, cached = spec-correct).
+  Suite 15/15 GREEN_WITH_ALERTS (residue only; total inflated by VM
+  contention load 3.45, funnel rerun 5.60s).
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE167_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
