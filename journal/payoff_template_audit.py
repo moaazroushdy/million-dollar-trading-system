@@ -97,13 +97,28 @@ def selftest():
     assert audit(rows4)["verdict"] == "RR_DISCRIMINATES_QUEUE_K_SPEC"
     print("SELFTEST 6/6 PASS")
 
+def parse_signals(text):
+    # Cycle 173: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    rows = [json.loads(l) for l in (J / "signals.jsonl").read_text().splitlines() if l.strip()]
+    rows, bad = parse_signals((J / "signals.jsonl").read_text())
+    if bad:
+        print(f"ALERT payoff_template_audit: {bad} unparsable signals.jsonl line(s) skipped")
     out = {"generated_utc": datetime.now(timezone.utc).isoformat(),
            "paper_unproven": True, "system": "MaFin-original", "k": 48,
-           "spec": "plan/PDCA_CYCLE50_PREFLIGHT.md", **audit(rows)}
+           "spec": "plan/PDCA_CYCLE50_PREFLIGHT.md", "unparsable_lines": bad, **audit(rows)}
     (J / "PAYOFF_TEMPLATE_AUDIT.json").write_text(json.dumps(out, indent=1))
     lines = ["# MaFin-original — planned-RR payoff-template audit (cycle 50, non-K)",
              f"Directional verdicts: {out['directional_n']}; unique rr_tp2: "
