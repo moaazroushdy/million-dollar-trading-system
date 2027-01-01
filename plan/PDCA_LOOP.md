@@ -1740,3 +1740,49 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   403, Kraken 200, Coinbase 200. Feed switch = candidate-
   population change = new K + K40/K46/K48 epoch reset, owner
   decision only; never silently swap candle source.
+
+## Journal revived, Coinbase POC gap (cycle 160, 2026-12-31)
+- OKX throttling lifted 2026-12-31 evening: runner (venv python
+  ~/workspace/ai-forecast-audit/venv/bin/python — system python3
+  lacks httpx and dies at orchestrator import before journalling)
+  wrote 8 STAND ASIDE verdicts, journal alive on original feed,
+  no K49 switch needed. Dec 29 22:15Z -> Dec 31 18:15Z hole is
+  permanent (catchup cap 4 slots/symbol); never backfill it.
+- journal/feed_coinbase.py POC (not wired): 31d fetch 2968 bars/
+  symbol, schema == OKX row, but real 105-min Coinbase hole
+  2026-12-19T16:15-18:00Z both symbols failed the frozen 0-gap
+  gate. Any future K49 must declare gap handling up front.
+
+## Gap ledger (cycle 161, 2026-12-31)
+- journal/gap_ledger.py (read-only, non-K): per-symbol missing 15m
+  slots interior+tail, gap episodes, lost-candidate upper bound =
+  missing x observed (WAIT+GO) rate (bound, not evidence). First
+  reading: 389 slots missing, largest 175/symbol (Dec29 22:30Z ->
+  Dec31 18:00Z), bound 8.37. The 15m loop runs only when a PDCA
+  cycle runs it; inter-cycle hours lose slots beyond cap-4 catch-up.
+  Cap widening rejected for now: bundle funding/basis are
+  current-time fields, wider backfill widens contamination.
+
+## Gap ledger in CHECK suite (cycle 162, 2027-01-01)
+- check_runner.py STEPS = 15, gap_ledger last (after journal_integrity):
+  permanent 15m slot loss refreshed + visible every CHECK cycle, not
+  only on manual run. Selftest asserts last/15 steps. Live 15/15
+  GREEN_WITH_ALERTS (gap residue only), signals md5 invariant. K=48.
+
+## Closed-candle disk cache (cycle 164, 2027-01-01)
+- equity_tracker.fetch_1m persists CLOSED 1m rows to
+  journal/candle_cache_1m.json (forming never cached, atomic replace,
+  corrupt = plain fetch, PDCA_NO_DISK_CACHE=1 opt-out); partial cover
+  fetches head/tail gaps only. Separate CHECK processes (wait_cf/k40/
+  k46) stop re-paging identical immutable history: live cold 12.07s ->
+  warm 0.04s, identical rows. Selftest 14/14. Verify step-time
+  collapse in next suite. K=48, no gate change.
+
+## Candle cache hole heal (cycle 168, 2027-01-01)
+- equity_tracker._fetch_1m_raw pages after=end_ms+1 (OKX after is
+  exclusive; aligned end candle was dropped). fetch_1m disk branch
+  heals interior missing-minute runs + aligned-hi endpoint hole by
+  fetching exactly those ranges. Live BTC hole 2027-01-01
+  02:02+02:03Z healed (20168->20170 rows, gaps 0); selftest 18/18;
+  no metric moved. Genuinely absent OKX minutes re-probe once per
+  process. K=48, no gate change.
