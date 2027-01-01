@@ -107,6 +107,26 @@ def fetch_1m(inst, start_ms, end_ms):
             gaps.append((lo, d_lo - 1))
         if hi > d_hi:
             gaps.append((max(lo, d_hi + 1), hi))
+        # Cycle 168: heal interior holes. A dropped aligned-end candle
+        # (pre-fix _fetch_1m_raw) left missing minutes inside [lo,hi]
+        # that outside-only gap logic could never recover (live BTC
+        # hole 2027-01-01 02:02+02:03Z). Fetch exactly the missing
+        # minute runs + an aligned-hi endpoint hole; genuinely absent
+        # OKX minutes are re-probed once per process, bounded.
+        present = {r[0] for r in d_rows}
+        if present:
+            run_start = None
+            t = min(present)
+            last = max(present)
+            while t <= last:
+                if t not in present and run_start is None:
+                    run_start = t
+                elif t in present and run_start is not None:
+                    gaps.append((run_start, t - 60000))
+                    run_start = None
+                t += 60000
+            if d_hi % 60000 == 0 and d_hi not in present:
+                gaps.append((d_hi, d_hi))
         merged = {r[0]: r for r in d_rows}
         for g_lo, g_hi in gaps:
             for r in _fetch_1m_raw(inst, g_lo, g_hi):
@@ -122,8 +142,14 @@ def fetch_1m(inst, start_ms, end_ms):
     return [r for r in rows if start_ms <= r[0] <= end_ms]
 
 def _fetch_1m_raw(inst, start_ms, end_ms):
-    """OKX history-candles 1m, paged backwards from end_ms. Returns sorted [ts,o,h,l,c]."""
-    out, after = [], end_ms
+    """OKX history-candles 1m, paged backwards from end_ms. Returns sorted [ts,o,h,l,c].
+
+    Cycle 168: OKX `after` is exclusive (records earlier than the
+    timestamp), so paging must start at end_ms+1 or an exactly-aligned
+    end candle is silently dropped (proven cycle 167/168)."""
+    if end_ms < start_ms:
+        return []
+    out, after = [], end_ms + 1
     while after > start_ms:
         url = (f"https://www.okx.com/api/v5/market/history-candles?instId={inst}"
                f"&bar=1m&after={after}&limit=300")
@@ -366,6 +392,28 @@ def selftest():
             ok.append(("disk_tail_only_fetch",
                        calls == [("BTC-USDT-SWAP", 600001, 720000)]
                        and f3[-1][0] == 720000 and len(f3) == 13))
+            # Cycle 168: interior + endpoint disk holes heal exactly.
+            CANDLE_CACHE.write_text(json.dumps({"BTC-USDT-SWAP": {
+                "lo": 0, "hi": 180000,
+                "rows": [[t, 1.0, 2.0, 0.5, 1.5]
+                         for t in (0, 60000, 180000)]}}))
+            _FETCH_CACHE.clear(); calls.clear()
+            f_hole = fetch_1m("BTC-USDT-SWAP", 0, 180000)
+            ok.append(("disk_interior_hole_heals",
+                       calls == [("BTC-USDT-SWAP", 120000, 120000)]
+                       and [r[0] for r in f_hole]
+                       == [0, 60000, 120000, 180000]))
+            CANDLE_CACHE.write_text(json.dumps({"BTC-USDT-SWAP": {
+                "lo": 0, "hi": 180000,
+                "rows": [[t, 1.0, 2.0, 0.5, 1.5]
+                         for t in (0, 60000, 120000)]}}))
+            _FETCH_CACHE.clear(); calls.clear()
+            f_end = fetch_1m("BTC-USDT-SWAP", 0, 120000)
+            saved3 = json.loads(CANDLE_CACHE.read_text())["BTC-USDT-SWAP"]
+            ok.append(("disk_endpoint_hole_heals",
+                       calls == [("BTC-USDT-SWAP", 180000, 180000)]
+                       and [r[0] for r in f_end] == [0, 60000, 120000]
+                       and max(r[0] for r in saved3["rows"]) == 180000))
             CANDLE_CACHE.write_text("{corrupt")
             _FETCH_CACHE.clear(); calls.clear()
             f4 = fetch_1m("BTC-USDT-SWAP", 0, 120000)  # fallback fetch
@@ -375,6 +423,28 @@ def selftest():
         finally:
             CANDLE_CACHE, _now_ms = real_cache, real_now
             os.environ.pop("PDCA_NO_DISK_CACHE", None)
+        # Cycle 168: raw fetch vs fake OKX (after-exclusive semantics).
+        import io
+        from urllib.parse import urlparse, parse_qs
+        dataset = list(range(0, 600001, 60000))
+        def fake_urlopen(req, timeout=None):
+            after = int(parse_qs(urlparse(req.full_url).query)["after"][0])
+            page = [t for t in dataset if t < after][-300:]
+            body = json.dumps({"data": [[str(t), "1", "2", "0.5", "1.5"]
+                                         for t in reversed(page)]})
+            class Resp(io.BytesIO):
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+            return Resp(body.encode())
+        real_urlopen = urllib.request.urlopen
+        urllib.request.urlopen = fake_urlopen
+        try:
+            raw = real("BTC-USDT-SWAP", 0, 600000)
+            ok.append(("raw_aligned_end_included",
+                       [r[0] for r in raw] == dataset))
+            ok.append(("raw_empty_range", real("BTC-USDT-SWAP", 60000, 0) == []))
+        finally:
+            urllib.request.urlopen = real_urlopen
     finally:
         _fetch_1m_raw = real
         _FETCH_CACHE.clear()
@@ -393,7 +463,7 @@ def selftest():
     c = stage_b_clock(3, None, None, None)
     ok.append(("clock_no_span", c["span_days"] is None and c["closed_per_day"] is None
                and c["eta_days_est"] is None))
-    for name, passed in ok[10:]:
+    for name, passed in ok[-4:]:  # clock cases just appended
         print(f"SELFTEST {name} {'PASS' if passed else 'FAIL'}")
     print(f"SELFTEST {sum(p for _, p in ok)}/{len(ok)}")
     return 0 if all(p for _, p in ok) else 1
