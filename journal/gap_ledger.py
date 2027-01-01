@@ -32,6 +32,19 @@ def episodes(missing):
     return [{"start": fmt(e["start"]), "end": fmt(e["end"]), "slots": e["slots"],
              "hours": round(e["slots"] * 0.25, 2)} for e in eps]
 
+def parse_signals(text):
+    # Cycle 172: one truncated tail line (kill mid-append) must degrade
+    # to a counted skip, never crash CHECK; count stays visible.
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            bad += 1
+    return rows, bad
+
 def build(rows, now):
     due = (now - timedelta(minutes=12)).replace(
         minute=(now - timedelta(minutes=12)).minute // 15 * 15,
@@ -101,13 +114,20 @@ def selftest():
     assert s["missing_tail_slots"] == 2, s              # due=slot7, have to 5
     assert d["observed_actionable_rate"] == 0.25
     assert s["lost_candidate_upper_bound"] == 1.0       # 4 missing x 0.25
+    r2, bad = parse_signals('{"a": 1}\nNOT JSON\n{"b": 2}\n{"trunc')
+    assert r2 == [{"a": 1}, {"b": 2}] and bad == 2, (r2, bad)
+    r3, bad3 = parse_signals("")
+    assert r3 == [] and bad3 == 0
     print("SELFTEST PASS gap_ledger")
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         selftest(); raise SystemExit(0)
-    rows = [json.loads(x) for x in (J / "signals.jsonl").read_text().splitlines() if x.strip()]
+    rows, bad = parse_signals((J / "signals.jsonl").read_text())
     d = build(rows, datetime.now(timezone.utc))
+    d["unparsable_lines"] = bad
+    if bad:
+        print(f"ALERT gap_ledger: {bad} unparsable signals.jsonl line(s) skipped")
     (J / "GAP_LEDGER.json").write_text(json.dumps(d, indent=2, ensure_ascii=False))
     (J / "GAP_LEDGER_AR.md").write_text(render_ar(d))
     print(json.dumps({k: d[k] for k in ("total_missing_slots",
