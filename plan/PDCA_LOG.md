@@ -3508,3 +3508,4 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
   Report PDCA_CYCLE172_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
+- GitHub push DONE cycle 172: preflight/report 201, candidate_funnel/gap_ledger/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
