@@ -1836,3 +1836,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   as bad with the existing ALERT; a 42/"x"/[1] line can no longer crash
   CHECK on r.get(). Selftests PASS, suite 15/15 ALL_GREEN, md5 invariant.
   K=48, no gate change.
+
+## Proximity history counted skip (cycle 178, 2027-01-02)
+- v17_proximity parse_history() -> (rows, bad): unparsable/non-dict/
+  key-missing v17_proximity_history.jsonl lines counted + ALERT +
+  unparsable_lines in V17_PROXIMITY.json; bare json.loads list-comp
+  crashed the CHECK step on a truncated tail. Selftest 7/7, suite
+  15/15 ALL_GREEN. K=48, no gate change.
