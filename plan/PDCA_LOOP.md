@@ -1829,3 +1829,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   slot verdict silently re-journalled as duplicate; non-dict JSON
   crashed the DO run. _signals_rows() -> (rows, bad), ALERT once per
   process when bad>0. Selftest PASS, live bad=0, suite 15/15. K=48.
+
+## Non-dict line counted skip (cycle 177, 2027-01-02)
+- Every signals.jsonl reader (10 parse_signals + check_status inline,
+  joining equity_tracker c175 + run_pdca_15m c176) counts non-dict JSON
+  as bad with the existing ALERT; a 42/"x"/[1] line can no longer crash
+  CHECK on r.get(). Selftests PASS, suite 15/15 ALL_GREEN, md5 invariant.
+  K=48, no gate change.
