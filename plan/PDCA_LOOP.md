@@ -1851,3 +1851,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   signals rows missing ts_utc counted in PIVOT_MARGIN_AUDIT.json.
   Bare json.load/cf["waits"]/s["ts_utc"] crashed the CHECK step.
   Selftest 14/14, live audit identical, suite 15/15 ALL_GREEN. K=48.
+
+## Timing upstream equity counted skip (cycle 180, 2027-01-02)
+- timing_outcomes load_closed() -> (valid, malformed, error):
+  missing/truncated/non-dict equity_100.json degrades to ALERT +
+  empty closed + NO_DATA verdict; malformed trade rows counted in
+  TIMING_OUTCOMES.json. Bare json.loads/t["status"] crashed the CHECK
+  step (6 probe crash modes). Selftest 12/12 (new), live timing
+  identical, suite 15/15 ALL_GREEN. K=48.
