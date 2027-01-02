@@ -1865,3 +1865,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   degrades to ALERT + NO_DATA + upstream_state_error, never crashes
   the CHECK step. Selftest 7/7, live identical, suite 15/15 ALL_GREEN.
   Every CHECK upstream reader now counted+alerted. K=48.
+
+## Alert surface corrupt-upstream guard (cycle 182, 2027-01-02)
+- check_status load_json() dict-or-None; equity unreadable alerts
+  (was silent {}); malformed trades/runner counters/integrity fields
+  degrade counted, parse_ts non-str -> None. 11 probe crash modes
+  closed; selftest 19/19, live identical. Post-patch suite hit OKX
+  403 on 3 unrelated steps (external). K=48, no gate change.
