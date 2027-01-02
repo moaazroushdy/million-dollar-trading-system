@@ -31,6 +31,26 @@ REPORT = J / "EQUITY_100_AR.md"
 START, RISK_PCT, COST_SIDE, MAX_LEV = 100.0, 0.01, 0.0007, 3.0
 INST = {"BTCUSDT": "BTC-USDT-SWAP", "ETHUSDT": "ETH-USDT-SWAP"}
 
+def parse_signals(text):
+    # Cycle 175: one truncated tail line (kill mid-append) must degrade
+    # to a counted, alerted skip, never a silent ledger shrink — this is
+    # the money ledger, a dropped GO line would shrink the balance with
+    # no trace. Non-dict JSON counts as bad too (would crash d.get()).
+    rows, bad = [], 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            d = json.loads(line)
+        except Exception:
+            bad += 1
+            continue
+        if isinstance(d, dict):
+            rows.append(d)
+        else:
+            bad += 1
+    return rows, bad
+
 def parse_zone(sig):
     nums = [float(x.replace(",", "")) for x in re.findall(r"[\d,]+\.\d+|[\d,]+", sig.get("entry_zone") or "")]
     nums = [n for n in nums if n > 0]
@@ -291,9 +311,10 @@ def main():
     prev = _load_prev_state()
     prev_closed = {t["id"] for t in prev.get("trades", []) if t["status"].startswith("CLOSED")}
     sigs, seen, closes = [], set(), []
-    for line in SIGNALS.read_text().splitlines():
-        try: d = json.loads(line)
-        except Exception: continue
+    rows, bad = parse_signals(SIGNALS.read_text())
+    if bad:
+        print(f"ALERT equity_tracker: {bad} unparsable signals.jsonl line(s) skipped")
+    for d in rows:
         if d.get("candle_close_utc"): closes.append(d["candle_close_utc"])
         if d.get("verdict") in ("GO", "TACTICAL GO"):
             k = (d.get("symbol"), d.get("candle_open_ms"))
@@ -325,6 +346,7 @@ def main():
              "cumulative_pnl_usd": round(balance - START, 2),
              "closed_trades": len(closed), "wins": len(wins),
              "open_or_pending": len(trades) - len(closed),
+             "unparsable_lines": bad,
              "stage_b_clock": clock,
              "updated_utc": datetime.now(timezone.utc).isoformat(), "trades": trades}
     _atomic_write(STATE, json.dumps(state, ensure_ascii=False, indent=2))
@@ -503,6 +525,13 @@ def selftest():
     ok.append(("prev_state_nondict", _load_prev_state(_p) == {}))
     for name, passed in ok[-5:]:
         print(f"SELFTEST {name} {'PASS' if passed else 'FAIL'}")
+    # Cycle 175: counted skip for unparsable / non-dict journal lines.
+    _rows, _bad = parse_signals(
+        '{"verdict": "GO"}\n\n{"verdict": "STAND ASIDE"}\n'
+        '{"verdict": "GO", "sym\nnot json\n[1, 2]\n')
+    ok.append(("parse_signals_counted_skip",
+               _bad == 3 and [r["verdict"] for r in _rows] == ["GO", "STAND ASIDE"]))
+    print(f"SELFTEST {ok[-1][0]} {'PASS' if ok[-1][1] else 'FAIL'}")
     print(f"SELFTEST {sum(p for _, p in ok)}/{len(ok)}")
     return 0 if all(p for _, p in ok) else 1
 
