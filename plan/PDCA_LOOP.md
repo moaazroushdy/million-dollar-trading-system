@@ -1872,3 +1872,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   degrade counted, parse_ts non-str -> None. 11 probe crash modes
   closed; selftest 19/19, live identical. Post-patch suite hit OKX
   403 on 3 unrelated steps (external). K=48, no gate change.
+
+## Suite runner spawn-error guard (cycle 183, 2027-01-02)
+- check_runner run_steps(): OSError/UnicodeDecodeError recorded as
+  failed step (SPAWN_ERROR + ALERT), suite continues and writes fresh
+  STEP_FAILURE instead of crashing over a stale ALL_GREEN
+  CHECK_SUITE.json; check_status alerts forwarded only when a list
+  (string char-split / dict keys closed). Selftest 16/16, suite
+  15/15 ALL_GREEN alerts 0. K=48, no gate change.
