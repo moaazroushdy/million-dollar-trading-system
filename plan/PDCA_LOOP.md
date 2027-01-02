@@ -1843,3 +1843,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   unparsable_lines in V17_PROXIMITY.json; bare json.loads list-comp
   crashed the CHECK step on a truncated tail. Selftest 7/7, suite
   15/15 ALL_GREEN. K=48, no gate change.
+
+## Pivot upstream JSON counted skip (cycle 179, 2027-01-02)
+- pivot_margin_audit load_waits() -> (valid, malformed, error):
+  missing/truncated/non-dict WAIT_COUNTERFACTUAL.json degrades to
+  ALERT + empty waits + NO_DATA verdict; malformed wait rows and
+  signals rows missing ts_utc counted in PIVOT_MARGIN_AUDIT.json.
+  Bare json.load/cf["waits"]/s["ts_utc"] crashed the CHECK step.
+  Selftest 14/14, live audit identical, suite 15/15 ALL_GREEN. K=48.
