@@ -49,9 +49,13 @@ def run_steps(steps, root: Path, runner=subprocess.run) -> list:
                         obj = json.loads(l)
                     except (ValueError, TypeError):
                         continue
-                    if isinstance(obj, dict):
+                    # Cycle 183: alerts must be a list — a string
+                    # char-split into per-character fake alerts, a
+                    # dict forwarded its keys.
+                    if isinstance(obj, dict) and isinstance(
+                            obj.get("alerts"), list):
                         alerts += [f"check_status: {a}"[:500]
-                                   for a in obj.get("alerts") or []
+                                   for a in obj["alerts"]
                                    if isinstance(a, str)]
             results.append({"step": name, "exit": p.returncode,
                             "duration_s": round(time.monotonic() - t0, 2),
@@ -62,6 +66,16 @@ def run_steps(steps, root: Path, runner=subprocess.run) -> list:
             results.append({"step": name, "exit": None, "last_line": "",
                             "duration_s": round(time.monotonic() - t0, 2),
                             "alert_lines": [], "stderr_tail": "TIMEOUT"})
+        except (OSError, UnicodeDecodeError) as e:
+            # Cycle 183: missing/renamed step file or non-UTF8 step
+            # output crashed the whole suite before CHECK_SUITE.json
+            # was rewritten, leaving a stale ALL_GREEN on disk.
+            # Record the failed step, keep going, fresh verdict.
+            results.append({"step": name, "exit": None, "last_line": "",
+                            "duration_s": round(time.monotonic() - t0, 2),
+                            "alert_lines": [f"ALERT {name} spawn/decode "
+                                            f"failed: {e}"[:500]],
+                            "stderr_tail": f"SPAWN_ERROR {e}"[-300:]})
     return results
 
 
@@ -122,6 +136,37 @@ def selftest() -> int:
                res3[1]["alert_lines"] == []))
     ok.append(("malformed_and_empty_alerts_ignored",
                res3[2]["alert_lines"] == []))
+    # Cycle 183: spawn/decode failure recorded, suite continues;
+    # non-list alerts never forwarded.
+    def spawn_fail_then_ok():
+        yield FileNotFoundError("no s1.py")
+        yield Fake(0, "OK2")
+    gen = spawn_fail_then_ok()
+    def flaky(*a, **k):
+        v = next(gen)
+        if isinstance(v, Exception):
+            raise v
+        return v
+    res4 = run_steps(["s1", "s2"], Path("."), runner=flaky)
+    ok.append(("spawn_error_recorded_suite_continues",
+               res4[0]["exit"] is None
+               and res4[0]["stderr_tail"].startswith("SPAWN_ERROR")
+               and len(res4[0]["alert_lines"]) == 1
+               and res4[1]["exit"] == 0
+               and res4[1]["last_line"] == "OK2"))
+    def decode_fail(*a, **k):
+        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")
+    res5 = run_steps(["s1"], Path("."), runner=decode_fail)
+    ok.append(("decode_error_recorded",
+               res5[0]["exit"] is None
+               and res5[0]["stderr_tail"].startswith("SPAWN_ERROR")))
+    seq6 = iter([Fake(0, '{"alerts": "cov low"}'),
+                 Fake(0, '{"alerts": {"cov": 1}}')])
+    res6 = run_steps(["check_status", "check_status"], Path("."),
+                     runner=lambda *a, **k: next(seq6))
+    ok.append(("non_list_alerts_not_forwarded",
+               res6[0]["alert_lines"] == []
+               and res6[1]["alert_lines"] == []))
     for name, passed in ok:
         print(f"SELFTEST {name} {'PASS' if passed else 'FAIL'}")
     print(f"SELFTEST {sum(p for _, p in ok)}/{len(ok)}")
