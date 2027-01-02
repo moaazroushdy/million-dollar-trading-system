@@ -3539,3 +3539,17 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Report PDCA_CYCLE174_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
 - GitHub push DONE cycle 174: preflight/report 201, 3 journal readers/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 175 — 2027-01-02 ~02:54 EET (equity ledger counted skip, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2568 verdicts, equity $96.68, 3 closed 0 open
+  (+18 all STAND ASIDE). Turtle v17 background: closed 2/200, open 1
+  (AVAX SHORT @5.413 entered 00:00Z), cum -1.5425 pod-R.
+- DO: equity_tracker was the last silent-skip signals reader (runs in
+  15m DO, missed cycles 172-174): parse_signals() counts unparsable +
+  non-dict lines, ALERT when >0, unparsable_lines in state JSON.
+  Selftest 24/24; live bad=0, $96.68 unchanged; suite 15/15 ALL_GREEN
+  22.39s alerts 0.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE175_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
