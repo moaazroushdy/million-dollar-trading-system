@@ -3577,3 +3577,16 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
   Report PDCA_CYCLE176_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
 - GitHub push DONE cycle 176: preflight/report 201, run_pdca_15m/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 177 — 2027-01-02 ~06:54 EET (non-dict line counted skip, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2602 verdicts, equity $96.68, 3 closed 0 open,
+  K40 BULL 0/200 forward_blocked 36. Turtle v17 background: 2/200, open 1.
+- DO: 10 parse_signals copies + check_status appended non-dict JSON with
+  bad=0 (equity c175/run_pdca c176 already counted it); first r.get()
+  crashed CHECK. Probe proved crash pre-patch; all 11 readers now
+  rows=1 bad=4 on mixed input, selftests PASS, suite 15/15 ALL_GREEN
+  23.84s alerts 0, signals md5 invariant.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE177_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
