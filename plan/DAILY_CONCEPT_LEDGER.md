@@ -17,3 +17,4 @@ Curriculum: expectancy vs win rate → payoff asymmetry → DSR/multiple testing
 | 2026-12-29 | Position sizing / R | BULL cell 1% risk $104.68/DD4.4% vs fixed $100 size $101.30/DD9.9%; stops 0.65-4.17% = fixed size risks 6.4x trade-to-trade — size=risk/stop, sizing amplifies edge, never creates it. |
 | 2026-12-31 | Drawdown | BULL maxDD 4.42%@1% (recovery +4.62%) vs ALL 14.21% (recovery +16.57%, underwater 134 records); paper -3.32% needs +3.43%, -50% needs +100% — recovery is asymmetric, DD is pain+time. (12-30 review missing, journal stale 41h) |
 | 2027-01-01 | Bootstrap confidence | BULL executed n=40 E+0.118R but CI95 [-0.161,+0.390] crosses zero, P(E<=0)~20%, need n~355 to resolve — resampling measures fragility, never creates edge. |
+| 2027-01-02 | Survivorship | 92/252 GO signals INVALID_GEOMETRY excluded (E -0.061R/160 vs -0.404R if -1R each); LINK +0.197R alone vs -0.061R all 12 — ask who is missing from the picture. |
