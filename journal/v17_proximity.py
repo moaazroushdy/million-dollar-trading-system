@@ -63,6 +63,26 @@ def history_rows(rows):
                  channel_lo=r["channel_lo"]) for r in rows]
 
 
+def parse_history(text):
+    """(rows, bad): unparsable / non-dict / key-missing history lines are
+    counted skips, never a CHECK crash (cycle 178, cf. signals c172-177)."""
+    rows, bad = [], 0
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            bad += 1
+            continue
+        if isinstance(d, dict) and "symbol" in d and "last_bar" in d:
+            rows.append(d)
+        else:
+            bad += 1
+    return rows, bad
+
+
 def merge_history(existing, new):
     """Pure: append new rows whose (symbol,last_bar) is unseen.
     Returns (merged, appended_count). Idempotent on re-run."""
@@ -138,7 +158,12 @@ def selftest():
     assert history_summary([]) == dict(rows=0, bars_covered=0, near_rows=0,
                                        near_episodes=0,
                                        min_nearest_atr=None)
-    print("SELFTEST OK 6/6")
+    # cycle 178: bad history lines counted, never crash
+    rows, bad = parse_history(
+        '{"symbol":"LTC","last_bar":"2027-01-02T00:00:00+00:00"}\n'
+        '{"symbol":"ETH","last_b\n42\n"x"\n{"foo":1}\n\n')
+    assert len(rows) == 1 and bad == 4, (rows, bad)
+    print("SELFTEST OK 7/7")
 
 
 def main():
@@ -156,10 +181,12 @@ def main():
         except Exception as e:  # never silent
             errors[sym] = str(e)
     rows.sort(key=lambda r: r["nearest_atr"])
-    existing = []
+    existing, bad = [], 0
     if HISTORY_F.exists():
-        existing = [json.loads(x) for x in
-                    HISTORY_F.read_text().splitlines() if x.strip()]
+        existing, bad = parse_history(HISTORY_F.read_text())
+    if bad:
+        print(f"ALERT v17_proximity_history.jsonl: {bad} unparsable "
+              f"line(s) skipped (counted, cycle 178)")
     merged, appended = merge_history(existing, history_rows(rows))
     if appended:
         with HISTORY_F.open("a") as f:
@@ -169,7 +196,8 @@ def main():
                paper_unproven=True, entry_channel_bars=ENTRY_N,
                near_atr_display_only=NEAR_ATR, symbols=rows, errors=errors,
                history=dict(**history_summary(merged),
-                            appended_this_run=appended))
+                            appended_this_run=appended,
+                            unparsable_lines=bad))
     (BASE / "V17_PROXIMITY.json").write_text(json.dumps(doc, indent=1))
     lines = ["# قرب اختراق v17 (Stage B — ورقي/غير مثبت)", "",
              f"اتولد: {doc['generated_utc']} — قناة دخول 120 شمعة 4H، "
