@@ -1859,3 +1859,9 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   TIMING_OUTCOMES.json. Bare json.loads/t["status"] crashed the CHECK
   step (6 probe crash modes). Selftest 12/12 (new), live timing
   identical, suite 15/15 ALL_GREEN. K=48.
+
+## Stage B pacing state guard (cycle 181, 2027-01-02)
+- stage_b_pacing load_state(): truncated/non-dict/malformed v17 state
+  degrades to ALERT + NO_DATA + upstream_state_error, never crashes
+  the CHECK step. Selftest 7/7, live identical, suite 15/15 ALL_GREEN.
+  Every CHECK upstream reader now counted+alerted. K=48.
