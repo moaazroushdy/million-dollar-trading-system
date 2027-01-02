@@ -46,7 +46,13 @@ def build(root: Path, now: datetime) -> dict:
             line = line.strip()
             if line:
                 try:
-                    rows.append(json.loads(line))
+                    d = json.loads(line)
+                    # Cycle 177: non-dict JSON = unparsable for verdicts
+                    # (would crash r.get() below, cf. equity c175).
+                    if isinstance(d, dict):
+                        rows.append(d)
+                    else:
+                        alerts.append("signals.jsonl: unparsable line")
                 except json.JSONDecodeError:
                     alerts.append("signals.jsonl: unparsable line")
     verdicts = Counter(r.get("verdict", "?") for r in rows)
