@@ -229,7 +229,13 @@ def parse_signals(text):
         if not line.strip():
             continue
         try:
-            rows.append(json.loads(line))
+            d = json.loads(line)
+            # Cycle 177: non-dict JSON counts as bad too
+            # (would crash r.get() downstream, cf. equity c175).
+            if isinstance(d, dict):
+                rows.append(d)
+            else:
+                bad += 1
         except Exception:
             bad += 1
     return rows, bad
