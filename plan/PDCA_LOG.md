@@ -3605,3 +3605,20 @@ Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
 - ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
   Report PDCA_CYCLE178_REPORT.md. K=48, paper only, edge NOT proven,
   ai_forecast pushes ZERO.
+- GitHub push DONE cycle 178: preflight/report 201, v17_proximity/PDCA_LOG/PDCA_LOOP 200 via custom.github Contents API.
+
+## Cycle 179 — 2027-01-02 ~10:54 EET (pivot upstream JSON counted skip, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2634 verdicts, equity $96.68, 3 closed 0 open,
+  K40 BULL 0/200, K46 blocked 14/200, K48 unlocked 1. Turtle v17
+  background: 2/200, open 1 (AVAX SHORT), cum -1.5425 pod-R.
+- DO: pivot_margin_audit bare json.load WAIT_COUNTERFACTUAL.json +
+  cf["waits"] + s["ts_utc"] (CHECK reader cycles 172-178 missed):
+  truncated upstream/missing key/row keys crashed step. load_waits()
+  -> ALERT + NO_DATA + counted malformed; duplicate-ts count bug
+  caught live and fixed (missing_ts 2->0 true). Probe 4 crash modes,
+  selftest 14/14, live audit fields identical (18 eps, BINARY_VETO),
+  suite 15/15 ALL_GREEN 26.79s alerts 0, signals md5 invariant.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE179_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
