@@ -1814,3 +1814,11 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   (try/except: continue). Now parse_signals() -> (rows, bad) with
   unparsable_lines in output JSON + ALERT when >0, same law as cycles
   172-173. Selftests 12/12, 13/13, 9/9; suite 15/15 ALL_GREEN. K=48.
+
+## Equity ledger counted skip (cycle 175, 2027-01-02)
+- equity_tracker.main() was the last silent-skip signals.jsonl reader
+  (15m DO run, not a CHECK suite step): unparsable lines vanished via
+  try/except: continue, so a truncated GO line would shrink the $100
+  paper balance untraced; non-dict JSON crashed d.get(). Now
+  parse_signals() -> (rows, bad), ALERT when >0, unparsable_lines in
+  equity_100.json. Selftest 24/24, live bad=0 $96.68, suite 15/15. K=48.
