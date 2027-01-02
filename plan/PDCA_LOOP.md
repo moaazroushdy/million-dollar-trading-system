@@ -1822,3 +1822,10 @@ Backtest-positive != edge-proven; forward 0/200 decides. Paper only.
   paper balance untraced; non-dict JSON crashed d.get(). Now
   parse_signals() -> (rows, bad), ALERT when >0, unparsable_lines in
   equity_100.json. Selftest 24/24, live bad=0 $96.68, suite 15/15. K=48.
+
+## Dedup guard counted skip (cycle 176, 2027-01-02)
+- run_pdca_15m.already() was the last silent-skip signals reader (DO
+  path, not CHECK suite): unparsable lines vanished, so a truncated
+  slot verdict silently re-journalled as duplicate; non-dict JSON
+  crashed the DO run. _signals_rows() -> (rows, bad), ALERT once per
+  process when bad>0. Selftest PASS, live bad=0, suite 15/15. K=48.
