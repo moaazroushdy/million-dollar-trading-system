@@ -3561,3 +3561,18 @@ Skills: btc-trading-masters + quant-strategy-audit + entry-timing-masters + boun
 - TAKEN: none. MISSED: 1 episode ETH SHORT 2027-01-01 06:00Z pivot-blocked (clearance -2.2897 ATR, stop 5.578 ATR), cf +1.179R TP2 — block correct ex-ante, counterfactual not profit.
 - BACKTEST: Phase 2 survivorship — 252 GO, 160 scored E-0.061R, 92 INVALID_GEOMETRY excluded (36.5%); bounds E-0.039R (excluded=0) to E-0.404R (excluded=-1R); LINK +0.197R alone vs -0.061R all 12. Mined, edge NOT proven, no K.
 - ACT: no strategy change, evidence insufficient; report invalid/no-fill counts beside E always. Concept: survivorship. Video 155s in goals files daily-2027-01-02. Paper only, ai_forecast pushes ZERO.
+
+## Cycle 176 — 2027-01-02 ~04:54 EET (dedup guard counted skip, non-K, K=48)
+Skills: btc-trading-masters + quant-strategy-audit + thinking-project-pipeline.
+- CHECK MaFin-original: 2586 verdicts, equity $96.68, 3 closed 0 open
+  (+18: 16 STAND ASIDE + 2 FAILURE OKX 01:00Z, catch-up backfilled).
+  Turtle v17 background: closed 2/200, open 1 (AVAX SHORT), cum -1.5425 pod-R.
+- DO: run_pdca_15m.already() was the last silent-skip signals reader
+  (DO path, missed cycles 172-175): truncated slot verdict = silent
+  duplicate re-journal, non-dict line = DO crash. _signals_rows()
+  counts unparsable + non-dict, ALERT once/process; dedup semantics
+  unchanged. Selftest PASS (bad=3 case), live bad=0, md5 invariant;
+  suite 15/15 ALL_GREEN 23.46s alerts 0.
+- ACT: adopted; no strategy/feed/gate/epoch change, K49 parked.
+  Report PDCA_CYCLE176_REPORT.md. K=48, paper only, edge NOT proven,
+  ai_forecast pushes ZERO.
