@@ -18,7 +18,9 @@ TIMING_FIELDS = ["pivot_clearance_atr", "stop_atr"]
 
 
 def parse_ts(s):
-    if not s:
+    # Cycle 182: non-str ts (int/list/dict from corrupt upstream) crashed
+    # on s.replace — unparsable means None, never crash the alert surface.
+    if not isinstance(s, str) or not s:
         return None
     try:
         return datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -31,10 +33,18 @@ def age_min(ts, now):
 
 
 def load_json(p):
+    # Cycle 182: dict-or-None. A valid-JSON list/int root used to pass
+    # through and crash every .get() caller; non-dict = unparsable, so
+    # the existing missing/unparsable alerts fire instead.
     try:
-        return json.loads(Path(p).read_text())
+        d = json.loads(Path(p).read_text())
     except Exception:
         return None
+    return d if isinstance(d, dict) else None
+
+
+def _len_or_0(v):
+    return len(v) if isinstance(v, (dict, list)) else 0
 
 
 def build(root: Path, now: datetime) -> dict:
@@ -70,13 +80,27 @@ def build(root: Path, now: datetime) -> dict:
     if go_missing:
         alerts.append(f"{go_missing}/{len(go_rows)} GO verdicts missing timing fields")
 
-    eq = load_json(root / "equity_100.json") or {}
+    eq = load_json(root / "equity_100.json")
+    if eq is None:
+        # Cycle 182: equity unreadable was silent {} — MaFin-original
+        # balance vanishing must alert on the designated surface.
+        alerts.append("equity_100.json missing/unparsable/non-dict "
+                      "(MaFin-original equity unreadable)")
+        eq = {}
+    _trades = eq.get("trades", [])
+    eq_trades = ([t for t in _trades if isinstance(t, dict)]
+                 if isinstance(_trades, list) else [])
+    _bad_trades = (len(_trades) - len(eq_trades)
+                   if isinstance(_trades, list) else 1)
+    if _bad_trades:
+        alerts.append(f"equity_100.json: {_bad_trades} malformed "
+                      f"trade row(s)")
     # Cycle 40: stale-open visibility (display only, no alert — a legit
     # long open must not become a permanent false alarm, cf. cycle 39).
     # simulate() has no time exit, so OPEN/PENDING >24h (entry-validity
     # horizon) may never settle; count it so the decision is evidenced.
     equity_stale_open = sum(
-        1 for t in eq.get("trades", [])
+        1 for t in eq_trades
         if t.get("status") in ("OPEN", "PENDING_ENTRY")
         and (age_min(parse_ts(t.get("signal_ts_utc")), now) or 0) > 24 * 60)
     runners = {}
@@ -95,9 +119,20 @@ def build(root: Path, now: datetime) -> dict:
         # (archived data loss), and its age is still reported below.
         if name == "v17_background" and (a is None or a > 300):
             alerts.append(f"{name} stale: last run {a} min ago (>300)")
+        # Cycle 182: type-corrupt counters crashed len()/200-closed.
+        _closed = st.get("closed_trades", 0)
+        if not isinstance(_closed, int) or isinstance(_closed, bool):
+            alerts.append(f"{name}: closed_trades malformed "
+                          f"({type(_closed).__name__})")
+            _closed = 0
+        _open = st.get("open_positions", [])
+        if not isinstance(_open, list):
+            alerts.append(f"{name}: open_positions malformed "
+                          f"({type(_open).__name__})")
+            _open = []
         runners[name] = {
-            "closed_trades": st.get("closed_trades", 0),
-            "open_positions": len(st.get("open_positions", [])),
+            "closed_trades": _closed,
+            "open_positions": len(_open),
             "cum_pod_r": st.get("cum_pod_r", 0.0),
             "last_run_age_min": a,
             "processed_signal_bars": st.get("processed_signal_bars", {}),
@@ -127,12 +162,17 @@ def build(root: Path, now: datetime) -> dict:
                       "(run journal_integrity.py before check_status.py)")
     else:
         gen_age = age_min(parse_ts((integ or {}).get("generated_utc")), now)
-        coverages = [v.get("coverage_pct") for v in
-                     (post_fix.get("per_symbol") or {}).values()
+        # Cycle 182: per_symbol/lag type-corruption crashed .values()/.get().
+        per_symbol = post_fix.get("per_symbol")
+        if not isinstance(per_symbol, dict):
+            per_symbol = {}
+        coverages = [v.get("coverage_pct") for v in per_symbol.values()
                      if isinstance(v, dict)
                      and isinstance(v.get("coverage_pct"), (int, float))]
         min_cov = min(coverages) if coverages else None
-        lag = post_fix.get("lag") or {}
+        lag = post_fix.get("lag")
+        if not isinstance(lag, dict):
+            lag = {}
         integrity_post_fix = {
             "generated_age_min": gen_age,
             "min_coverage_pct": min_cov,
@@ -154,14 +194,15 @@ def build(root: Path, now: datetime) -> dict:
                 post_fix.get("coverage_alert_clears_after_utc"),
             "missing_slot_closes": {
                 s: v.get("missing_slot_closes")
-                for s, v in (post_fix.get("per_symbol") or {}).items()
+                for s, v in per_symbol.items()
                 if isinstance(v, dict)},
             # Cycle 61: actionable duplicate verdict slots (>=2
             # non-FAILURE rows/slot); repair pairs excluded upstream.
-            "duplicates_actionable":
-                len((integ or {}).get("duplicates_actionable") or {}),
-            "duplicates_repair_pairs":
-                len((integ or {}).get("duplicates_repair_pairs") or {}),
+            # Cycle 182: len() on type-corrupt duplicate fields crashed.
+            "duplicates_actionable": _len_or_0(
+                (integ or {}).get("duplicates_actionable")),
+            "duplicates_repair_pairs": _len_or_0(
+                (integ or {}).get("duplicates_repair_pairs")),
             # Cycle 64: rows-behind staleness. Age>180m alone let a
             # 116m-old integrity file (16 rows / 2h behind the live
             # journal) pass silently; >8 rows = >1h uncovered.
@@ -196,7 +237,8 @@ def build(root: Path, now: datetime) -> dict:
                           f"{integrity_post_fix['coverage_alert_clears_after_utc']})")
         # Cycle 59: forward TAIL_GAP only (dead runner invisible to
         # anchored coverage); other legacy alerts stay unforwarded.
-        for a in (integ or {}).get("current_alerts") or []:
+        _cur = (integ or {}).get("current_alerts")
+        for a in _cur if isinstance(_cur, list) else []:
             if str(a).startswith("TAIL_GAP"):
                 alerts.append(f"journal {a} (runner tail stale)")
         if not isinstance(lag.get("p95_min"), (int, float)) \
@@ -270,6 +312,29 @@ def selftest():
     md = render_md(st)
     checks = ["MaFin الأصلي" in md, "خلفية فقط" in md,
               "الأساسي" not in md, "primary" not in md.lower()]
+    # Cycle 182: corrupt-upstream fixtures must degrade, never crash.
+    import tempfile
+    _now = datetime.now(timezone.utc)
+    _cases = [
+        {"equity_100.json": "[1]"},
+        {"equity_100.json": '{"trades": [42]}'},
+        {"turtle_v17_state.json": "[1]"},
+        {"turtle_v17_state.json": '{"open_positions": 5, "closed_trades": 2}'},
+        {"turtle_v17_state.json": '{"open_positions": [], "closed_trades": "2"}'},
+        {"JOURNAL_INTEGRITY.json": "[1]"},
+        {"JOURNAL_INTEGRITY.json": '{"post_fix": {"per_symbol": [1], "lag": {}}}'},
+        {"JOURNAL_INTEGRITY.json": '{"post_fix": {"per_symbol": {}, "lag": [1]}}'},
+        {"JOURNAL_INTEGRITY.json": '{"post_fix": {"per_symbol": {}, "lag": {}}, "duplicates_actionable": 3}'},
+        {"JOURNAL_INTEGRITY.json": '{"post_fix": {"per_symbol": {}, "lag": {}}, "current_alerts": 3}'},
+    ]
+    for _files in _cases:
+        with tempfile.TemporaryDirectory() as _td:
+            for _fn, _content in _files.items():
+                Path(_td, _fn).write_text(_content)
+            _st = build(Path(_td), _now)
+            checks.append(isinstance(_st.get("alerts"), list)
+                          and len(_st["alerts"]) > 0)
+    checks.append(parse_ts(123) is None and parse_ts(["x"]) is None)
     live = build(Path(__file__).parent, datetime.now(timezone.utc))
     checks += [live.get("stage_b_role") == "v17_background",
                "stage_b_primary" not in live,
