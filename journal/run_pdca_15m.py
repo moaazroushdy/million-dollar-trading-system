@@ -50,14 +50,42 @@ def journal(row):
     with open(J / "signals.jsonl", "a") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-def already(sym, candle_ms):
+_journal_bad_alerted = False
+
+def _signals_rows():
+    """(rows, bad): parsable dict rows + counted unparsable/non-dict lines.
+
+    Cycle 176: already() was the last silent-skip signals reader — a
+    truncated line that WAS a slot's verdict made dedup return False
+    (duplicate re-journal), and a non-dict line crashed the DO run on
+    r.get(). Count bad lines and ALERT once per process, same counted
+    degradation as every CHECK reader + equity ledger (cycles 172-175).
+    """
+    global _journal_bad_alerted
     p = J / "signals.jsonl"
-    if not p.exists(): return False
+    if not p.exists(): return [], 0
+    rows, bad = [], 0
     for line in p.read_text().splitlines():
+        if not line.strip():
+            continue
         try:
             r = json.loads(line)
         except Exception:
+            bad += 1
             continue
+        if not isinstance(r, dict):
+            bad += 1
+            continue
+        rows.append(r)
+    if bad and not _journal_bad_alerted:
+        _journal_bad_alerted = True
+        print(f"ALERT signals.jsonl unparsable_lines={bad} "
+              f"(dedup guard degraded, cycle 176)", flush=True)
+    return rows, bad
+
+def already(sym, candle_ms):
+    rows, _bad = _signals_rows()
+    for r in rows:
         if r.get("symbol") == sym and r.get("candle_open_ms") == candle_ms and r.get("verdict") != "FAILURE":
             return True
     return False
@@ -484,7 +512,29 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
         _atomic_write(_ap, '{"a": 2}')
         assert _ap.read_text() == '{"a": 2}'
         assert list(Path(_td).glob("*.tmp*")) == []
-    print("SELFTEST PASS align/merge/threadcap/degraded/atomic")
+        # Cycle 176: dedup guard counted skip (truncated/junk/non-dict).
+        _old_j = J
+        try:
+            J = Path(_td)
+            assert _signals_rows() == ([], 0)  # missing file
+            (J / "signals.jsonl").write_text("\n".join([
+                json.dumps({"symbol": "BTCUSDT", "candle_open_ms": 111,
+                            "verdict": "STAND ASIDE"}),
+                json.dumps({"symbol": "ETHUSDT", "candle_open_ms": 222,
+                            "verdict": "FAILURE"}),
+                '{"symbol": "BTCUSDT", "candle_open_ms": 333, "verd',
+                "not json at all",
+                "[1, 2, 3]",
+                "",
+            ]) + "\n")
+            _rows, _bad = _signals_rows()
+            assert len(_rows) == 2 and _bad == 3, (_rows, _bad)
+            assert already("BTCUSDT", 111) is True
+            assert already("ETHUSDT", 222) is False  # FAILURE never dedups
+            assert already("BTCUSDT", 333) is False  # truncated = not counted
+        finally:
+            J = _old_j
+    print("SELFTEST PASS align/merge/threadcap/degraded/atomic/dedup")
     sys.exit(0)
 
 if __name__ == "__main__":
