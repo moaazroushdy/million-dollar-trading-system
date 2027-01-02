@@ -75,7 +75,28 @@ def selftest():
     assert r["sensitivity_pass_episodes"]["-0.5"] == 1
     assert verdict(0.5).startswith("MARGINAL") and verdict(0.25).startswith("BINARY")
     assert verdict(0.4) == "MIXED" and bucket(0.5) == "near" and bucket(1.5) == "mid"
-    print("SELFTEST 8/8 PASS")
+    # Cycle 179: load_waits upstream hardening
+    import tempfile
+    def _lw(text):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            f.write(text); p = f.name
+        try:
+            return load_waits(p)
+        finally:
+            os.unlink(p)
+    v, m, e = _lw('{"waits": [{"ts_utc":"a","symbol":"ETHUSDT","direction":"SHORT"},'
+                  ' {"ts_utc":"b"}, 42]}')
+    assert len(v) == 1 and m == 2 and e is None
+    v, m, e = _lw('{"waits": [{"ts_utc": "a"')  # truncated mid-write
+    assert v == [] and m == 0 and e and "JSONDecodeError" in e
+    v, m, e = _lw('{"x": 1}')
+    assert v == [] and e
+    v, m, e = _lw('[1, 2]')
+    assert v == [] and e
+    v, m, e = load_waits(os.path.join(HERE, "NO_SUCH_FILE_cycle179.json"))
+    assert v == [] and e and "FileNotFoundError" in e
+    assert audit([], {})["verdict"] == "NO_DATA"
+    print("SELFTEST 14/14 PASS")
 
 def parse_signals(text):
     # Cycle 173: one truncated tail line (kill mid-append) must degrade
@@ -96,16 +117,52 @@ def parse_signals(text):
             bad += 1
     return rows, bad
 
+def load_waits(path):
+    # Cycle 179: upstream WAIT_COUNTERFACTUAL.json is written by an
+    # earlier CHECK step; a kill mid-write (truncated JSON), a missing
+    # file, or a schema drift must degrade to empty waits + ALERT +
+    # NO_DATA, never crash this step (cycles 172-178 jsonl class).
+    # Returns (valid_waits, malformed_count, error_or_None).
+    try:
+        with open(path) as f:
+            cf = json.load(f)
+    except Exception as e:
+        return [], 0, f"{type(e).__name__}: {e}"
+    if not isinstance(cf, dict) or not isinstance(cf.get("waits"), list):
+        return [], 0, "upstream JSON not a dict with waits list"
+    valid, malformed = [], 0
+    for w in cf["waits"]:
+        if isinstance(w, dict) and all(k in w for k in
+                                       ("ts_utc", "symbol", "direction")):
+            valid.append(w)
+        else:
+            malformed += 1
+    return valid, malformed, None
+
 def main():
     if "--selftest" in sys.argv:
         selftest(); return
-    cf = json.load(open(os.path.join(HERE, "WAIT_COUNTERFACTUAL.json")))
+    waits, malformed, upstream_error = load_waits(
+        os.path.join(HERE, "WAIT_COUNTERFACTUAL.json"))
+    if upstream_error:
+        print(f"ALERT pivot_margin_audit: upstream WAIT_COUNTERFACTUAL.json "
+              f"unusable ({upstream_error}); reporting NO_DATA")
+    if malformed:
+        print(f"ALERT pivot_margin_audit: {malformed} malformed wait row(s) skipped")
     _rows, bad = parse_signals(open(os.path.join(HERE, "signals.jsonl")).read())
     if bad:
         print(f"ALERT pivot_margin_audit: {bad} unparsable signals.jsonl line(s) skipped")
-    signals = {s["ts_utc"]: s for s in _rows}
-    r = audit(cf["waits"], signals)
+    signals = {s["ts_utc"]: s for s in _rows if s.get("ts_utc")}
+    # Count rows truly lacking ts_utc (dict size also shrinks on
+    # duplicate ts_utc across symbols — that is not missing data).
+    missing_ts = sum(1 for s in _rows if not s.get("ts_utc"))
+    if missing_ts:
+        print(f"ALERT pivot_margin_audit: {missing_ts} signals row(s) missing ts_utc skipped")
+    r = audit(waits, signals)
     r["unparsable_lines"] = bad
+    r["malformed_waits"] = malformed
+    r["upstream_waits_error"] = upstream_error
+    r["signals_missing_ts"] = missing_ts
     with open(os.path.join(HERE, "PIVOT_MARGIN_AUDIT.json"), "w") as f:
         json.dump(r, f, indent=2, ensure_ascii=False)
     b = r["buckets"]
