@@ -79,14 +79,51 @@ def parse_ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def load_state(path):
+    """Cycle 181: truncated/non-dict/malformed v17 state must degrade
+    to counted NO_DATA + ALERT, never crash the CHECK step (cycles
+    172-180 pattern). Returns (state|None, adopted|None, error|None)."""
+    try:
+        state = json.loads(Path(path).read_text())
+    except Exception as e:
+        return None, None, f"unreadable_state:{type(e).__name__}"
+    if not isinstance(state, dict):
+        return None, None, "state_not_dict"
+    ts = state.get("adopted_primary_utc") or state.get("started_utc")
+    if not isinstance(ts, str):
+        return None, None, "missing_adoption_ts"
+    try:
+        adopted = parse_ts(ts)
+    except Exception:
+        return None, None, "bad_adoption_ts"
+    closed = state.get("closed_trades", 0)
+    if not isinstance(closed, int) or isinstance(closed, bool) \
+            or closed < 0:
+        return None, None, "bad_closed_trades"
+    for key in ("open_positions", "shadow_positions"):
+        if not isinstance(state.get(key, []), list):
+            return None, None, f"bad_{key}"
+    return state, adopted, None
+
+
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    state = json.loads(STATE_F.read_text())
-    adopted = parse_ts(state.get("adopted_primary_utc")
-                       or state["started_utc"])
     now = datetime.now(timezone.utc)
+    state, adopted, error = load_state(STATE_F)
+    if error:
+        print(f"ALERT stage_b_pacing upstream state: {error}")
+        out = dict(generated_utc=now.isoformat(), paper_unproven=True,
+                   verdict="NO_DATA", upstream_state_error=error)
+        (BASE / "STAGE_B_PACING.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1))
+        (BASE / "STAGE_B_PACING_AR.md").write_text(
+            "# إيقاع Stage B — v17 (ورقي / غير مثبت)\n"
+            f"- مفيش بيانات: حالة v17 غير مقروءة ({error})\n")
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
     out = dict(generated_utc=now.isoformat(), paper_unproven=True,
+               upstream_state_error=None,
                shadow_positions=len(state.get("shadow_positions", [])),
                **pacing(adopted, now, int(state.get("closed_trades", 0)),
                         len(state.get("open_positions", []))))
@@ -141,6 +178,27 @@ def selftest():
     # 6: poisson exact small values
     cases.append(("poisson", abs(poisson_cdf(0, 1.0) - math.e ** -1) < 1e-9
                   and abs(poisson_cdf(1, 1.0) - 2 / math.e) < 1e-9))
+    # 7: load_state crash modes (cycle 181) degrade, never raise
+    import tempfile
+    bad = ['{"started_utc": "2026-12-19', '[1,2]', '{"closed_trades":2}',
+           '{"started_utc":"not-a-date"}',
+           '{"started_utc":"2026-12-19T16:21:00Z","closed_trades":"x"}',
+           '{"started_utc":"2026-12-19T16:21:00Z","open_positions":5}',
+           '{"started_utc":"2026-12-19T16:21:00Z","closed_trades":-1}']
+    ok7 = True
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "s.json"
+        for raw in bad:
+            p.write_text(raw)
+            st, ad, err = load_state(p)
+            ok7 = ok7 and st is None and err is not None
+        st, ad, err = load_state(Path(td) / "missing.json")
+        ok7 = ok7 and st is None and err is not None
+        p.write_text('{"started_utc":"2026-12-19T16:21:00Z",'
+                     '"closed_trades":2,"open_positions":[{}]}')
+        st, ad, err = load_state(p)
+        ok7 = ok7 and err is None and ad == t0.replace(minute=21)
+    cases.append(("load_state", ok7))
     for name, ok in cases:
         print(f"{'PASS' if ok else 'FAIL'} {name}")
     print(f"{sum(ok for _, ok in cases)}/{len(cases)} PASS")
